@@ -52,3 +52,5 @@ Maintain CHANGELOG.md, BUGS.md, IDEAS.md, DECISIONS.md, BACKUP.md and FEATURES.m
 - 2026-11-24: Owner added rule 26 (end-of-day wrap-up).
 
 - 2026-11-25: Owner added rule 27, requiring adherence to all project rules.
+
+- 2026-11-28: Owner requests 13 additional clubs and three additional countries per development day, including kits, sponsors where applicable, lineups and ratings. Count previously completed teams separately.
