@@ -754,3 +754,5 @@ function b5KeeperOutlet(long=false,drop=false){
 const b5KeeperDistribute=distributeRestart;distributeRestart=function(){if(restartMode==='keeper')return b5KeeperOutlet();return b5KeeperDistribute();};
 keeperKick=function(drop){if(possession==='home')return b5KeeperOutlet(true,drop&&!keeperDeadBall);};
 const b5KeeperFrame=restartFrame;restartFrame=function(now,dt){if(restartMode==='keeper'&&possession==='away'){if(now>restartTime)b5KeeperOutlet(true);return;}return b5KeeperFrame(now,dt);};
+
+const b5ThrowDelivery=distributeRestart;distributeRestart=function(){const throwing=restartMode==='throw',before=flight;const result=b5ThrowDelivery();if(throwing&&flight&&flight!==before){flight.throwDelivery=true;flight.arc=2;}return result;};
