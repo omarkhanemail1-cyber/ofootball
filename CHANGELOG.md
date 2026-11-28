@@ -60,3 +60,5 @@ Day 3 Nov 26 preview: day3-stadium-training adds 105:68 pitch rendering, five-ti
 
 
 Nov 26 Day 3 preview: added original WebGL corner flags, 1120 instanced low-poly spectators, benches, tunnel structures and O-FOOTBALL advertising boards. Earlier corner recovery, movement smoothing, 200x classic rendered area and 25% camera range changes remain preview-only. Syntax/source verification only; browser performance and deployment pending.
+
+- Nov 28 Day 5 preview: 13 additional club and three national provisional starting XI records, game-assigned numbers, estimated attributes, kit metadata and 3D sponsor/manufacturer text with original crest-style marks. Official accuracy, substitutes, browser tests and deployment pending; not complete.
