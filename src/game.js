@@ -731,7 +731,7 @@ function b5Deliver(short,power=.65,curve=false){
  if(!target)return;
  const tx=short?target.p.x:(home?88:12),ty=short?target.p.y:40+power*20;
  restartMode=null;b5Corner=null;
- flight={kind:'pass',side:c.side,from:c.i,to:target.i,x:c.x,y:c.y,tx,ty,elapsed:0,duration:Math.max(.35,Math.hypot(tx-c.x,ty-c.y)/(20+power*25)),arc:short?0:3+power*3,bend:curve?(c.y<50?7:-7):0};
+ flight={kind:'pass',side:c.side,from:c.i,to:target.i,x:c.x,y:c.y,tx,ty,elapsed:0,duration:Math.max(.35,Math.hypot(tx-c.x,ty-c.y)/(20+power*25)),cornerDelivery:true,arc:short?0:3+power*3,bend:curve?(c.y<50?7:-7):0};
  say(short?'Short corner taken':'Corner crossed into the box');
 }
 const b5Distribution=distributeRestart;
