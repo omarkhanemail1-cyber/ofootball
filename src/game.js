@@ -783,3 +783,8 @@ const batchAKitPalettes={
 "Barcelona":["#17151f","#8055b7","#ffffff","#e5a72c"]
 };
 for(const [club,[a,b,ink,gk]] of Object.entries(batchAKitPalettes)){const d=clubKitDetails[club];if(!d)continue;d.away=[a,b,ink];d.keeper=[gk,'#263143','#ffffff'];}
+
+/* Batch A: 2026/27 reference corrections, sponsor text only. */
+for(const [club,sponsor] of Object.entries({"Newcastle United":"KNOX Hydrate","Everton":"CMC Markets","Roma":"Eurobet.live","Juventus":"Jeep · Visit Detroit"})){clubKitDetails[club].sponsor=sponsor;}
+clubKitDetails["Newcastle United"].away=["#17243e","#394962","#ffffff"];
+clubKitDetails["Everton"].away=["#e7ad38","#003399","#172f51"];
