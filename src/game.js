@@ -671,3 +671,11 @@ d5ExtraBatch.forEach(([club],i)=>{
  officialClubRows[club]=rows.join('|');nationalRatings[club]=rows.map((row,j)=>j===0?82:j<11?80:75);
 });
 const batchOneRender=renderLineup;renderLineup=function(){batchOneRender();if(!d5Teams.has(homeClub))return;const note=document.createElement('p');note.className='small muted';note.textContent='Historical squad snapshot · estimated attributes · kit artwork and shirt numbers not verified for current season';lineupGrid.append(note);};
+
+/* Batch 1: complete kit metadata coverage and normalize duplicate squad numbers. */
+Object.assign(clubKitDetails,{
+Brazil:{brand:'Nike',crest:'BRA',sponsor:'',home:['#ffdf00','#168344','#173b34'],away:['#194caa','#ffffff','#ffffff']},
+Spain:{brand:'adidas',crest:'ESP',sponsor:'',home:['#c71932','#f5c344','#ffffff'],away:['#f5e9bd','#173b65','#173b65']},
+France:{brand:'Nike',crest:'FRA',sponsor:'',home:['#173b65','#ffffff','#ffffff'],away:['#ffffff','#173b65','#173b65']}
+});
+for(const club of d5Teams){const d=clubKitDetails[club];if(d){d.keeper=['#e3a329','#263143','#171717'];if(!d.brand)d.brand='';if(!d.sponsor)d.sponsor='';}if(!officialClubRows[club])continue;const names=new Set(),nums=new Set();officialClubRows[club]=officialClubRows[club].split('|').filter(row=>{const name=row.replace(/^\d+ \w+ /,'').toLowerCase();if(names.has(name))return false;names.add(name);return true;}).map(row=>{let n=Number(row.split(' ')[0]);if(!Number.isFinite(n)||nums.has(n)){n=1;while(nums.has(n))n++;}nums.add(n);return row.replace(/^\d+ /,n+' ');}).join('|');}
