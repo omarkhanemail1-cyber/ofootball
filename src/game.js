@@ -756,3 +756,8 @@ keeperKick=function(drop){if(possession==='home')return b5KeeperOutlet(true,drop
 const b5KeeperFrame=restartFrame;restartFrame=function(now,dt){if(restartMode==='keeper'&&possession==='away'){if(now>restartTime)b5KeeperOutlet(true);return;}return b5KeeperFrame(now,dt);};
 
 const b5ThrowDelivery=distributeRestart;distributeRestart=function(){const throwing=restartMode==='throw',before=flight;const result=b5ThrowDelivery();if(throwing&&flight&&flight!==before){flight.throwDelivery=true;flight.arc=2;}return result;};
+
+/* Batch A: original game crest artwork, not licensed official badge assets. */
+const batchACrestShapes={NUFC:'M4 3H36V25L20 38 4 25Z',THFC:'M20 2L35 12 30 31 20 39 10 31 5 12Z',AVFC:'M3 3H37V24Q20 43 3 24Z',EFC:'M5 3H35V28L20 38 5 28Z',J:'M8 3H32V24Q32 38 15 38L8 31Z',ACM:'M20 2A15 18 0 1 1 20 38A15 18 0 1 1 20 2Z',N:'M20 2A18 18 0 1 1 20 38A18 18 0 1 1 20 2Z'};
+const batchABaseGraphic=clubKitGraphic;
+clubKitGraphic=function(club,kit){const base=batchABaseGraphic(club,kit),d=clubKitDetails[club];if(!base||!d)return base;const prefix='data:image/svg+xml,';const start=base.indexOf(prefix)+prefix.length;const end=base.indexOf('"',start);if(start<prefix.length||end<0)return base;let svg=decodeURIComponent(base.slice(start,end));const shape=batchACrestShapes[d.crest]||'M3 3H37V25L20 38 3 25Z';const [a,b,ink]=d[kit==='away'?'away':'home'];svg=svg.replace('<path d="M65 19H83V33L74 40L65 33Z" fill="'+ink+'"/>','<g transform="translate(64 18) scale(.5)"><path d="'+shape+'" fill="'+b+'" stroke="'+ink+'" stroke-width="2"/><path d="M12 8V27M28 8V27" stroke="'+a+'" stroke-width="3"/></g>');return base.slice(0,start)+encodeURIComponent(svg)+base.slice(end);};
