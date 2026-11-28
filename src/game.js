@@ -120,11 +120,12 @@ function kitPattern(club,kit,c){if(club==="Barcelona")return kit==="home"?`repea
  // Frame-based keyboard movement independent of keyboard repeat rate.
 const heldMovement=new Set();let heldSprint=false, movementTime=0, vx=0,vy=0;
 document.addEventListener("keydown",e=>{if(e.key==="Shift")heldSprint=true;});
-document.addEventListener("keyup",e=>{heldMovement.delete(e.key.toLowerCase());if(e.key==="Shift")heldSprint=false;});
+document.addEventListener("keyup",e=>{heldMovement.delete(e.key.toLowerCase());heldMovement.delete(actionKey(e));if(e.key==="Shift")heldSprint=false;});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){heldMovement.clear();heldSprint=false;vx=vy=0;}});
 window.addEventListener("blur",()=>{heldMovement.clear();heldSprint=false;vx=vy=0;});
 function smoothMovement(now){requestAnimationFrame(smoothMovement);const dt=Math.min(.04,(now-movementTime)/1000||0);movementTime=now;
-if(!document.getElementById("match").classList.contains("active")||paused||seconds>=matchDuration||players.length!==22){heldMovement.clear();vx=vy=0;return;}
-let x=0,y=0;for(const k of heldMovement){x+=keys[k][0];y+=keys[k][1];}const d=Math.hypot(x,y),speed=heldSprint?18:11;const blend=1-Math.exp(-dt*18);vx+=( (d?x/d*speed:0)-vx)*blend;vy+=((d?y/d*speed:0)-vy)*blend;if(Math.hypot(vx,vy)>.35)movePlayer(vx*dt,vy*dt);
+if(!document.getElementById("match").classList.contains("active")||paused||seconds>=matchDuration||players.length!==22){heldMovement.clear();heldSprint=false;vx=vy=0;return;}
+let x=0,y=0;for(const k of heldMovement){if(!keys[k]){heldMovement.delete(k);continue;}x+=keys[k][0];y+=keys[k][1];}const d=Math.hypot(x,y),speed=heldSprint?18:11;const blend=1-Math.exp(-dt*18);vx+=( (d?x/d*speed:0)-vx)*blend;vy+=((d?y/d*speed:0)-vy)*blend;if(Math.hypot(vx,vy)>.35)movePlayer(vx*dt,vy*dt);
 }
 requestAnimationFrame(smoothMovement);
 const smoothStyle=document.createElement("style");smoothStyle.textContent=".player{transition:none}";document.head.append(smoothStyle);
