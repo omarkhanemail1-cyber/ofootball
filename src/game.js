@@ -761,3 +761,25 @@ const b5ThrowDelivery=distributeRestart;distributeRestart=function(){const throw
 const batchACrestShapes={NUFC:'M4 3H36V25L20 38 4 25Z',THFC:'M20 2L35 12 30 31 20 39 10 31 5 12Z',AVFC:'M3 3H37V24Q20 43 3 24Z',EFC:'M5 3H35V28L20 38 5 28Z',J:'M8 3H32V24Q32 38 15 38L8 31Z',ACM:'M20 2A15 18 0 1 1 20 38A15 18 0 1 1 20 2Z',N:'M20 2A18 18 0 1 1 20 38A18 18 0 1 1 20 2Z'};
 const batchABaseGraphic=clubKitGraphic;
 clubKitGraphic=function(club,kit){const base=batchABaseGraphic(club,kit),d=clubKitDetails[club];if(!base||!d)return base;const prefix='data:image/svg+xml,';const start=base.indexOf(prefix)+prefix.length;const end=base.indexOf('"',start);if(start<prefix.length||end<0)return base;let svg=decodeURIComponent(base.slice(start,end));const shape=batchACrestShapes[d.crest]||'M3 3H37V25L20 38 3 25Z';const [a,b,ink]=d[kit==='away'?'away':'home'];svg=svg.replace('<path d="M65 19H83V33L74 40L65 33Z" fill="'+ink+'"/>','<g transform="translate(64 18) scale(.5)"><path d="'+shape+'" fill="'+b+'" stroke="'+ink+'" stroke-width="2"/><path d="M12 8V27M28 8V27" stroke="'+a+'" stroke-width="3"/></g>');return base.slice(0,start)+encodeURIComponent(svg)+base.slice(end);};
+
+/* Batch A: individual game kit palettes. Historical-inspired artwork, not certified 2026/27 replicas. */
+const batchAKitPalettes={
+"Newcastle United":["#123c35","#e9d6a1","#ffffff","#e6a82d"],
+"Tottenham Hotspur":["#181b25","#656b77","#ffffff","#35b77c"],
+"Aston Villa":["#ffffff","#761b3d","#761b3d","#e8a32e"],
+"Everton":["#f5e5b8","#172f51","#172f51","#e87a35"],
+"Juventus":["#e9d77a","#28375b","#28375b","#39a66a"],
+"AC Milan":["#ffffff","#bd172c","#171717","#57a875"],
+"Napoli":["#ffffff","#159bd7","#124c75","#e9a52e"],
+"Roma":["#f3e8d1","#8c1831","#8c1831","#46a36c"],
+"Bayer Leverkusen":["#ffffff","#d71920","#171717","#e5ad34"],
+"RB Leipzig":["#d71920","#ffffff","#ffffff","#34a477"],
+"Real Betis":["#172c45","#008b50","#ffffff","#e6a637"],
+"Athletic Club":["#182a48","#d71920","#ffffff","#39a778"],
+"Marseille":["#182b48","#42a9df","#ffffff","#e3a62e"],
+"Argentina":["#263a83","#83c8ed","#ffffff","#e5a42c"],
+"Portugal":["#f1eee5","#176344","#176344","#e7a52f"],
+"Germany":["#ce427e","#50317b","#ffffff","#39a777"],
+"Barcelona":["#17151f","#8055b7","#ffffff","#e5a72c"]
+};
+for(const [club,[a,b,ink,gk]] of Object.entries(batchAKitPalettes)){const d=clubKitDetails[club];if(!d)continue;d.away=[a,b,ink];d.keeper=[gk,'#263143','#ffffff'];}
