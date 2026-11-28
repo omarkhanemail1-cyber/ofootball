@@ -1,0 +1,19 @@
+name: Preview verification
+on:
+  push:
+    branches: [day5-squad-lineup-preview]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax checks
+        run: find src -name '*.js' -print0 | xargs -0 -n1 node --check
+      - name: Existing regression tests
+        run: node --test tests/*.test.mjs
