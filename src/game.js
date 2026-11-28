@@ -642,3 +642,32 @@ const d5Attr=(i,k)=>Math.max(25,Math.min(99,players[i]?.attributes?.[k]||80));
 const d5Move=movePlayer;movePlayer=function(dx,dy){const factor=possession==='home'?.85+d5Attr(activePlayer,'DRI')/500:1;return d5Move(dx*factor,dy*factor);};
 const d5Strike=strikeDirectional;strikeDirectional=function(power,curve=false){const old=flight;d5Strike(power*(.85+d5Attr(activePlayer,'SHO')/500),curve);if(flight&&flight!==old&&flight.side==='home'){flight.targetY+=(Math.random()-.5)*(100-d5Attr(activePlayer,'SHO'))/35;}};
 const d5Pass=pass;pass=function(...args){const old=flight,i=activePlayer;d5Pass(...args);if(flight&&flight!==old&&flight.kind==='pass'&&flight.duration)flight.duration*=1.16-d5Attr(i,'PAS')/500;};
+
+/* Batch 1: expanded matchday squads, distinct kit trims and transparent snapshot labels.
+   Shirt numbers are historical reference numbers where known, not verified current registrations. */
+const batchOneNumbers=[
+[1,2,5,4,3,39,8,7,20,27,11,32,33,28,23],
+[1,23,17,37,13,30,29,10,22,19,11,31,4,14,28],
+[23,2,4,14,12,8,24,7,27,11,10,40,5,6,17],
+[1,2,6,32,19,27,37,7,10,14,18,12,5,42,11],
+[16,27,3,4,32,5,19,8,7,30,10,1,24,21,9],
+[16,23,46,31,2,29,14,8,11,7,10,1,5,4,17],
+[1,22,13,4,17,68,8,99,21,9,7,32,5,6,18],
+[99,19,23,5,3,4,17,7,21,11,18,95,22,61,92],
+[1,13,12,4,20,8,25,24,19,14,21,28,5,7,11],
+[1,39,4,23,22,13,24,14,9,11,7,26,16,8,30],
+[1,2,5,6,12,21,8,22,7,19,10,13,3,16,9],
+[1,2,3,4,17,6,8,24,9,12,10,13,5,18,7],
+[1,62,5,32,3,23,21,26,10,9,17,12,6,22,8],
+[23,26,13,19,3,7,24,20,10,9,22,12,25,16,15],
+[1,20,3,14,19,23,8,15,10,7,17,12,4,18,9],
+[1,6,2,4,22,8,18,17,19,7,10,12,15,5,9]];
+const batchOneBench=[
+'John Ruddy;Emil Krafth;Lewis Miley;William Osula','Brandon Austin;Ben Davies;Lucas Bergvall;Richarlison','Joe Gauci;Ian Maatsen;Boubacar Kamara;Leon Bailey','Tom King;Seamus Coleman;Carlos Alcaraz;Dwight McNeil','Carlo Pinsoglio;Lloyd Kelly;Weston McKennie;Arkadiusz Milik','Lorenzo Torriani;Davide Bartesaghi;Rafael Leão;Samuel Chukwueze','Nikita Contini;Pasquale Mazzocchi;Antonio Vergara;Giuseppe Ambrosino','Renato Marin;Devyne Rensch;Tommaso Baldanzi;Eldor Shomurodov','Niklas Lomb;Piero Hincapié;Ibrahim Maza;Victor Boniface','Leopold Zingerle;El Chadaille Bitshiabu;Arthur Vermeeren;Christoph Baumgartner','Guilherme Fernandes;Aitor Ruibal;Giovani Lo Celso;Cédric Bakambu','Álex Padilla;Íñigo Lekue;Unai Gómez;Nico Serrano','Rubén Blanco;Pol Lirola;Darryl Bakola;Robinio Vaz','Walter Benítez;Germán Pezzella;Leandro Paredes;Ángel Correa','Rui Silva;Diogo Dalot;João Palhinha;Francisco Conceição','Kevin Trapp;Robin Koch;Felix Nmecha;Deniz Undav'];
+d5ExtraBatch.forEach(([club],i)=>{
+ const rows=officialClubRows[club].split('|').map((row,j)=>row.replace(/^\d+ /,batchOneNumbers[i][j]+' '));
+ const used=new Set(rows.map(row=>Number(row.split(' ')[0]))), names=new Set(rows.map(row=>row.replace(/^\d+ \w+ /,'').toLowerCase()));
+ batchOneBench[i].split(';').forEach((name,j)=>{if(names.has(name.toLowerCase()))return;let n=40+j;while(used.has(n))n++;used.add(n);names.add(name.toLowerCase());rows.push(n+' '+['GK','DF','MF','FW'][j]+' '+name);});
+ officialClubRows[club]=rows.join('|');nationalRatings[club]=rows.map((row,j)=>j===0?82:j<11?80:75);
+});
+const batchOneRender=renderLineup;renderLineup=function(){batchOneRender();if(!d5Teams.has(homeClub))return;const note=document.createElement('p');note.className='small muted';note.textContent='Historical squad snapshot · estimated attributes · kit artwork and shirt numbers not verified for current season';lineupGrid.append(note);};
