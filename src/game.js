@@ -303,8 +303,8 @@ let distributionCharge=null;
 const previousPassPhysics=pass;
 pass=function(through=false){if(restartMode||kickoffSide){previousPassPhysics(through);return;}if(flight||possession!=="home"||distanceToBall(players[activePlayer])>6)return;const from=activePlayer;let to=nearestTeammate();if(through){let best=-Infinity;for(let i=1;i<11;i++){if(i===from)continue;const q=players[i],x=Math.min(94,q.x+10),y=q.y;if(x<ballPos.x+3||offsideAt(players[from],q,"home"))continue;const gap=Math.min(...players.slice(11).map(o=>Math.hypot(o.x-x,o.y-y)));const value=gap*2-Math.hypot(x-ballPos.x,y-ballPos.y)*.2;if(value>best){best=value;to=i;}}}if(to<0)return;const q=players[to],tx=Math.max(2,Math.min(94,q.x+(through?10:0))),ty=q.y;flight={kind:"pass",side:"home",from,to,x:ballPos.x,y:ballPos.y,tx,ty,elapsed:0,duration:Math.max(.25,Math.hypot(tx-ballPos.x,ty-ballPos.y)/42),targeted:true};stats.passes++;awardRows[from].passes++;awardLastPass={from,to};say(through?"Through ball into space!":"Rolling pass — chase the ball!");};
 function chargeDistribution(k){if(!restartMode||possession!=="home"||paused)return false;if(!distributionCharge)distributionCharge={k,start:performance.now()};return true;}
-document.addEventListener("keydown",e=>{const k=actionKey(e);if(!document.getElementById("match").classList.contains("active"))return;if(restartMode==="keeper"&&possession==="home"&&k==="j"){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)distributeRestart();return;}if(restartMode==="keeper"&&["q","g","w","a","s","d"].includes(k))return;if(["q","w","k","j","l"].includes(k)&&chargeDistribution(k)){e.preventDefault();e.stopImmediatePropagation();}},true);
-document.addEventListener("keyup",e=>{if(!distributionCharge||actionKey(e)!==distributionCharge.k)return;const p=Math.min(1,(performance.now()-distributionCharge.start)/1000);distributionCharge=null;if(!restartMode||paused||possession!=="home")return;const from=activePlayer,n=Math.hypot(...aim)||1,range=8+65*p;restartMode=null;flight={kind:"pass",side:"home",from,x:ballPos.x,y:ballPos.y,tx:ballPos.x+aim[0]/n*range,ty:ballPos.y+aim[1]/n*range,elapsed:0,duration:Math.max(.5,range/(12+25*p)),arc:Math.max(0,p-.25)*7};say("Distribution — "+Math.round(p*100)+"% power");},true);
+document.addEventListener("keydown",e=>{const k=actionKey(e);if(!document.getElementById("match").classList.contains("active"))return;if(restartMode==="keeper"&&possession==="home"&&k==="j"){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)distributeRestart();return;}if(restartMode==="keeper"&&["q","g","w","a","s","d"].includes(k))return;if(restartMode==="corner"&&possession==="home"&&["j","k","l"].includes(k)){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat){if(k==="j")b5Deliver(true);else distributionCharge={k,start:performance.now()};}return;}if(["q","w","k","j","l"].includes(k)&&chargeDistribution(k)){e.preventDefault();e.stopImmediatePropagation();}},true);
+document.addEventListener("keyup",e=>{if(!distributionCharge||actionKey(e)!==distributionCharge.k)return;const p=Math.min(1,(performance.now()-distributionCharge.start)/1000);distributionCharge=null;if(!restartMode||paused||possession!=="home")return;if(restartMode==="corner"){b5Deliver(false,p,actionKey(e)==="l");return;}const from=activePlayer,n=Math.hypot(...aim)||1,range=8+65*p;restartMode=null;flight={kind:"pass",side:"home",from,x:ballPos.x,y:ballPos.y,tx:ballPos.x+aim[0]/n*range,ty:ballPos.y+aim[1]/n*range,elapsed:0,duration:Math.max(.5,range/(12+25*p)),arc:Math.max(0,p-.25)*7};say("Distribution — "+Math.round(p*100)+"% power");},true);
 window.addEventListener("blur",()=>distributionCharge=null);
 const powerStyle=document.createElement("style");powerStyle.textContent="#ofPower{accent-color:#32d65d}#ofPower::-webkit-progress-value{background:var(--kick-color,#32d65d)}#ofPower::-moz-progress-bar{background:var(--kick-color,#32d65d)}";document.head.append(powerStyle);
 function chargeVisual(){requestAnimationFrame(chargeVisual);const bar=document.getElementById("ofPower");if(!bar)return;if(distributionCharge)bar.value=Math.min(100,(performance.now()-distributionCharge.start)/10);bar.style.setProperty("--kick-color",bar.value<35?"#32d65d":bar.value<76?"#f4ce38":"#f34b4b");}requestAnimationFrame(chargeVisual);
@@ -702,3 +702,39 @@ const b3SupportFinal=supportAI;supportAI=function(dt){b3SupportFinal(dt);if(trai
 /* Actual WebGL miniature lineup, with CSS fallback when WebGL is unavailable. */
 const b3Lineup3D=renderLineup;let b3LineupRenderer=null,b3LineupGeneration=0;
 renderLineup=function(){b3LineupGeneration++;const generation=b3LineupGeneration;if(b3LineupRenderer){b3LineupRenderer();b3LineupRenderer=null;}b3Lineup3D();if(!d5Teams.has(homeClub))return;const pitch=lineupGrid.firstElementChild;if(!pitch||pitch.style.position!=='relative')return;const club=homeClub,kit=kits.home;import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js').then(T=>{if(generation!==b3LineupGeneration||!pitch.isConnected)return;const scene=new T.Scene(),camera=new T.OrthographicCamera(-50,50,50,-50,.1,300);camera.position.set(0,100,0);camera.up.set(0,0,-1);camera.lookAt(0,0,0);const renderer=new T.WebGLRenderer({alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(pitch.clientWidth,pitch.clientHeight);renderer.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';scene.add(new T.HemisphereLight(0xffffff,0x555555,2));const light=new T.DirectionalLight(0xffffff,2);light.position.set(-20,40,30);scene.add(light);const colors=palette(club,kit);const shirts=[];for(const el of Array.from(pitch.children)){const shirt=el.firstElementChild;if(!shirt)continue;const group=new T.Group();group.position.set(parseFloat(el.style.left)-50,0,parseFloat(el.style.top)-50-4);const mat=c=>new T.MeshStandardMaterial({color:c});const skin=mat(0xc48e65),top=mat(parseFloat(el.style.top)>80?'#e0a629':colors[0]),shorts=mat(colors[1]||'#222222');const part=(geo,m,x,y,z)=>{const mesh=new T.Mesh(geo,m);mesh.position.set(x,y,z);group.add(mesh);};part(new T.SphereGeometry(1.05,12,8),skin,0,4.7,-2);part(new T.BoxGeometry(3.1,2,3.1),top,0,3.1,0);for(const sign of [-1,1]){part(new T.BoxGeometry(.85,1.1,2.9),top,sign*2,2.7,.1);part(new T.BoxGeometry(1.1,1.2,2.4),shorts,sign*.85,1.6,2.5);part(new T.BoxGeometry(.85,1,1.8),skin,sign*.85,1,4.3);part(new T.BoxGeometry(1,.8,1.3),top,sign*.85,.7,5.5);}scene.add(group);shirts.push(shirt);}pitch.append(renderer.domElement);renderer.render(scene,camera);shirts.forEach(shirt=>shirt.style.visibility='hidden');b3LineupRenderer=()=>{scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});renderer.dispose();renderer.domElement.remove();};}).catch(()=>{});};
+
+/* Batch 5: corner placement, target selection and charged delivery. */
+let b5Corner=null;
+const b5StartCorner=startCorner;
+startCorner=function(side,y){
+ b5StartCorner(side,y);
+ const home=side==='home', top=y<50, i=home?activePlayer:awayCarrier;
+ const x=home?99.5:.5, cy=top?.7:99.3;
+ b5Corner={i,side,x,y:cy};
+ place(i,home?98.7:1.3,top?2:98);moveBall(x,cy);
+ say(home?'CORNER — hold K to cross, J short, L curved cross':'Opponent corner kick');
+};
+const b5RestartFrame=restartFrame;
+restartFrame=function(now,dt){
+ if(restartMode!=='corner'||!b5Corner)return b5RestartFrame(now,dt);
+ const c=b5Corner,home=c.side==='home',base=home?0:11,opp=home?11:0;
+ for(let j=1;j<11;j++){const i=base+j;if(i===c.i)continue;chase(i,home?82+(j%3)*4:18-(j%3)*4,30+j*4,dt*.8);}
+ for(let j=1;j<11;j++)chase(opp+j,home?88+(j%3)*2:12-(j%3)*2,31+j*3.8,dt*.8);
+ chase(opp,home?97:3,50,dt);
+ if(!home&&now>restartTime)distributeRestart();
+};
+function b5Deliver(short,power=.65,curve=false){
+ if(restartMode!=='corner'||!b5Corner)return;
+ const c=b5Corner,home=c.side==='home',base=home?0:11;
+ const candidates=players.map((p,i)=>({p,i})).filter(o=>o.i>base&&o.i<base+11&&o.i!==c.i);
+ const target=candidates.sort((a,b)=>short?Math.hypot(a.p.x-c.x,a.p.y-c.y)-Math.hypot(b.p.x-c.x,b.p.y-c.y):Math.abs(a.p.y-50)-Math.abs(b.p.y-50))[0];
+ if(!target)return;
+ const tx=short?target.p.x:(home?88:12),ty=short?target.p.y:40+power*20;
+ restartMode=null;b5Corner=null;
+ flight={kind:'pass',side:c.side,from:c.i,to:target.i,x:c.x,y:c.y,tx,ty,elapsed:0,duration:Math.max(.35,Math.hypot(tx-c.x,ty-c.y)/(20+power*25)),arc:short?0:3+power*3,bend:curve?(c.y<50?7:-7):0};
+ say(short?'Short corner taken':'Corner crossed into the box');
+}
+const b5Distribution=distributeRestart;
+distributeRestart=function(){if(restartMode==='corner'&&b5Corner)return b5Deliver(false);return b5Distribution();};
+const b5Pass=pass;pass=function(t){if(restartMode==='corner'&&b5Corner&&possession==='home')return b5Deliver(!t,.65,!!t);return b5Pass(t);};
+const b5Reset=resetMatch;resetMatch=function(){b5Corner=null;return b5Reset();};
