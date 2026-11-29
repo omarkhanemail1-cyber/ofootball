@@ -238,7 +238,8 @@ function autoFrame(now){requestAnimationFrame(autoFrame);const dt=Math.min(.04,(
 if(!document.getElementById("match").classList.contains("active")||paused||seconds>=matchDuration||players.length!==22||training||document.hidden){autoWasEligible=false;setAuto(false);return;}
 if(!autoWasEligible){autoWasEligible=true;setAuto(false);return;}
 if(heldMovement.size||heldSprint||autoPointers.size){autoManual();return;}
-// Manual play stays manual; no automatic takeover.
+// Optional idle takeover, with immediate manual override.
+if(!autoPlaying&&batch1AutoEnabled&&now-autoLastInput>=7000)setAuto(true);
 if(!autoPlaying||flight)return;
 if(kickoffSide||restartMode){if(possession==="home"&&now>autoActionAt){pass(false);autoActionAt=now+900;}return;}
 let p=players[activePlayer];if(possession==="away"){autoRecent=[];autoCarryUntil=now+900;updateControl(now);p=players[activePlayer];const dx=ballPos.x-p.x,dy=ballPos.y-p.y,d=Math.hypot(dx,dy);if(d>2)movePlayer(dx/d*dt*13,dy/d*dt*13);if(d<4&&now>autoActionAt){tackle();autoActionAt=now+650;}return;}
@@ -811,3 +812,20 @@ window.addEventListener('pointercancel',clearInterruptedInput);
 window.addEventListener('pagehide',clearInterruptedInput);
 const batchOneReset=resetMatch;
 resetMatch=function(){clearInterruptedInput();statsFrameTime=0;autoRecent=[];autoPassTarget=-1;autoCarryUntil=0;return batchOneReset();};
+
+/* Batch 1: persistent idle-play preference and safe input lifecycle. */
+let batch1AutoEnabled=false;
+try{batch1AutoEnabled=localStorage.getItem('ofIdleAuto')==='true';}catch(e){}
+const batch1Settings=document.getElementById('ofSettings');
+if(batch1Settings){
+ const label=document.createElement('label'),toggle=document.createElement('input');
+ toggle.type='checkbox';toggle.checked=batch1AutoEnabled;
+ label.append(toggle,document.createTextNode(' Auto play after 7 seconds of inactivity'));
+ toggle.addEventListener('change',()=>{batch1AutoEnabled=toggle.checked;autoManual();try{localStorage.setItem('ofIdleAuto',String(batch1AutoEnabled));}catch(e){}});
+ batch1Settings.append(label);
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInterruptedInput();autoPointers.clear();autoManual();}});
+const batch1SwitchControl=updateControl;
+updateControl=function(now){const previous=activePlayer;const result=batch1SwitchControl(now);if(previous!==activePlayer){vx=vy=0;}return result;};
+const batch1ResetState=resetMatch;
+resetMatch=function(){b3ManualUntil=0;motionUntil.clear();return batch1ResetState();};
