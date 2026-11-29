@@ -186,7 +186,7 @@ let controlGrace=0, lastControlSide=null,lastControlPlayer=-1,lastAutoSwitch=0;
 function closestHomePlayer(){let best=1;for(let i=1;i<11;i++)if(distanceToBall(players[i])<distanceToBall(players[best]))best=i;return best;}
 function updateControl(now){
  if(possession==="home"&&(lastControlSide!=="home"||lastControlPlayer!==activePlayer))controlGrace=now+1000;
- if(possession==="away"){const best=closestHomePlayer();if(best!==activePlayer&&(lastControlSide!=="away"||(now-lastAutoSwitch>550&&distanceToBall(players[best])+1.5<distanceToBall(players[activePlayer])))){activePlayer=best;markControlledPlayer();lastAutoSwitch=now;}}
+ if(possession==="away"){const best=closestHomePlayer();if(players[best]&&players[activePlayer]&&best!==activePlayer&&(lastControlSide!=="away"||(now-lastAutoSwitch>550&&distanceToBall(players[best])+1.5<distanceToBall(players[activePlayer])))){activePlayer=best;markControlledPlayer();lastAutoSwitch=now;}}
  lastControlSide=possession;lastControlPlayer=activePlayer;
 }
 const supportBeforeFix=supportAI;
@@ -212,9 +212,9 @@ const nearestBeforeFix=nearestTeammate;
 let throughIntent=false, autoPassTarget=-1;
 let autoRecent=[],autoCarryUntil=0;
 nearestTeammate=function(){
- const p=players[activePlayer];if(!p)return nearestBeforeFix();if(autoPassTarget>0&&autoPassTarget!==activePlayer)return autoPassTarget;
+ const p=players[activePlayer];if(!p)return -1;if(autoPassTarget>0&&autoPassTarget!==activePlayer)return autoPassTarget;
  let best=-1,cost=Infinity;
- for(let i=0;i<11;i++){if(i===activePlayer)continue;const q=players[i],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);const space=Math.min(...players.slice(11).map(o=>Math.hypot(o.x-q.x,o.y-q.y)));const direction=(dx*aim[0]+dy*aim[1])/Math.max(1,d*Math.hypot(...aim));const c=d-12*direction-2*Math.min(space,15)-(throughIntent?dx*.7:0);if(c<cost){cost=c;best=i;}}
+ for(let i=0;i<11;i++){if(i===activePlayer||!players[i])continue;const q=players[i],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);const space=Math.min(...players.slice(11).map(o=>Math.hypot(o.x-q.x,o.y-q.y)));const direction=(dx*aim[0]+dy*aim[1])/Math.max(1,d*Math.hypot(...aim));const c=d-12*direction-2*Math.min(space,15)-(throughIntent?dx*.7:0);if(c<cost){cost=c;best=i;}}
  return best;
 };
 const passBeforeFix=pass;
@@ -794,7 +794,7 @@ clubKitDetails["Everton"].away=["#e7ad38","#003399","#172f51"];
 
 /* Remaining batch: safe restart placement and receiver selection. */
 const remainingKeeperRestart=keeperRestart;
-keeperRestart=function(side,dead=false){flight=null;remainingKeeperRestart(side,dead);const i=side==='home'?0:11;if(dead){place(i,i===0?6:94,50);moveBall(players[i].x,players[i].y);}if(i===11)nextAIPass=performance.now()+2200;};
+keeperRestart=function(side,dead=false){flight=null;remainingKeeperRestart(side,dead);const i=side==='home'?11:0;if(dead){place(i,i===0?6:94,50);moveBall(players[i].x,players[i].y);}if(i===11)nextAIPass=performance.now()+2200;};
 const remainingThrow=startThrow;
 startThrow=function(side,x,y){remainingThrow(side,Math.max(2,Math.min(98,x)),y);const i=side==='home'?activePlayer:awayCarrier;place(i,Math.max(2,Math.min(98,x)),y<50?1:99);moveBall(players[i].x,y<50?3:97);};
 const remainingCorner=startCorner;
