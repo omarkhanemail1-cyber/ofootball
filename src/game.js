@@ -114,7 +114,7 @@ if(t>.04&&(f.side==="home"?previousShotX<100:previousShotX>0)&&distance<reach&&h
  return;
 }
 if(t===1){flight=null;if(Math.abs(Math.abs(f.targetY-50)-5.38)<.35){say("Off the post!");rebound(f);return;}if(Math.abs(f.targetY-50)<5.05&&(f.height||0)<2.22){score[f.side==="home"?0:1]++;const scorer=f.awardShooter;const own=Number.isInteger(scorer)&&(scorer<11)!==(f.side==="home");if(!own&&Number.isInteger(scorer)&&awardRows[scorer]){awardRows[scorer].goals++;if(f.side==="home"&&awardLastPass&&awardLastPass.to===scorer&&awardLastPass.from!==scorer)awardRows[awardLastPass.from].assists++;}awardLastPass=null;updateScore();bigGoal(f.side,scorer,own);paused=true;const epoch=goalEpoch;setTimeout(()=>{if(epoch===goalEpoch&&seconds<matchDuration&&document.getElementById("match").classList.contains("active")){restartAfterGoal(f.side);paused=false;}},650);}else{say("Shot wide — goal kick!");keeperRestart(f.side,true);}}return;}
-if(possession==="loose"){supportAI(dt);let i=0;for(let j=1;j<22;j++)if(distanceToBall(players[j])<distanceToBall(players[i]))i=j;if(i>=11)chase(i,ballPos.x,ballPos.y,dt);else if(i!==activePlayer||i===0)chase(i,ballPos.x,ballPos.y,dt*.8);if(distanceToBall(players[i])<2.2){if(i%11===0&&Math.abs(players[i].x-(i===0?0:100))<16&&Math.abs(players[i].y-50)<30){keeperRestart(i===0?'away':'home');return;}possession=players[i].team;if(i<11){activePlayer=i;controlGrace=now+650;}else awayCarrier=i;markControlledPlayer()}return;}updateControl(now);supportAI(dt);if(possession==="home"){let i=12;for(let j=13;j<22;j++)if(distanceToBall(players[j])<distanceToBall(players[i]))i=j;chase(i,ballPos.x,ballPos.y,dt*((chargeStart||finesseStart)?.24:.58));if(now>controlGrace&&distanceToBall(players[i])<((chargeStart||finesseStart)?.65:(.65+d5Attr(i,"DEF")/100+.35*opponentQuality()-.35*d5Attr(activePlayer,"DRI")/100))){possession="away";awayCarrier=i;updateControl(now);say("The defender wins possession!");}}
+if(possession==="loose"){supportAI(dt);let i=0;for(let j=1;j<22;j++)if(distanceToBall(players[j])<distanceToBall(players[i]))i=j;if(i>=11)chase(i,ballPos.x,ballPos.y,dt);else if(i!==activePlayer||i===0)chase(i,ballPos.x,ballPos.y,dt*.8);if(distanceToBall(players[i])<2.2){if(i%11===0&&Math.abs(players[i].x-(i===0?0:100))<16&&Math.abs(players[i].y-50)<30){keeperRestart(i===0?'away':'home');return;}possession=players[i].team;if(i<11){activePlayer=i;controlGrace=now+650;}else awayCarrier=i;markControlledPlayer()}return;}updateControl(now);supportAI(dt);if(possession==="home"){let i=12;for(let j=13;j<22;j++)if(distanceToBall(players[j])<distanceToBall(players[i]))i=j;chase(i,ballPos.x,ballPos.y,dt*((chargeStart||finesseStart)?.24:.58));if(now>controlGrace&&distanceToBall(players[i])<((chargeStart||finesseStart)?.65:(.65+d5Attr(i,"DEF")/100+.35*opponentQuality()-.35*d5Attr(activePlayer,"DRI")/100))){if(!matchChallengeFoul(i,activePlayer)){possession="away";awayCarrier=i;updateControl(now);say("The defender wins possession!");}}}
 else{day7OpponentAttack(now,dt);}
 
 }
@@ -1044,3 +1044,42 @@ function bodySeparationFrame(){
  if(carrier>=0&&Math.hypot(ballPos.x-bx,ballPos.y-by)<3)moveBall(ballPos.x+players[carrier].x-bx,ballPos.y+players[carrier].y-by);
 }
 requestAnimationFrame(bodySeparationFrame);
+
+/* Day 8: contact-based fouls and free-kick restarts for both sides. */
+let matchFoul=null,freeKickState=null,lastChallengeAt=0;
+function matchChallengeFoul(defender,victim){
+ const d=players[defender],v=players[victim];if(!d||!v||d.team===v.team||training||paused||restartMode||flight||kickoffSide)return false;
+ const now=performance.now(),dir=v.team==='home'?1:-1,behind=(d.x-v.x)*dir<-.45,dist=Math.hypot((d.x-v.x)*1.05,(d.y-v.y)*.68);
+ if(dist>3.2)return false;
+ const risk=Math.max(.035,Math.min(.65,.12+(behind?.23:0)+(100-d5Attr(defender,'DEF'))/250+(dist>1.5?.13:0)));
+ if(Math.random()>=risk)return false;
+ matchFoul={defender,victim,side:v.team,x:v.x,y:v.y,behind,severity:risk,at:now};
+ startMatchFreeKick(matchFoul);return true;
+}
+function startMatchFreeKick(f){
+ const x=Math.max(2,Math.min(98,f.x)),y=Math.max(3,Math.min(97,f.y));
+ possession=f.side;flight=null;restartMode='free';restartTime=performance.now()+1800;
+ if(f.side==='home')activePlayer=f.victim;else awayCarrier=f.victim;
+ place(f.victim,x,y);moveBall(x,y);freeKickState={...f,x,y};markControlledPlayer();say('FOUL — '+(f.side==='home'?'Your free kick. Press J to pass.':'Opponent free kick.'));
+}
+const foulTackle=tackle;
+tackle=function(){if(training||paused||restartMode||flight||kickoffSide||possession!=='away')return foulTackle();const now=performance.now();if(now-lastChallengeAt<450)return;lastChallengeAt=now;if(!matchChallengeFoul(activePlayer,awayCarrier))return foulTackle();};
+const foulRestartFrame=restartFrame;
+restartFrame=function(now,dt){
+ if(restartMode!=='free'||!freeKickState)return foulRestartFrame(now,dt);
+ const f=freeKickState,dir=f.side==='home'?1:-1,defenders=players.map((p,i)=>({p,i})).filter(o=>o.p.team!==f.side&&o.i%11!==0).sort((a,b)=>Math.hypot(a.p.x-f.x,a.p.y-f.y)-Math.hypot(b.p.x-f.x,b.p.y-f.y));
+ const wall=Math.abs((dir>0?100:0)-f.x)<35?3:1;
+ defenders.slice(0,wall).forEach((o,j)=>chase(o.i,Math.max(2,Math.min(98,f.x+dir*9)),Math.max(3,Math.min(97,f.y+(j-(wall-1)/2)*3)),dt));
+ for(let i=0;i<22;i++){if(i===f.victim||defenders.slice(0,wall).some(o=>o.i===i))continue;const p=players[i];if(p.team!==f.side&&Math.hypot((p.x-f.x)*1.05,(p.y-f.y)*.68)<9.15){const dx=p.x-f.x,dy=p.y-f.y,len=Math.hypot(dx*1.05,dy*.68)||1;chase(i,f.x+(dx||dir)*10/len,f.y+dy*10/len,dt);}}
+ if(f.side==='away'&&now>=restartTime)distributeRestart();
+};
+const foulDistribution=distributeRestart;
+distributeRestart=function(){
+ if(restartMode!=='free'||!freeKickState)return foulDistribution();
+ const f=freeKickState;if(performance.now()<restartTime-1000)return;
+ const options=players.map((p,i)=>({p,i})).filter(o=>o.p.team===f.side&&o.i!==f.victim&&o.i%11!==0);
+ options.sort((a,b)=>Math.abs(Math.hypot(a.p.x-f.x,a.p.y-f.y)-16)-Math.abs(Math.hypot(b.p.x-f.x,b.p.y-f.y)-16));
+ const q=options[0];if(!q)return;restartMode=null;freeKickState=null;
+ flight={kind:'pass',side:f.side,from:f.victim,to:q.i,x:f.x,y:f.y,tx:q.p.x,ty:q.p.y,elapsed:0,duration:Math.max(.45,Math.hypot(q.p.x-f.x,q.p.y-f.y)/26),targeted:true,arc:.35};say('Free kick taken!');
+};
+const foulReset=resetMatch;resetMatch=function(){matchFoul=null;freeKickState=null;lastChallengeAt=0;return foulReset();};
