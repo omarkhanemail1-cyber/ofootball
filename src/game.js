@@ -758,8 +758,7 @@ const b3Ball=moveBall;moveBall=function(x,y){if(!Number.isFinite(x)||!Number.isF
 
 /* Batch 3: swept ball contacts and bounded player collision separation. */
 function b3SegmentDistance(p,ax,ay,bx,by){const dx=(bx-ax)*1.05,dy=(by-ay)*.68,px=(p.x-ax)*1.05,py=(p.y-ay)*.68;const t=Math.max(0,Math.min(1,(px*dx+py*dy)/(dx*dx+dy*dy||1)));return Math.hypot(px-t*dx,py-t*dy);}
-const b3SupportFinal=supportAI;supportAI=function(dt){if(paused||restartMode||kickoffSide||players.length!==22)return;b3SupportFinal(dt);if(training||flight)return;const carrier=possession==='home'?activePlayer:possession==='away'?awayCarrier:-1;for(let i=0;i<22;i++)for(let j=i+1;j<22;j++){const p=players[i],q=players[j],dx=(q.x-p.x)*1.05,dy=(q.y-p.y)*.68,d=Math.hypot(dx,dy);if(d>=.75)continue;const angle=d>.001?Math.atan2(dy,dx):(i+j)*2.39996;const push=Math.min(.75-d,Math.max(0,Math.min(.05,Number(dt)||0))*8);const fixed=k=>k===activePlayer||k===carrier;for(const [k,sign] of [[i,-1],[j,1]]){if(fixed(k))continue;const v=players[k],weight=fixed(k===i?j:i)?1:.5;v.x=pressureClamp(v.x+sign*Math.cos(angle)*push*weight/1.05,1,99);v.y=pressureClamp(v.y+sign*Math.sin(angle)*push*weight/.68,3,97);paintPlayer(k);}}};
-
+const b3SupportFinal=supportAI;supportAI=function(dt){if(paused||restartMode||kickoffSide||players.length!==22)return;b3SupportFinal(dt);};
 /* Actual WebGL miniature lineup, with CSS fallback when WebGL is unavailable. */
 const b3Lineup3D=renderLineup;let b3LineupRenderer=null,b3LineupGeneration=0;
 renderLineup=function(){b3LineupGeneration++;const generation=b3LineupGeneration;if(b3LineupRenderer){b3LineupRenderer();b3LineupRenderer=null;}b3Lineup3D();if(!d5Teams.has(homeClub))return;const pitch=lineupGrid.firstElementChild;if(!pitch||pitch.style.position!=='relative')return;const club=homeClub,kit=kits.home;import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js').then(T=>{if(generation!==b3LineupGeneration||!pitch.isConnected)return;const scene=new T.Scene(),camera=new T.OrthographicCamera(-50,50,50,-50,.1,300);camera.position.set(0,100,0);camera.up.set(0,0,-1);camera.lookAt(0,0,0);const renderer=new T.WebGLRenderer({alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(pitch.clientWidth,pitch.clientHeight);renderer.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';scene.add(new T.HemisphereLight(0xffffff,0x555555,2));const light=new T.DirectionalLight(0xffffff,2);light.position.set(-20,40,30);scene.add(light);const colors=palette(club,kit);const shirts=[];for(const el of Array.from(pitch.children)){const shirt=el.firstElementChild;if(!shirt)continue;const group=new T.Group();group.position.set(parseFloat(el.style.left)-50,0,parseFloat(el.style.top)-50-4);const mat=c=>new T.MeshStandardMaterial({color:c});const skin=mat(0xc48e65),top=mat(parseFloat(el.style.top)>80?'#e0a629':colors[0]),shorts=mat(colors[1]||'#222222');const part=(geo,m,x,y,z)=>{const mesh=new T.Mesh(geo,m);mesh.position.set(x,y,z);group.add(mesh);};part(new T.SphereGeometry(1.05,12,8),skin,0,4.7,-2);part(new T.BoxGeometry(3.1,2,3.1),top,0,3.1,0);for(const sign of [-1,1]){part(new T.BoxGeometry(.85,1.1,2.9),top,sign*2,2.7,.1);part(new T.BoxGeometry(1.1,1.2,2.4),shorts,sign*.85,1.6,2.5);part(new T.BoxGeometry(.85,1,1.8),skin,sign*.85,1,4.3);part(new T.BoxGeometry(1,.8,1.3),top,sign*.85,.7,5.5);}scene.add(group);shirts.push(shirt);}pitch.append(renderer.domElement);renderer.render(scene,camera);shirts.forEach(shirt=>shirt.style.visibility='hidden');b3LineupRenderer=()=>{scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});renderer.dispose();renderer.domElement.remove();};}).catch(()=>{});};
@@ -1009,3 +1008,36 @@ function attributeFitnessFrame(now){
 }
 requestAnimationFrame(attributeFitnessFrame);
 const attributeReset=resetMatch;resetMatch=function(){const result=attributeReset();attributePositions=[];players.forEach(p=>p.matchEnergy=100);return result;};
+
+/* Continuous body contacts: swept movement plus symmetric overlap correction. */
+function bodyContactMove(i,oldX,oldY){
+ const p=players[i];if(!p||paused||restartMode||kickoffSide||training)return;
+ const dx=(p.x-oldX)*1.05,dy=(p.y-oldY)*.68,len=Math.hypot(dx,dy);if(len<.001)return;
+ let stop=1,normal=null;
+ for(let j=0;j<players.length;j++){if(j===i)continue;const q=players[j],x=(oldX-q.x)*1.05,y=(oldY-q.y)*.68,R=.78;
+ const b=x*dx+y*dy,c=x*x+y*y-R*R;if(b>=0)continue;
+ if(c<=0){if(0<stop){stop=0;const d=Math.hypot(x,y)||1;normal=[x/d,y/d];}continue;}
+ const disc=b*b-len*len*c;if(disc<0)continue;const t=(-b-Math.sqrt(disc))/(len*len);
+ if(t>=0&&t<stop){stop=t;const nx=x+dx*t,ny=y+dy*t,d=Math.hypot(nx,ny)||1;normal=[nx/d,ny/d];}
+ }
+ if(!normal)return;
+ const t=Math.max(0,stop-.015),rx=dx*(1-t),ry=dy*(1-t),dot=Math.min(0,rx*normal[0]+ry*normal[1]);
+ p.x=pressureClamp(oldX+(dx*t+(rx-dot*normal[0])*.65)/1.05,1,99);
+ p.y=pressureClamp(oldY+(dy*t+(ry-dot*normal[1])*.65)/.68,3,97);paintPlayer(i);
+}
+const bodyChase=chase;chase=function(i,x,y,dt){const p=players[i];if(!p)return;const ox=p.x,oy=p.y;const result=bodyChase(i,x,y,dt);bodyContactMove(i,ox,oy);return result;};
+const bodyMove=movePlayer;movePlayer=function(dx,dy){const i=activePlayer,p=players[i];if(!p)return bodyMove(dx,dy);const ox=p.x,oy=p.y;const result=bodyMove(dx,dy);const beforeX=p.x,beforeY=p.y;bodyContactMove(i,ox,oy);if(!flight&&!restartMode&&possession==='home'&&i===activePlayer&&Math.hypot(ballPos.x-beforeX,ballPos.y-beforeY)<3)moveBall(ballPos.x+p.x-beforeX,ballPos.y+p.y-beforeY);return result;};
+function bodySeparationFrame(){
+ requestAnimationFrame(bodySeparationFrame);
+ if(paused||restartMode||kickoffSide||training||players.length!==22||seconds>=matchDuration||!document.getElementById("match").classList.contains("active"))return;
+ const carrier=flight?-1:possession==='home'?activePlayer:possession==='away'?awayCarrier:-1;
+ const bx=players[carrier]?.x,by=players[carrier]?.y;
+ for(let pass=0;pass<2;pass++)for(let i=0;i<22;i++)for(let j=i+1;j<22;j++){
+ const p=players[i],q=players[j],dx=(q.x-p.x)*1.05,dy=(q.y-p.y)*.68,d=Math.hypot(dx,dy);if(d>=.78)continue;
+ const angle=d>.001?Math.atan2(dy,dx):(i+j)*2.39996,nx=Math.cos(angle),ny=Math.sin(angle),depth=Math.min(.35,.78-d);
+ const a=1/(50+matchAttribute(i,'PHY')),b=1/(50+matchAttribute(j,'PHY'));
+ for(const [k,sign,w] of [[i,-1,a/(a+b)],[j,1,b/(a+b)]]){const v=players[k];v.x=pressureClamp(v.x+sign*nx*depth*w/1.05,1,99);v.y=pressureClamp(v.y+sign*ny*depth*w/.68,3,97);paintPlayer(k);}
+ }
+ if(carrier>=0&&Math.hypot(ballPos.x-bx,ballPos.y-by)<3)moveBall(ballPos.x+players[carrier].x-bx,ballPos.y+players[carrier].y-by);
+}
+requestAnimationFrame(bodySeparationFrame);
