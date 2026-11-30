@@ -613,15 +613,37 @@ function coordinatedPress(dt,side,protectedBall=false){
  chase(i,pressureClamp(x,3,97),pressureClamp(y,4,96),dt*speed);
  }
 }
+const attackingRuns={side:null,carrier:-1,until:0,targets:new Map()};
 function nearbySupport(dt,side){
- const dir=side==='home'?1:-1,carrier=side==='home'?activePlayer:awayCarrier;
- const mates=players.map((p,i)=>({p,i})).filter(o=>o.p.team===side&&o.i%11!==0&&o.i!==carrier);
- mates.forEach(({i},j)=>{
- const angle=(j%5-2)*.65,front=j<5,range=front?12:9;
- const x=pressureClamp(ballPos.x+dir*(front?range*Math.cos(angle):-range),4,96);
- const y=pressureClamp(ballPos.y+(front?Math.sin(angle)*range:(j-6.5)*7),4,96);
- chase(i,x,y,dt*.88);
- });
+ const dir=side==='home'?1:-1,carrier=side==='home'?activePlayer:awayCarrier,now=performance.now();
+ const mates=players.map((p,i)=>({p,i})).filter(o=>o.p.team===side&&o.i%11!==0&&o.i!==carrier&&o.i!==activePlayer);
+ const opponents=players.filter(p=>p.team!==side),c=players[carrier];if(!c)return;
+ const clamp=pressureClamp,metric=(a,b)=>Math.hypot((a.x-b.x)*1.05,(a.y-b.y)*.68);
+ const lines=opponents.map(p=>p.x*dir).sort((a,b)=>b-a);
+ const limit=Math.max(50*dir,ballPos.x*dir,lines[1]??ballPos.x*dir);
+ // For away, the halfway line in signed coordinates is -50.
+ const safeX=x=>clamp(dir*Math.min(x*dir,limit-.8),4,96);
+ if(attackingRuns.side!==side||attackingRuns.carrier!==carrier||now>=attackingRuns.until){
+ const old=attackingRuns.targets;attackingRuns.side=side;attackingRuns.carrier=carrier;attackingRuns.until=now+650;attackingRuns.targets=new Map();
+ const reserved=[c];const sorted=mates.slice().sort((a,b)=>(b.i%11)-(a.i%11));
+ for(const {p,i} of sorted){
+ const role=i%11,base=shape[role],lane=base[1],forward=role>=8,mid=role>=5&&role<8;
+ const offsets=forward?[8,15,23,-5]:mid?[-8,5,12,19]:[-24,-15,-7,3];
+ let best=null,bestScore=-Infinity;
+ for(const dx of offsets)for(const y0 of [lane-12,lane,lane+12,c.y-18,c.y+18]){
+ const q={x:safeX(c.x+dir*dx),y:clamp(y0,5,95)};
+ const gap=Math.min(...opponents.map(o=>metric(o,q))),spacing=Math.min(...reserved.map(o=>metric(o,q)));
+ const clear=Math.min(...opponents.map(o=>b3SegmentDistance(o,c.x,c.y,q.x,q.y)));
+ if(spacing<4||metric(c,q)<5)continue;
+ const prior=old.get(i),continuity=prior?Math.max(0,3-metric(prior,q)*.2):0;
+ const score=Math.min(gap,14)*1.8+Math.min(spacing,15)*1.15+Math.min(clear,7)*1.2+dx*(forward?.6:mid?.25:-.12)-metric(p,q)*.25-Math.abs(q.y-lane)*.18+continuity;
+ if(score>bestScore){bestScore=score;best=q;}
+ }
+ if(!best)best={x:safeX((side==='home'?base[0]:100-base[0])+(ballPos.x-50)*.3),y:clamp(lane,5,95)};
+ attackingRuns.targets.set(i,best);reserved.push(best);
+ }
+ }
+ for(const {i,p} of mates){const q=attackingRuns.targets.get(i);if(!q)continue;const x=safeX(q.x),forward=(x-p.x)*dir>3;chase(i,x,q.y,dt*(forward?1.05:.8));}
 }
 const priorPressureSupport=supportAI;
 supportAI=function(dt){
@@ -971,4 +993,4 @@ function day7OpponentAttack(now,dt){
  }
  const q=day7AI.target||p;chase(i,q.x,q.y,dt*(.75+quality*.4));moveBall(p.x-.55,p.y);
 }
-const day7ResetAI=resetMatch;resetMatch=function(){day7AI={carrier:-1,until:0,target:null,lastPass:null};markingState.side=null;markingState.at=0;markingState.press=-1;markingState.cover=-1;markingState.pairs.clear();nextAIPass=0;return day7ResetAI();};
+const day7ResetAI=resetMatch;resetMatch=function(){day7AI={carrier:-1,until:0,target:null,lastPass:null};markingState.side=null;markingState.at=0;markingState.press=-1;markingState.cover=-1;markingState.pairs.clear();attackingRuns.side=null;attackingRuns.until=0;attackingRuns.targets.clear();nextAIPass=0;return day7ResetAI();};
