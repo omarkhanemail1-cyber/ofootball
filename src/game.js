@@ -858,17 +858,41 @@ function day6SelectOutlet(from,through){
 const day6OutletPass=pass;pass=function(through=false){const before=flight;const result=day6OutletPass(through);if(flight&&flight!==before&&flight.kind==="pass"&&flight.side==="home"&&Number.isInteger(flight.to))day6LastOutlet={from:flight.from,to:flight.to,at:performance.now()};return result;};
 const day6OutletReset=resetMatch;resetMatch=function(){day6LastOutlet=null;return day6OutletReset();};
 
-/* Match recording: independent tactical replay, never mutates live match state. */
+/* Match recording: independent WebGL replay, never mutates live match state. */
 (()=> {
- const frames=[],events=[];let last=0,playing=false,raf=0;
+ const frames=[];let last=0,playing=false,raf=0;
  const panel=document.createElement("details");panel.className="card";
  panel.innerHTML='<summary>Match replay centre</summary><canvas width="640" height="410" style="width:100%;max-width:640px"></canvas><div class="toolbar"><button type="button">Play replay</button><button type="button">Stop</button><select aria-label="Replay speed"><option value="1">1×</option><option value="0.5">0.5×</option><option value="2">2×</option></select></div><input type="range" min="0" max="0" value="0" aria-label="Replay timeline" style="width:100%"><p aria-live="polite"></p>';
  document.getElementById("match").append(panel);
- const canvas=panel.querySelector("canvas"),ctx=canvas.getContext("2d"),slider=panel.querySelector("input"),buttons=panel.querySelectorAll("button"),status=panel.querySelector("p"),speed=panel.querySelector("select");
- function draw(i){const f=frames[i];if(!f||!ctx)return;ctx.fillStyle="#176b42";ctx.fillRect(0,0,640,410);ctx.strokeStyle="white";ctx.strokeRect(8,8,624,394);ctx.beginPath();ctx.moveTo(320,8);ctx.lineTo(320,402);ctx.stroke();ctx.beginPath();ctx.arc(320,205,48,0,Math.PI*2);ctx.stroke();for(const p of f.players){ctx.fillStyle=p.team==="home"?"#e84b62":"#80baff";ctx.beginPath();ctx.arc(p.x*6.24+8,p.y*3.94+8,6,0,Math.PI*2);ctx.fill();}ctx.fillStyle="white";ctx.beginPath();ctx.arc(f.ball.x*6.24+8,f.ball.y*3.94+8,4,0,Math.PI*2);ctx.fill();status.textContent="Replay • "+f.seconds+"s • "+f.score.join(" – ")+" • "+f.note;}
+ const canvas=panel.querySelector("canvas"),slider=panel.querySelector("input"),buttons=panel.querySelectorAll("button"),status=panel.querySelector("p"),speed=panel.querySelector("select");
+
+ let view=null,loading=null,selected=0;
+ const cameraSelect=document.createElement("select");cameraSelect.setAttribute("aria-label","Replay camera");for(const [value,label] of [["broadcast","Broadcast"],["follow","Ball follow"],["behind","Behind goal"]])cameraSelect.add(new Option(label,value));panel.querySelector(".toolbar").append(cameraSelect);
+ function init(){if(loading)return loading;loading=import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js").then(T=>{
+ const renderer=new T.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(640,410,false);
+ const scene=new T.Scene();scene.background=new T.Color(0x152b40);const camera=new T.PerspectiveCamera(48,640/410,.1,350);
+ scene.add(new T.HemisphereLight(0xffffff,0x52634a,2));const sun=new T.DirectionalLight(0xffffff,2);sun.position.set(-25,60,30);scene.add(sun);
+ const mat=c=>new T.MeshStandardMaterial({color:c});const white=mat(0xffffff),grass=[mat(0x247343),mat(0x2b804a)],skin=mat(0xc38b62),boots=mat(0x181818);
+ function mesh(g,m,x,y,z,parent=scene){const o=new T.Mesh(g,m);o.position.set(x,y,z);parent.add(o);return o;}
+ for(let n=0;n<10;n++)mesh(new T.BoxGeometry(10.5,.2,68),grass[n%2],-47.25+n*10.5,-.12,0);
+ function line(x,z,w,d){mesh(new T.BoxGeometry(w,.025,d),white,x,.012,z);}
+ line(0,-34,105,.12);line(0,34,105,.12);line(-52.5,0,.12,68);line(52.5,0,.12,68);line(0,0,.12,68);
+ const ring=mesh(new T.RingGeometry(9.08,9.2,64),new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide}),0,.03,0);ring.rotation.x=-Math.PI/2;
+ for(const sign of [-1,1]){for(const [depth,width] of [[16.5,40.32],[5.5,18.32]]){line(sign*(52.5-depth),0,.12,width);line(sign*(52.5-depth/2),width/2,depth,.12);line(sign*(52.5-depth/2),-width/2,depth,.12);}for(const z of [-3.66,3.66])mesh(new T.BoxGeometry(.12,2.44,.12),white,sign*52.5,1.22,z);mesh(new T.BoxGeometry(.12,.12,7.44),white,sign*52.5,2.44,0);const net=new T.MeshBasicMaterial({color:0xffffff,wireframe:true,transparent:true,opacity:.3});mesh(new T.BoxGeometry(2,2.44,7.32,4,5,12),net,sign*53.5,1.22,0);}
+ for(const z of [-40,40])for(let row=0;row<4;row++)mesh(new T.BoxGeometry(112,1.2,2.5),mat(row%2?0x42566d:0x263b50),0,.6+row*1.2,z+Math.sign(z)*row*2.5);
+ const models=Array.from({length:22},(_,i)=>{const group=new T.Group();scene.add(group);const shirt=mat(0xffffff),shorts=mat(0x222222);mesh(new T.BoxGeometry(.48,.65,.28),shirt,0,1.15,0,group);mesh(new T.SphereGeometry(.19,12,8),skin,0,1.69,0,group);const limbs=[];for(const sign of [-1,1]){const leg=new T.Group();leg.position.set(sign*.13,.85,0);group.add(leg);mesh(new T.BoxGeometry(.19,.36,.2),shorts,0,-.16,0,leg);mesh(new T.BoxGeometry(.13,.35,.14),skin,0,-.49,0,leg);mesh(new T.BoxGeometry(.17,.12,.27),boots,0,-.68,.05,leg);limbs.push(leg);const arm=new T.Group();arm.position.set(sign*.32,1.4,0);group.add(arm);mesh(new T.BoxGeometry(.16,.25,.17),shirt,0,-.1,0,arm);mesh(new T.BoxGeometry(.12,.3,.13),skin,0,-.34,0,arm);limbs.push(arm);}return {group,shirt,shorts,limbs};});
+ const ballModel=mesh(new T.SphereGeometry(.22,16,12),white,0,.22,0);
+ view={renderer,scene,camera,models,ballModel};draw(selected);
+ }).catch(()=>{status.textContent="3D replay unavailable: WebGL or network connection failed.";loading=null;});return loading;}
+ function draw(i){selected=i;const f=frames[i];if(!f)return;if(!view){init();return;}const {renderer,scene,camera,models,ballModel}=view,prev=frames[Math.max(0,i-1)]||f;
+ f.players.forEach((p,k)=>{const m=models[k],q=prev.players[k],dx=(p.x-q.x)*1.05,dz=(p.y-q.y)*.68; m.group.position.set((p.x-50)*1.05,0,(p.y-50)*.68);m.shirt.color.set(f.colors[k<11?0:1][0]);m.shorts.color.set(f.colors[k<11?0:1][1]||"#222222");const moving=Math.hypot(dx,dz)>.04;if(moving)m.group.rotation.y=Math.atan2(dx,dz);const swing=moving?Math.sin(i*1.4)*.65:0;m.limbs.forEach((l,n)=>l.rotation.x=swing*(n===0||n===3?1:-1));});
+ const bx=(f.ball.x-50)*1.05,bz=(f.ball.y-50)*.68;ballModel.position.set(bx,.22+f.height,bz);
+ if(cameraSelect.value==="follow"){camera.position.set(bx-14,18,bz+25);camera.lookAt(bx,0,bz);}else if(cameraSelect.value==="behind"){const sign=bx>0?1:-1;camera.position.set(sign*65,15,0);camera.lookAt(bx,0,bz);}else{camera.position.set(bx*.35,57,68);camera.lookAt(bx*.35,0,0);}
+ renderer.render(scene,camera);status.textContent="3D replay • "+f.seconds+"s • "+f.score.join(" – ")+" • "+f.note;}
+ cameraSelect.onchange=()=>draw(Number(slider.value));panel.addEventListener("toggle",()=>{if(panel.open)draw(Number(slider.value));else stop();});
  function stop(){playing=false;cancelAnimationFrame(raf);}
  slider.oninput=()=>{stop();draw(Number(slider.value));};buttons[1].onclick=stop;
  buttons[0].onclick=()=>{stop();if(!frames.length)return;playing=true;let start=performance.now(),base=Number(slider.value);if(base>=frames.length-1)base=0;const end=frames.length-1;function step(now){if(!playing)return;let i=Math.min(end,base+Math.floor((now-start)*Number(speed.value)/100));slider.value=i;draw(i);if(i<end)raf=requestAnimationFrame(step);else stop();}raf=requestAnimationFrame(step);};
- const reset=resetMatch;resetMatch=function(){stop();frames.length=0;events.length=0;slider.max=slider.value=0;status.textContent="Recording new match";return reset();};
- function record(now){if(now-last>=100&&!paused&&document.getElementById("match").classList.contains("active")&&players.length===22){last=now;frames.push({players:players.map(p=>({x:p.x,y:p.y,team:p.team})),ball:{...ballPos},score:[...score],seconds,note:document.getElementById("commentary").textContent});if(frames.length>18000)frames.shift();slider.max=frames.length-1;}requestAnimationFrame(record);}requestAnimationFrame(record);
+ const reset=resetMatch;resetMatch=function(){stop();frames.length=0;slider.max=slider.value=0;status.textContent="Recording new match";return reset();};
+ function record(now){if(now-last>=100&&!paused&&document.getElementById("match").classList.contains("active")&&players.length===22){last=now;frames.push({players:players.map(p=>({x:p.x,y:p.y,team:p.team})),ball:{...ballPos},height:Math.max(0,Number(flight?.height)||0),colors:[palette(homeClub,kits.home),palette(awayClub,kits.away)],score:[...score],seconds,note:document.getElementById("commentary").textContent});if(frames.length>18000)frames.shift();slider.max=frames.length-1;}requestAnimationFrame(record);}requestAnimationFrame(record);
 })();
