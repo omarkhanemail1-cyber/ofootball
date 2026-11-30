@@ -586,14 +586,32 @@ function pressureRank(side,now){
  if(side!==pressureSide||now-pressureAt>650){pressureSide=side;pressureAt=now;pressureOrder=players.map((p,i)=>({i,p,d:distanceToBall(p)})).filter(o=>o.p.team===side&&o.i%11!==0).sort((a,b)=>a.d-b.d).map(o=>o.i);}
  return pressureOrder;
 }
+const markingState={side:null,at:0,press:-1,cover:-1,pairs:new Map()};
 function coordinatedPress(dt,side,protectedBall=false){
- const now=performance.now(),order=pressureRank(side,now),dir=side==='away'?1:-1;
- order.forEach((i,j)=>{
- if(i===activePlayer&&side==='home')return;
- const angle=j*2.399963, radius=protectedBall?10+j*.65:j===0?.7:j<3?5+j*2:12+(j-3)*3;
- const base=shape[i%11];const x=pressureClamp(j<3||protectedBall?ballPos.x+Math.cos(angle)*radius*dir:(side==="home"?base[0]:100-base[0])*.65+ballPos.x*.35,3,97),y=pressureClamp(j<3||protectedBall?ballPos.y+Math.sin(angle)*radius:base[1]*.8+ballPos.y*.2,4,96);
- chase(i,x,y,dt*(j<7?1.05:.85));
- });
+ const now=performance.now(),dir=side==='home'?-1:1,goal=side==='home'?0:100;
+ const defenders=players.map((p,i)=>({p,i})).filter(o=>o.p.team===side&&o.i%11!==0&&!(side==='home'&&o.i===activePlayer));
+ const attackers=players.map((p,i)=>({p,i})).filter(o=>o.p.team!==side&&o.i%11!==0);
+ const carrier=side==='home'?awayCarrier:activePlayer;
+ if(protectedBall){for(const {p,i} of defenders){const base=shape[i%11],angle=Math.atan2((p.y-ballPos.y)*.68,(p.x-ballPos.x)*1.05),d=Math.hypot((p.x-ballPos.x)*1.05,(p.y-ballPos.y)*.68);const x=d<10?ballPos.x+Math.cos(angle||i)*10/1.05:(side==='home'?base[0]:100-base[0]),y=d<10?ballPos.y+Math.sin(angle||i)*10/.68:base[1];chase(i,pressureClamp(x,3,97),pressureClamp(y,4,96),dt*.8);}return;}
+ const dist=(a,b)=>Math.hypot((a.x-b.x)*1.05,(a.y-b.y)*.68);
+ const available=new Set(defenders.map(o=>o.i));
+ if(markingState.side!==side||now>=markingState.at||!available.has(markingState.press)){
+ markingState.side=side;markingState.at=now+350;
+ const ranked=defenders.slice().sort((a,b)=>dist(a.p,ballPos)-dist(b.p,ballPos)-(a.i===markingState.press?1.4:0)+(b.i===markingState.press?1.4:0));
+ markingState.press=ranked[0]?.i??-1;markingState.cover=ranked[1]?.i??-1;
+ available.delete(markingState.press);available.delete(markingState.cover);
+ const old=markingState.pairs;markingState.pairs=new Map();
+ const threats=attackers.filter(o=>o.i!==carrier).sort((a,b)=>Math.abs(a.p.x-goal)-Math.abs(b.p.x-goal)+.25*(Math.abs(a.p.y-50)-Math.abs(b.p.y-50)));
+ for(const {p:q,i:k} of threats){let best=-1,cost=Infinity;for(const i of available){const p=players[i],base=shape[i%11],bx=side==='home'?base[0]:100-base[0];const c=dist(p,q)+Math.abs(bx-q.x)*.22+Math.abs(base[1]-q.y)*.12-(old.get(i)===k?4:0);if(c<cost){cost=c;best=i;}}if(best<0)break;available.delete(best);markingState.pairs.set(best,k);}
+ }
+ for(const {p,i} of defenders){
+ let x,y,speed=.85;
+ if(i===markingState.press){x=ballPos.x+dir*.7;y=ballPos.y;speed=1.05;}
+ else if(i===markingState.cover){x=ballPos.x+dir*5;y=ballPos.y+(p.y<ballPos.y?-5:5);speed=.95;}
+ else{const q=players[markingState.pairs.get(i)],base=shape[i%11],bx=(side==='home'?base[0]:100-base[0])+(ballPos.x-50)*.25,by=base[1]+(ballPos.y-50)*.12;
+ if(q){const gx=goal-q.x,gy=50-q.y,len=Math.hypot(gx,gy)||1,offset=2.5+(100-d5Attr(i,'DEF'))*.025;x=q.x+gx/len*offset;y=q.y+gy/len*offset;const blend=i%11<=4?.18:.28;x=x*(1-blend)+bx*blend;y=y*(1-blend)+by*blend;}else{x=bx;y=by;}}
+ chase(i,pressureClamp(x,3,97),pressureClamp(y,4,96),dt*speed);
+ }
 }
 function nearbySupport(dt,side){
  const dir=side==='home'?1:-1,carrier=side==='home'?activePlayer:awayCarrier;
@@ -953,4 +971,4 @@ function day7OpponentAttack(now,dt){
  }
  const q=day7AI.target||p;chase(i,q.x,q.y,dt*(.75+quality*.4));moveBall(p.x-.55,p.y);
 }
-const day7ResetAI=resetMatch;resetMatch=function(){day7AI={carrier:-1,until:0,target:null,lastPass:null};nextAIPass=0;return day7ResetAI();};
+const day7ResetAI=resetMatch;resetMatch=function(){day7AI={carrier:-1,until:0,target:null,lastPass:null};markingState.side=null;markingState.at=0;markingState.press=-1;markingState.cover=-1;markingState.pairs.clear();nextAIPass=0;return day7ResetAI();};
