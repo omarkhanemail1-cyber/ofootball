@@ -857,3 +857,18 @@ function day6SelectOutlet(from,through){
 }
 const day6OutletPass=pass;pass=function(through=false){const before=flight;const result=day6OutletPass(through);if(flight&&flight!==before&&flight.kind==="pass"&&flight.side==="home"&&Number.isInteger(flight.to))day6LastOutlet={from:flight.from,to:flight.to,at:performance.now()};return result;};
 const day6OutletReset=resetMatch;resetMatch=function(){day6LastOutlet=null;return day6OutletReset();};
+
+/* Match recording: independent tactical replay, never mutates live match state. */
+(()=> {
+ const frames=[],events=[];let last=0,playing=false,raf=0;
+ const panel=document.createElement("details");panel.className="card";
+ panel.innerHTML='<summary>Match replay centre</summary><canvas width="640" height="410" style="width:100%;max-width:640px"></canvas><div class="toolbar"><button type="button">Play replay</button><button type="button">Stop</button><select aria-label="Replay speed"><option value="1">1×</option><option value="0.5">0.5×</option><option value="2">2×</option></select></div><input type="range" min="0" max="0" value="0" aria-label="Replay timeline" style="width:100%"><p aria-live="polite"></p>';
+ document.getElementById("match").append(panel);
+ const canvas=panel.querySelector("canvas"),ctx=canvas.getContext("2d"),slider=panel.querySelector("input"),buttons=panel.querySelectorAll("button"),status=panel.querySelector("p"),speed=panel.querySelector("select");
+ function draw(i){const f=frames[i];if(!f||!ctx)return;ctx.fillStyle="#176b42";ctx.fillRect(0,0,640,410);ctx.strokeStyle="white";ctx.strokeRect(8,8,624,394);ctx.beginPath();ctx.moveTo(320,8);ctx.lineTo(320,402);ctx.stroke();ctx.beginPath();ctx.arc(320,205,48,0,Math.PI*2);ctx.stroke();for(const p of f.players){ctx.fillStyle=p.team==="home"?"#e84b62":"#80baff";ctx.beginPath();ctx.arc(p.x*6.24+8,p.y*3.94+8,6,0,Math.PI*2);ctx.fill();}ctx.fillStyle="white";ctx.beginPath();ctx.arc(f.ball.x*6.24+8,f.ball.y*3.94+8,4,0,Math.PI*2);ctx.fill();status.textContent="Replay • "+f.seconds+"s • "+f.score.join(" – ")+" • "+f.note;}
+ function stop(){playing=false;cancelAnimationFrame(raf);}
+ slider.oninput=()=>{stop();draw(Number(slider.value));};buttons[1].onclick=stop;
+ buttons[0].onclick=()=>{stop();if(!frames.length)return;playing=true;let start=performance.now(),base=Number(slider.value);if(base>=frames.length-1)base=0;const end=frames.length-1;function step(now){if(!playing)return;let i=Math.min(end,base+Math.floor((now-start)*Number(speed.value)/100));slider.value=i;draw(i);if(i<end)raf=requestAnimationFrame(step);else stop();}raf=requestAnimationFrame(step);};
+ const reset=resetMatch;resetMatch=function(){stop();frames.length=0;events.length=0;slider.max=slider.value=0;status.textContent="Recording new match";return reset();};
+ function record(now){if(now-last>=100&&!paused&&document.getElementById("match").classList.contains("active")&&players.length===22){last=now;frames.push({players:players.map(p=>({x:p.x,y:p.y,team:p.team})),ball:{...ballPos},score:[...score],seconds,note:document.getElementById("commentary").textContent});if(frames.length>18000)frames.shift();slider.max=frames.length-1;}requestAnimationFrame(record);}requestAnimationFrame(record);
+})();
