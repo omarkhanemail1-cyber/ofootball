@@ -764,7 +764,7 @@ const b3Lineup3D=renderLineup;let b3LineupRenderer=null,b3LineupGeneration=0;
 renderLineup=function(){b3LineupGeneration++;const generation=b3LineupGeneration;if(b3LineupRenderer){b3LineupRenderer();b3LineupRenderer=null;}b3Lineup3D();if(!d5Teams.has(homeClub))return;const pitch=lineupGrid.firstElementChild;if(!pitch||pitch.style.position!=='relative')return;const club=homeClub,kit=kits.home;import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js').then(T=>{if(generation!==b3LineupGeneration||!pitch.isConnected)return;const scene=new T.Scene(),camera=new T.OrthographicCamera(-50,50,50,-50,.1,300);camera.position.set(0,100,0);camera.up.set(0,0,-1);camera.lookAt(0,0,0);const renderer=new T.WebGLRenderer({alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(pitch.clientWidth,pitch.clientHeight);renderer.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';scene.add(new T.HemisphereLight(0xffffff,0x555555,2));const light=new T.DirectionalLight(0xffffff,2);light.position.set(-20,40,30);scene.add(light);const colors=palette(club,kit);const shirts=[];for(const el of Array.from(pitch.children)){const shirt=el.firstElementChild;if(!shirt)continue;const group=new T.Group();group.position.set(parseFloat(el.style.left)-50,0,parseFloat(el.style.top)-50-4);const mat=c=>new T.MeshStandardMaterial({color:c});const skin=mat(0xc48e65),top=mat(parseFloat(el.style.top)>80?'#e0a629':colors[0]),shorts=mat(colors[1]||'#222222');const part=(geo,m,x,y,z)=>{const mesh=new T.Mesh(geo,m);mesh.position.set(x,y,z);group.add(mesh);};part(new T.SphereGeometry(1.05,12,8),skin,0,4.7,-2);part(new T.BoxGeometry(3.1,2,3.1),top,0,3.1,0);for(const sign of [-1,1]){part(new T.BoxGeometry(.85,1.1,2.9),top,sign*2,2.7,.1);part(new T.BoxGeometry(1.1,1.2,2.4),shorts,sign*.85,1.6,2.5);part(new T.BoxGeometry(.85,1,1.8),skin,sign*.85,1,4.3);part(new T.BoxGeometry(1,.8,1.3),top,sign*.85,.7,5.5);}scene.add(group);shirts.push(shirt);}pitch.append(renderer.domElement);renderer.render(scene,camera);shirts.forEach(shirt=>shirt.style.visibility='hidden');b3LineupRenderer=()=>{scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});renderer.dispose();renderer.domElement.remove();};}).catch(()=>{});};
 
 /* Batch 5: corner placement, target selection and charged delivery. */
-let b5Corner=null;
+let b5Corner=null,cornerRunup=null;
 const b5StartCorner=startCorner;
 startCorner=function(side,y){
  b5StartCorner(side,y);
@@ -778,26 +778,28 @@ const b5RestartFrame=restartFrame;
 restartFrame=function(now,dt){
  if(restartMode!=='corner'||!b5Corner)return b5RestartFrame(now,dt);
  const c=b5Corner,home=c.side==='home',base=home?0:11,opp=home?11:0;
+ if(cornerRunup){const t=Math.min(1,(now-cornerRunup.at)/650);const q=cornerRunup;place(c.i,q.x+(c.x-q.x)*t*.92,q.y+(c.y-q.y)*t*.92);if(t>=1){const args=q.args;cornerRunup=null;b5Deliver(...args,true);return;}}
  for(let j=1;j<11;j++){const i=base+j;if(i===c.i)continue;chase(i,home?82+(j%3)*4:18-(j%3)*4,30+j*4,dt*.8);}
  for(let j=1;j<11;j++)chase(opp+j,home?88+(j%3)*2:12-(j%3)*2,31+j*3.8,dt*.8);
  chase(opp,home?97:3,50,dt);
  if(!home&&now>restartTime)distributeRestart();
 };
-function b5Deliver(short,power=.65,curve=false){
+function b5Deliver(short,power=.65,curve=false,release=false){
  if(restartMode!=='corner'||!b5Corner)return;
  const c=b5Corner,home=c.side==='home',base=home?0:11;
+ if(!release){if(cornerRunup)return;const x=home?96:4,y=c.y<50?4.5:95.5;place(c.i,x,y);cornerRunup={at:performance.now(),x,y,args:[short,power,curve]};return;}
  const candidates=players.map((p,i)=>({p,i})).filter(o=>o.i>base&&o.i<base+11&&o.i!==c.i);
  const target=candidates.sort((a,b)=>short?Math.hypot(a.p.x-c.x,a.p.y-c.y)-Math.hypot(b.p.x-c.x,b.p.y-c.y):Math.abs(a.p.y-50)-Math.abs(b.p.y-50))[0];
  if(!target)return;
  const tx=short?target.p.x:(home?88:12),ty=short?target.p.y:40+power*20;
  restartMode=null;b5Corner=null;
- flight={kind:'pass',side:c.side,from:c.i,to:target.i,x:c.x,y:c.y,tx,ty,elapsed:0,duration:Math.max(.35,Math.hypot(tx-c.x,ty-c.y)/(20+power*25)),cornerDelivery:true,arc:short?0:3+power*3,bend:curve?(c.y<50?7:-7):0};
+ flight={kind:'pass',side:c.side,from:c.i,to:target.i,x:c.x,y:c.y,tx,ty,elapsed:0,duration:Math.max(.35,Math.hypot(tx-c.x,ty-c.y)/(20+power*25)),cornerDelivery:true,targeted:true,arc:short?0:3+power*3,bend:curve?(c.y<50?7:-7):0};
  say(short?'Short corner taken':'Corner crossed into the box');
 }
 const b5Distribution=distributeRestart;
 distributeRestart=function(){if(restartMode==='corner'&&b5Corner)return b5Deliver(false);return b5Distribution();};
 const b5Pass=pass;pass=function(t){if(restartMode==='corner'&&b5Corner&&possession==='home')return b5Deliver(!t,.65,!!t);return b5Pass(t);};
-const b5Reset=resetMatch;resetMatch=function(){b5Corner=null;return b5Reset();};
+const b5Reset=resetMatch;resetMatch=function(){b5Corner=null;cornerRunup=null;return b5Reset();};
 
 /* Prevent keeper restart loops: select a forward outlet and release once. */
 function b5KeeperOutlet(long=false,drop=false){
