@@ -1142,7 +1142,7 @@ function startMatchPenalty(f){
  markControlledPlayer();say(home?'PENALTY — aim and hold K to shoot':'PENALTY — opponent to shoot');
 }
 function takeMatchPenalty(power=.7){
- if(restartMode!=='penalty'||!matchPenalty||paused||performance.now()<restartTime-1000)return;
+ if(restartMode!=='penalty'||!matchPenalty||paused||performance.now()<restartTime)return;
  const f=matchPenalty,home=f.side==='home';power=Math.max(.15,Math.min(1,power));
  const targetY=50+(home?Math.max(-1,Math.min(1,(Number(aim[1])||0)/(Math.hypot(...aim)||1)))*5.2:(Math.random()-.5)*10);
  restartMode=null;matchPenalty=null;distributionCharge=null;
@@ -1153,7 +1153,10 @@ const penaltyRestartFrame=restartFrame;
 restartFrame=function(now,dt){
  if(restartMode!=='penalty'||!matchPenalty)return penaltyRestartFrame(now,dt);
  const f=matchPenalty,home=f.side==='home',dir=home?1:-1,gk=home?11:0;
- for(let i=0;i<22;i++){if(i===gk||i===f.victim||players[i].dismissed)continue;const p=players[i],x=home?Math.min(p.x,78):Math.max(p.x,22),y=Math.max(5,Math.min(95,50+(i%11-5)*5));chase(i,x,y,dt);}
+ if(!players[gk].dismissed)place(gk,home?99.7:.3,50);
+ for(let i=0;i<22;i++){if(i===gk||i===f.victim||players[i].dismissed)continue;const p=players[i],x=home?Math.min(p.x,78):Math.max(p.x,22),y=Math.max(5,Math.min(95,50+(i%11-5)*5));chase(i,x,y,dt);
+ // Keep all outfield players behind the mark, outside the box and penalty arc.
+ if(home?p.x>78:p.x<22)place(i,x,y);}
  if(!home&&now>=restartTime)takeMatchPenalty(.55+Math.random()*.35);
 };
 const penaltyDistribute=distributeRestart;distributeRestart=function(){if(restartMode==='penalty')return takeMatchPenalty(.65);return penaltyDistribute();};
