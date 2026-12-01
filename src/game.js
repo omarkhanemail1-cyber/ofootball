@@ -1048,10 +1048,15 @@ requestAnimationFrame(bodySeparationFrame);
 /* Day 8: contact-based fouls and free-kick restarts for both sides. */
 let matchFoul=null,freeKickState=null,lastChallengeAt=0;
 function matchChallengeFoul(defender,victim){
- const d=players[defender],v=players[victim];if(!d||!v||d.team===v.team||training||paused||restartMode||flight||kickoffSide)return false;
+ const d=players[defender],v=players[victim];if(!d||!v||d.dismissed||v.dismissed||d.team===v.team||possession!==v.team||training||paused||restartMode||flight||kickoffSide)return false;
  const now=performance.now(),dir=v.team==='home'?1:-1,behind=(d.x-v.x)*dir<-.45,dist=Math.hypot((d.x-v.x)*1.05,(d.y-v.y)*.68);
- if(dist>3.2)return false;
- const risk=Math.max(.035,Math.min(.65,.12+(behind?.23:0)+(100-d5Attr(defender,'DEF'))/250+(dist>1.5?.13:0)));
+ const ballDist=Math.hypot((d.x-ballPos.x)*1.05,(d.y-ballPos.y)*.68);
+ const victimBallDist=Math.hypot((v.x-ballPos.x)*1.05,(v.y-ballPos.y)*.68);
+ // No contact or no nearby ball carrier: no foul from this tackle attempt.
+ if(dist>3.2||victimBallDist>3.5)return false;
+ const ballFirst=ballDist+.35<dist;
+ const late=ballDist>dist+.45;
+ const risk=Math.max(.015,Math.min(.85,.06+(behind?.28:0)+(100-d5Attr(defender,'DEF'))/300+(late?.28:0)+(dist>1.5?.08:0)-(ballFirst?.28:0)));
  if(Math.random()>=risk)return false;
  matchFoul={defender,victim,side:v.team,x:v.x,y:v.y,behind,severity:risk,at:now};
  const f=matchFoul;if(inMatchPenaltyArea(f)||Math.abs(f.x-(f.side==='home'?84.2857:15.7143))<1.2){reviewMatchIncident('PENALTY CHECK',()=>{if(inMatchPenaltyArea(f))startMatchPenalty(f);else startMatchFreeKick(f);disciplineFoul(f);return inMatchPenaltyArea(f)?'PENALTY AWARDED':'FREE KICK — outside area';});}else{startMatchFreeKick(f);disciplineFoul(f);}return true;
