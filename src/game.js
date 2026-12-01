@@ -164,7 +164,7 @@ const smoothStyle=document.createElement("style");smoothStyle.textContent=".play
 let kickoffSide=null,kickoffAt=0,nextSkill=0,skillUntil=0,skillDirection=1,nextAIPass=0;
 const shape=[[5,50],[19,18],[18,39],[18,61],[19,82],[32,25],[32,50],[32,75],[44,18],[48,50],[44,82]];
 function place(i,x,y){if(players[i]?.dismissed)return;if(!players[i]||!Number.isFinite(x)||!Number.isFinite(y))return;players[i].x=Math.max(0,Math.min(100,x));players[i].y=Math.max(0,Math.min(100,y));paintPlayer(i);motionUntil.set(i,0);}
-function setupKickoff(side){kickoffSide=side;kickoffAt=performance.now()+1500;flight=null;possession=side;awayCarrier=side==="away"?20:-1;activePlayer=9;players.forEach((p,i)=>{let [x,y]=shape[i%11];place(i,i<11?x:100-x,y);});moveBall(50,50);vx=vy=0;heldMovement.clear();markControlledPlayer();say(side==="home"?"KICKOFF — press J to start play.":"Opponent kickoff");}
+function setupKickoff(side){kickoffSide=side;kickoffAt=performance.now()+1500;flight=null;possession=side;awayCarrier=side==="away"?20:-1;activePlayer=9;players.forEach((p,i)=>{let [x,y]=reducedShape(i);place(i,i<11?x:100-x,y);});moveBall(50,50);vx=vy=0;heldMovement.clear();markControlledPlayer();say(side==="home"?"KICKOFF — press J to start play.":"Opponent kickoff");}
 function releaseKickoff(){let side=kickoffSide;kickoffSide=null;if(side==="home"){activePlayer=6;moveBall(players[6].x+.55,players[6].y);markControlledPlayer();}else{awayCarrier=17;moveBall(players[17].x-.55,players[17].y);}say("Kickoff!");}
 const resetKickoff=resetMatch;resetMatch=function(){resetKickoff();setupKickoff("home");};
 restartAfterGoal=function(side){setupKickoff(side==="home"?"away":"home");};
@@ -172,6 +172,15 @@ const passKickoff=pass;pass=function(t){if(kickoffSide==="home"){releaseKickoff(
 const moveKickoff=movePlayer;movePlayer=function(dx,dy){if(!kickoffSide||training)moveKickoff(dx,dy);};
 function switchNearest(){if(kickoffSide)return;let best=-1,d=Infinity;for(let i=0;i<11;i++){if(i===activePlayer||!players[i])continue;let n=distanceToBall(players[i]);if(n<d){d=n;best=i;}}if(best>=0){activePlayer=best;vx=vy=0;markControlledPlayer();say("Player "+(best+1)+" selected.");}}
 function keeperRestart(side){let i=side==="home"?11:0;possession=side==="home"?"away":"home";awayCarrier=i===11?11:-1;if(i===0)activePlayer=0;moveBall(players[i].x,players[i].y);markControlledPlayer();}
+function reducedShape(i){
+ const start=i<11?0:11,live=players.slice(start,start+11).map((p,j)=>({p,j})).filter(o=>!o.p.dismissed);
+ if(live.length===11)return shape[i%11];
+ const out=live.filter(o=>o.j!==0),rank=out.findIndex(o=>start+o.j===i);
+ if(rank<0)return shape[i%11];
+ const n=out.length,def=Math.ceil(n*.44),mid=Math.min(n-def,Math.ceil(n*.33));
+ const row=rank<def?0:rank<def+mid?1:2,offset=row===0?rank:row===1?rank-def:rank-def-mid,count=row===0?def:row===1?mid:n-def-mid;
+ return [[19,32,46][row],(offset+1)*100/(count+1)];
+}
 function supportAI(dt){
 if(training)return;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -179,9 +188,9 @@ let press=12;for(let i=13;i<22;i++)if(distanceToBall(players[i])<distanceToBall(
 for(let i=1;i<22;i++){
 if(i===11||i===activePlayer||i===awayCarrier&&possession==="away"||i===press&&possession==="home")continue;
 const home=i<11,j=i%11,dir=home?1:-1,attack=possession===(home?"home":"away");
-let [baseX,baseY]=shape[j],x=(home?baseX:100-baseX)+(ballPos.x-50)*.35,y=baseY+(ballPos.y-50)*.16;
+let [baseX,baseY]=reducedShape(i),x=(home?baseX:100-baseX)+(ballPos.x-50)*.35,y=baseY+(ballPos.y-50)*.16;
 if(attack){x+=dir*(j>=8?19:j>=5?10:3);if(j>=8){const line=players.filter(p=>p.team!==(home?"home":"away")).map(p=>p.x).sort((a,b)=>dir*(b-a));x=home?Math.min(x,Math.max(50,ballPos.x,line[1])-2):Math.max(x,Math.min(50,ballPos.x,line[1])+2);}}
-else if(j<=7){const q=players[home?j+11:j];x=x*.65+(q.x-dir*5)*.35;y=y*.65+q.y*.35;}
+else if(j<=7&&!players[home?j+11:j].dismissed){const q=players[home?j+11:j];x=x*.65+(q.x-dir*5)*.35;y=y*.65+q.y*.35;}
 if(attack&&j>=5&&!flight){const opponents=players.filter(q=>q.team!==players[i].team),mates=players.filter(q=>q!==players[i]&&q.team===players[i].team);let best=-Infinity,bx=x,by=y;for(const dx of [-5,0,5])for(const dy of [-12,0,12]){let tx=clamp(x+dir*dx,5,95),ty=clamp(y+dy,5,95);const line=opponents.map(q=>q.x).sort((a,b)=>dir*(b-a));if(line.length>1){const limit=home?Math.max(50,ballPos.x,line[1])-1:Math.min(50,ballPos.x,line[1])+1;tx=home?Math.min(tx,limit):Math.max(tx,limit);}const space=Math.min(...opponents.map(q=>Math.hypot(q.x-tx,q.y-ty))),spacing=Math.min(...mates.map(q=>Math.hypot(q.x-tx,q.y-ty)));const value=Math.min(space,18)+Math.min(spacing,12)*.6-Math.hypot(tx-x,ty-y)*.18-Math.hypot(tx-players[i].x,ty-players[i].y)*.08;if(value>best){best=value;bx=tx;by=ty;}}x=bx;y=by;}
 chase(i,clamp(x,5,95),clamp(y,5,95),dt*(attack?.95:.65));
 }}
