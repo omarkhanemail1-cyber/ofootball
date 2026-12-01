@@ -1107,9 +1107,10 @@ function disciplineFoul(f){
  const i=f.defender,p=players[i];if(!p||p.dismissed)return;
  const serious=f.behind&&f.severity>.46&&Math.random()<.24;if(serious&&!f.cardReviewed){reviewMatchIncident('RED CARD CHECK',()=>{f.cardReviewed=true;f.forceRed=true;disciplineFoul(f);return 'RED CARD CONFIRMED';});return;}
  const booked=f.forceRed||serious||f.behind||f.severity>.34||Math.random()<.12;if(!booked)return;
- disciplineCards[i]+=(serious||f.forceRed)?2:1;const red=disciplineCards[i]>=2;
- cardEvent={i,red,at:performance.now(),x:f.x,y:f.y};
- const e=bigIdentity(i);cardNotice.textContent=(red?'🟥 RED CARD':'🟨 YELLOW CARD')+' — '+(i<11?homeClub:awayClub)+' #'+e.number+' '+e.name;cardNotice.style.display='block';restartTime=Math.max(restartTime,performance.now()+2600);
+ const directRed=!!(serious||f.forceRed),secondYellow=!directRed&&disciplineCards[i]===1;
+ disciplineCards[i]=directRed||secondYellow?2:1;const red=directRed||secondYellow;
+ cardEvent={i,red,secondYellow,directRed,at:performance.now(),x:f.x,y:f.y};
+ const e=bigIdentity(i);cardNotice.textContent=(secondYellow?'🟨 SECOND YELLOW → 🟥 RED CARD':red?'🟥 RED CARD':'🟨 YELLOW CARD')+' — '+(i<11?homeClub:awayClub)+' #'+e.number+' '+e.name;cardNotice.style.display='block';restartTime=Math.max(restartTime,performance.now()+2600);
  if(red){p.dismissed=true;p.x=i<11?-100:200;p.y=-100;const el=document.getElementById('p'+i);if(el)el.style.display='none';if(activePlayer===i)activePlayer=players.findIndex((q,j)=>j<11&&!q.dismissed&&j!==0);if(awayCarrier===i)awayCarrier=players.findIndex((q,j)=>j>11&&!q.dismissed);markControlledPlayer();}
  renderBookings();
  say(cardNotice.textContent);
