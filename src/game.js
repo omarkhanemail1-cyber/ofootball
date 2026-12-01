@@ -346,7 +346,7 @@ const previousPassPhysics=pass;
 pass=function(through=false){if(restartMode||kickoffSide){previousPassPhysics(through);return;}if(flight||possession!=="home"||distanceToBall(players[activePlayer])>6)return;const from=activePlayer;let to=autoPassTarget>=0?autoPassTarget:day6SelectOutlet(from,through);if(through&&autoPassTarget<0){let best=-Infinity;for(let i=1;i<11;i++){if(i===from)continue;const q=players[i],x=Math.min(94,q.x+10),y=q.y;if(x<ballPos.x+3||offsideAt(players[from],q,"home"))continue;const gap=Math.min(...players.slice(11).map(o=>Math.hypot(o.x-x,o.y-y)));const value=gap*2-Math.hypot(x-ballPos.x,y-ballPos.y)*.2;if(value>best){best=value;to=i;}}}if(to<0||to===from||to>=11||!players[to])return;if(offsideAt(players[from],players[to],"home")){const q=players[to];possession="away";awayCarrier=17;place(17,q.x,q.y);moveBall(q.x,q.y);restartMode="free";restartTime=performance.now()+1800;say("OFFSIDE — indirect free kick");return;}const q=players[to],tx=Math.max(2,Math.min(98,q.x+(through&&to!==0?Math.min(10,Math.max(0,94-q.x)):0))),ty=q.y;flight={kind:"pass",side:"home",from,to,x:ballPos.x,y:ballPos.y,tx,ty,elapsed:0,duration:Math.max(.25,Math.hypot(tx-ballPos.x,ty-ballPos.y)/42),targeted:true};stats.passes++;awardRows[from].passes++;awardLastPass={from,to};say(through?"Through ball into space!":"Rolling pass — chase the ball!");};
 function chargeDistribution(k){if(!restartMode||possession!=="home"||paused)return false;if(!distributionCharge)distributionCharge={k,start:performance.now()};return true;}
 document.addEventListener("keydown",e=>{const k=actionKey(e);if(!document.getElementById("match").classList.contains("active")||paused||/INPUT|SELECT|TEXTAREA/.test(e.target?.tagName||""))return;if(restartMode==="keeper"&&possession==="home"&&k==="j"){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)distributeRestart();return;}if(restartMode==="keeper"&&["q","g","w","a","s","d"].includes(k))return;if(restartMode==="corner"&&possession==="home"&&["j","k","l"].includes(k)){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat){if(k==="j")b5Deliver(true);else distributionCharge={k,start:performance.now()};}return;}if(["q","w","k","j","l"].includes(k)&&chargeDistribution(k)){e.preventDefault();e.stopImmediatePropagation();}},true);
-document.addEventListener("keyup",e=>{if(!distributionCharge||actionKey(e)!==distributionCharge.k)return;const p=Math.min(1,(performance.now()-distributionCharge.start)/1000);distributionCharge=null;if(!restartMode||paused||possession!=="home")return;if(restartMode==="penalty"){takeMatchPenalty(p);return;}if(restartMode==="corner"){b5Deliver(false,p,actionKey(e)==="l");return;}const from=activePlayer,n=Math.hypot(...aim)||1,range=8+65*p;restartMode=null;flight={kind:"pass",side:"home",from,x:ballPos.x,y:ballPos.y,tx:ballPos.x+aim[0]/n*range,ty:ballPos.y+aim[1]/n*range,elapsed:0,duration:Math.max(.5,range/(12+25*p)),arc:Math.max(0,p-.25)*7};say("Distribution — "+Math.round(p*100)+"% power");},true);
+document.addEventListener("keyup",e=>{if(!distributionCharge||actionKey(e)!==distributionCharge.k)return;const p=Math.min(1,(performance.now()-distributionCharge.start)/1000);distributionCharge=null;if(!restartMode||paused||possession!=="home")return;if(restartMode==="penalty"){takeMatchPenalty(p);return;}if(restartMode==="free"&&freeKickState){if(actionKey(e)==="k")takeDirectFreeKick(p);else distributeRestart();return;}if(restartMode==="corner"){b5Deliver(false,p,actionKey(e)==="l");return;}const from=activePlayer,n=Math.hypot(...aim)||1,range=8+65*p;restartMode=null;flight={kind:"pass",side:"home",from,x:ballPos.x,y:ballPos.y,tx:ballPos.x+aim[0]/n*range,ty:ballPos.y+aim[1]/n*range,elapsed:0,duration:Math.max(.5,range/(12+25*p)),arc:Math.max(0,p-.25)*7};say("Distribution — "+Math.round(p*100)+"% power");},true);
 window.addEventListener("blur",()=>distributionCharge=null);
 const powerStyle=document.createElement("style");powerStyle.textContent="#ofPower{accent-color:#32d65d}#ofPower::-webkit-progress-value{background:var(--kick-color,#32d65d)}#ofPower::-moz-progress-bar{background:var(--kick-color,#32d65d)}";document.head.append(powerStyle);
 function chargeVisual(){requestAnimationFrame(chargeVisual);const bar=document.getElementById("ofPower");if(!bar)return;if(distributionCharge)bar.value=Math.min(100,(performance.now()-distributionCharge.start)/10);bar.style.setProperty("--kick-color",bar.value<35?"#32d65d":bar.value<76?"#f4ce38":"#f34b4b");}requestAnimationFrame(chargeVisual);
@@ -1056,6 +1056,17 @@ requestAnimationFrame(bodySeparationFrame);
 
 /* Day 8: contact-based fouls and free-kick restarts for both sides. */
 let matchFoul=null,freeKickState=null,lastChallengeAt=0;
+function takeDirectFreeKick(power){
+ if(restartMode!=='free'||!freeKickState||paused||performance.now()<restartTime)return;
+ const f=freeKickState,home=f.side==='home',goalX=home?100:0;
+ power=Math.max(.15,Math.min(1,power));
+ const dx=Math.max(.2,Math.abs(aim[0])/(Math.hypot(...aim)||1)),dy=aim[1]/(Math.hypot(...aim)||1);
+ const targetY=home?Math.max(0,Math.min(100,f.y+dy/dx*Math.abs(goalX-f.x))):50;
+ restartMode=null;freeKickState=null;distributionCharge=null;
+ flight={kind:'shot',side:f.side,x:f.x,y:f.y,targetY,power,awardShooter:f.victim,elapsed:0,duration:Math.max(.3,Math.abs(goalX-f.x)/(22+power*45)),arc:3+power*3,endHeight:.6+power*.6,height:0,curve:0};
+ if(home)stats.shots++;say('DIRECT FREE KICK — Shot on goal!');
+}
+
 let refereeAudio=null;
 function refereeWhistle(){
  try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;refereeAudio??=new AC();if(refereeAudio.state!=='running')return;
@@ -1084,7 +1095,7 @@ function startMatchFreeKick(f){
  const x=Math.max(2,Math.min(98,f.x)),y=Math.max(3,Math.min(97,f.y));
  possession=f.side;flight=null;restartMode='free';restartTime=performance.now()+1800;
  if(f.side==='home')activePlayer=f.victim;else awayCarrier=f.victim;
- place(f.victim,x,y);moveBall(x,y);freeKickState={...f,x,y};markControlledPlayer();say('FOUL — '+(f.side==='home'?'Your free kick. Press J to pass.':'Opponent free kick.'));
+ place(f.victim,x,y);moveBall(x,y);freeKickState={...f,x,y};markControlledPlayer();say('FOUL — '+(f.side==='home'?'Your free kick. Hold K to shoot or J to pass.':'Opponent free kick.'));
 }
 const foulTackle=tackle;
 tackle=function(){if(training||paused||restartMode||flight||kickoffSide||possession!=='away')return foulTackle();const now=performance.now();if(now-lastChallengeAt<450)return;lastChallengeAt=now;if(!matchChallengeFoul(activePlayer,awayCarrier)){const before=possession;const result=foulTackle();if(before==='away'&&possession==='home')say('CLEAN TACKLE — Good job! Play on.');return result;}};
