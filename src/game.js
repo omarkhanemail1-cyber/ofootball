@@ -81,7 +81,7 @@ function chase(i,x,y,dt){const p=players[i];if(p?.dismissed)return;if(!p||!Numbe
 function gameplayFrame(now){requestAnimationFrame(gameplayFrame);const dt=Math.max(0,Math.min(.05,(now-lastFrame)/1000||0));lastFrame=now;if(!document.getElementById("match").classList.contains("active")||paused||seconds>=matchDuration||players.length!==22)return;
 for(let i=0;i<22;i++){if((motionUntil.get(i)||0)<now)document.getElementById("p"+i)?.classList.add("still");}
 if(restartMode){restartFrame(now,dt);return;}
-if(kickoffSide){if(kickoffSide==="away"&&now>kickoffAt)releaseKickoff();return;}
+if(kickoffSide){if(now>=kickoffAt)releaseKickoff();return;}
 if(flight&&flight.kind==="pass"){const f=flight;if(f.keeperRelease){f.keeperRelease=false;f.targeted=true;}if(f.targeted){
  const receiver=players[f.to];if(!receiver||receiver.dismissed||receiver.team!==f.side){flight=null;possession="loose";return;}
  f.elapsed+=dt;const t=Math.min(1,f.elapsed/Math.max(.2,f.duration)),progress=t*(2-t);
@@ -164,11 +164,11 @@ const smoothStyle=document.createElement("style");smoothStyle.textContent=".play
 let kickoffSide=null,kickoffAt=0,nextSkill=0,skillUntil=0,skillDirection=1,nextAIPass=0;
 const shape=[[5,50],[19,18],[18,39],[18,61],[19,82],[32,25],[32,50],[32,75],[44,18],[48,50],[44,82]];
 function place(i,x,y){if(players[i]?.dismissed)return;if(!players[i]||!Number.isFinite(x)||!Number.isFinite(y))return;players[i].x=Math.max(0,Math.min(100,x));players[i].y=Math.max(0,Math.min(100,y));paintPlayer(i);motionUntil.set(i,0);}
-function setupKickoff(side){kickoffSide=side;kickoffAt=performance.now()+1500;flight=null;possession=side;awayCarrier=side==="away"?20:-1;activePlayer=9;players.forEach((p,i)=>{let [x,y]=reducedShape(i);place(i,i<11?x:100-x,y);});moveBall(50,50);vx=vy=0;heldMovement.clear();markControlledPlayer();say(side==="home"?"KICKOFF — press J to start play.":"Opponent kickoff");}
+function setupKickoff(side){kickoffSide=side;kickoffAt=performance.now()+3000;flight=null;possession=side;awayCarrier=side==="away"?20:-1;activePlayer=9;players.forEach((p,i)=>{let [x,y]=reducedShape(i);place(i,i<11?x:100-x,y);});moveBall(50,50);vx=vy=0;heldMovement.clear();markControlledPlayer();say(side==="home"?"KICKOFF — press J to start play.":"Opponent kickoff");}
 function releaseKickoff(){let side=kickoffSide;kickoffSide=null;if(side==="home"){activePlayer=6;moveBall(players[6].x+.55,players[6].y);markControlledPlayer();}else{awayCarrier=17;moveBall(players[17].x-.55,players[17].y);}say("Kickoff!");}
 const resetKickoff=resetMatch;resetMatch=function(){resetKickoff();setupKickoff("home");};
 restartAfterGoal=function(side){setupKickoff(side==="home"?"away":"home");};
-const passKickoff=pass;pass=function(t){if(kickoffSide==="home"){releaseKickoff();stats.passes++;return;}if(!kickoffSide)passKickoff(t);};
+const passKickoff=pass;pass=function(t){if(kickoffSide==="home"){return;}if(!kickoffSide)passKickoff(t);};
 const moveKickoff=movePlayer;movePlayer=function(dx,dy){if(!kickoffSide||training)moveKickoff(dx,dy);};
 function switchNearest(){if(kickoffSide)return;let best=-1,d=Infinity;for(let i=0;i<11;i++){if(i===activePlayer||!players[i])continue;let n=distanceToBall(players[i]);if(n<d){d=n;best=i;}}if(best>=0){activePlayer=best;vx=vy=0;markControlledPlayer();say("Player "+(best+1)+" selected.");}}
 function keeperRestart(side){let i=side==="home"?11:0;possession=side==="home"?"away":"home";awayCarrier=i===11?11:-1;if(i===0)activePlayer=0;moveBall(players[i].x,players[i].y);markControlledPlayer();}
@@ -366,7 +366,7 @@ document.addEventListener("keyup",e=>{if(actionKey(e)==="o"&&finesseStart){const
 document.addEventListener("keyup",e=>{if(actionKey(e)==="k"&&chargeStart){const power=Math.min(1,(performance.now()-chargeStart)/900);chargeStart=0;if(!paused&&!restartMode&&seconds<matchDuration&&document.getElementById("match").classList.contains("active"))strikeDirectional(power);}},true);
 window.addEventListener("blur",()=>{finesseStart=0;});
 const controlHint=document.createElement("p");extraPanel.prepend(controlHint);
-const fullButton=document.createElement("button");fullButton.textContent="Fullscreen";fullButton.onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();extraPanel.querySelector(".toolbar").append(fullButton);
+const fullButton=document.createElement("button");fullButton.textContent="Fullscreen";fullButton.onclick=()=>document.fullscreenElement?document.exitFullscreen():document.getElementById('match').requestFullscreen?.();extraPanel.querySelector(".toolbar").append(fullButton);
 function liveHints(){requestAnimationFrame(liveHints);if(!document.getElementById("match").classList.contains("active"))return;controlHint.textContent=restartMode==="keeper"&&possession==="home"?(keeperDeadBall?"Goal kick: J short pass / G long kick / draw curve":"Keeper: J throw / Q drop kick / G kick / WASD dribble"):"WASD Move · J Pass · L Through ball · K Shoot · O Curl · Space Tackle · Q Switch";if(finesseStart)document.getElementById("ofPower").value=Math.min(100,(performance.now()-finesseStart)/9);}
 requestAnimationFrame(liveHints);
 
@@ -1217,3 +1217,5 @@ function refereeNoticeFrame(now){requestAnimationFrame(refereeNoticeFrame);if(no
 requestAnimationFrame(refereeNoticeFrame);
 const refereeNoticeReset=resetMatch;
 resetMatch=function(){refereeNoticeUntil=0;refereeNoticePriority=0;refereeNotice.style.display='none';return refereeNoticeReset();};
+
+const kickoffCountdown=document.createElement('div');kickoffCountdown.style.cssText='position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:bold 90px system-ui;color:white;text-shadow:0 3px 15px black;z-index:90;pointer-events:none;display:none';document.getElementById('field').append(kickoffCountdown);function countdownFrame(now){requestAnimationFrame(countdownFrame);const visible=!!kickoffSide&&document.getElementById('match').classList.contains('active');kickoffCountdown.style.display=visible?'block':'none';if(visible)kickoffCountdown.textContent=Math.max(1,Math.ceil((kickoffAt-now)/1000));}requestAnimationFrame(countdownFrame);
