@@ -1082,16 +1082,16 @@ tackle=function(){if(training||paused||restartMode||flight||kickoffSide||possess
 const foulRestartFrame=restartFrame;
 restartFrame=function(now,dt){
  if(restartMode!=='free'||!freeKickState)return foulRestartFrame(now,dt);
- const f=freeKickState,dir=f.side==='home'?1:-1,defenders=players.map((p,i)=>({p,i})).filter(o=>o.p.team!==f.side&&o.i%11!==0).sort((a,b)=>Math.hypot(a.p.x-f.x,a.p.y-f.y)-Math.hypot(b.p.x-f.x,b.p.y-f.y));
+ const f=freeKickState,dir=f.side==='home'?1:-1,defenders=players.map((p,i)=>({p,i})).filter(o=>o.p.team!==f.side&&!o.p.dismissed&&o.i%11!==0).sort((a,b)=>Math.hypot(a.p.x-f.x,a.p.y-f.y)-Math.hypot(b.p.x-f.x,b.p.y-f.y));
  const wall=Math.abs((dir>0?100:0)-f.x)<35?3:1;
- defenders.slice(0,wall).forEach((o,j)=>chase(o.i,Math.max(2,Math.min(98,f.x+dir*9)),Math.max(3,Math.min(97,f.y+(j-(wall-1)/2)*3)),dt));
- for(let i=0;i<22;i++){if(i===f.victim||defenders.slice(0,wall).some(o=>o.i===i))continue;const p=players[i];if(p.team!==f.side&&Math.hypot((p.x-f.x)*1.05,(p.y-f.y)*.68)<9.15){const dx=p.x-f.x,dy=p.y-f.y,len=Math.hypot(dx*1.05,dy*.68)||1;chase(i,f.x+(dx||dir)*10/len,f.y+dy*10/len,dt);}}
+ defenders.slice(0,wall).forEach((o,j)=>chase(o.i,Math.max(2,Math.min(98,f.x+dir*(9.15/1.05))),Math.max(3,Math.min(97,f.y+(j-(wall-1)/2)*3)),dt));
+ for(let i=0;i<22;i++){if(players[i].dismissed||i===f.victim||defenders.slice(0,wall).some(o=>o.i===i))continue;const p=players[i];if(p.team!==f.side&&Math.hypot((p.x-f.x)*1.05,(p.y-f.y)*.68)<9.15){const dx=p.x-f.x,dy=p.y-f.y,len=Math.hypot(dx*1.05,dy*.68)||1;chase(i,Math.max(0,Math.min(100,f.x+(dx||dir)*10/len)),Math.max(0,Math.min(100,f.y+dy*10/len)),dt);}}
  if(f.side==='away'&&now>=restartTime)distributeRestart();
 };
 const foulDistribution=distributeRestart;
 distributeRestart=function(){
  if(restartMode!=='free'||!freeKickState)return foulDistribution();
- const f=freeKickState;if(performance.now()<restartTime-1000)return;
+ const f=freeKickState;if(performance.now()<restartTime)return;
  const options=players.map((p,i)=>({p,i})).filter(o=>o.p.team===f.side&&!o.p.dismissed&&o.i!==f.victim&&o.i%11!==0);
  options.sort((a,b)=>Math.abs(Math.hypot(a.p.x-f.x,a.p.y-f.y)-16)-Math.abs(Math.hypot(b.p.x-f.x,b.p.y-f.y)-16));
  const q=options[0];if(!q)return;restartMode=null;freeKickState=null;
