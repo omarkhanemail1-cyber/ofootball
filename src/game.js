@@ -1176,3 +1176,24 @@ function reviewMatchIncident(kind,decision){
  },1800);
 }
 const varReset=resetMatch;resetMatch=function(){varSerial++;varReview=null;varPanel.style.display='none';return varReset();};
+
+
+/* Day 8 step 10: accessible, prioritized referee decision notifications. */
+const refereeNotice=document.createElement('div');
+refereeNotice.setAttribute('role','status');
+refereeNotice.style.cssText='position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:40;max-width:90%;width:max-content;padding:10px 16px;border-radius:9px;background:#142033;color:white;font:700 14px system-ui;text-align:center;pointer-events:none;display:none;box-shadow:0 3px 12px #0006';
+document.getElementById('field').append(refereeNotice);
+let refereeNoticeUntil=0,refereeNoticePriority=0;
+const refereeSay=say;
+say=function(message){
+ refereeSay(message);
+ const t=String(message),u=t.toUpperCase();
+ const rules=[[/RED CARD/, 'RED CARD', '#a91e30',4],[/YELLOW CARD/,'YELLOW CARD','#796000',4],[/PENALTY/,'PENALTY','#174a8b',3],[/OFFSIDE/,'OFFSIDE','#174a8b',3],[/FOUL|FREE KICK/,'FREE KICK','#174a8b',3],[/CLEAN TACKLE|GREAT CHALLENGE/,'CLEAN TACKLE','#176b45',1]];
+ const rule=rules.find(r=>r[0].test(u));if(!rule)return;
+ const now=performance.now();if(now<refereeNoticeUntil&&rule[3]<refereeNoticePriority)return;
+ refereeNotice.textContent=t;refereeNotice.style.background=rule[2];refereeNotice.style.display='block';refereeNoticeUntil=now+3000;refereeNoticePriority=rule[3];
+};
+function refereeNoticeFrame(now){requestAnimationFrame(refereeNoticeFrame);if(now>=refereeNoticeUntil||!document.getElementById('match').classList.contains('active')){refereeNotice.style.display='none';refereeNoticePriority=0;refereeNoticeUntil=0;}}
+requestAnimationFrame(refereeNoticeFrame);
+const refereeNoticeReset=resetMatch;
+resetMatch=function(){refereeNoticeUntil=0;refereeNoticePriority=0;refereeNotice.style.display='none';return refereeNoticeReset();};
