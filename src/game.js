@@ -1063,6 +1063,8 @@ function matchChallengeFoul(defender,victim){
  if(dist>3.2||victimBallDist>3.5)return false;
  const ballFirst=ballDist+.35<dist;
  const late=ballDist>dist+.45;
+ // A close, ball-first challenge from the front or side is clean.
+ if(ballFirst&&!behind&&ballDist<=1.6)return false;
  const risk=Math.max(.015,Math.min(.85,.06+(behind?.28:0)+(100-d5Attr(defender,'DEF'))/300+(late?.28:0)+(dist>1.5?.08:0)-(ballFirst?.28:0)));
  if(Math.random()>=risk)return false;
  refereeWhistle();
@@ -1076,7 +1078,7 @@ function startMatchFreeKick(f){
  place(f.victim,x,y);moveBall(x,y);freeKickState={...f,x,y};markControlledPlayer();say('FOUL — '+(f.side==='home'?'Your free kick. Press J to pass.':'Opponent free kick.'));
 }
 const foulTackle=tackle;
-tackle=function(){if(training||paused||restartMode||flight||kickoffSide||possession!=='away')return foulTackle();const now=performance.now();if(now-lastChallengeAt<450)return;lastChallengeAt=now;if(!matchChallengeFoul(activePlayer,awayCarrier))return foulTackle();};
+tackle=function(){if(training||paused||restartMode||flight||kickoffSide||possession!=='away')return foulTackle();const now=performance.now();if(now-lastChallengeAt<450)return;lastChallengeAt=now;if(!matchChallengeFoul(activePlayer,awayCarrier)){const before=possession;const result=foulTackle();if(before==='away'&&possession==='home')say('CLEAN TACKLE — Good job! Play on.');return result;}};
 const foulRestartFrame=restartFrame;
 restartFrame=function(now,dt){
  if(restartMode!=='free'||!freeKickState)return foulRestartFrame(now,dt);
