@@ -1047,6 +1047,13 @@ requestAnimationFrame(bodySeparationFrame);
 
 /* Day 8: contact-based fouls and free-kick restarts for both sides. */
 let matchFoul=null,freeKickState=null,lastChallengeAt=0;
+let refereeAudio=null;
+function refereeWhistle(){
+ try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;refereeAudio??=new AC();if(refereeAudio.state!=='running')return;
+ const t=refereeAudio.currentTime;for(const offset of [0,.17]){const o=refereeAudio.createOscillator(),g=refereeAudio.createGain();o.frequency.setValueAtTime(2450,t+offset);o.frequency.linearRampToValueAtTime(2900,t+offset+.1);g.gain.setValueAtTime(0,t+offset);g.gain.linearRampToValueAtTime(.055,t+offset+.015);g.gain.exponentialRampToValueAtTime(.001,t+offset+.14);o.connect(g);g.connect(refereeAudio.destination);o.start(t+offset);o.stop(t+offset+.15);}}
+ catch(e){}
+}
+document.addEventListener('pointerdown',()=>{try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){refereeAudio??=new AC();if(refereeAudio.state==='suspended')refereeAudio.resume().catch(()=>{});}}catch(e){}});
 function matchChallengeFoul(defender,victim){
  const d=players[defender],v=players[victim];if(!d||!v||d.dismissed||v.dismissed||d.team===v.team||possession!==v.team||training||paused||restartMode||flight||kickoffSide)return false;
  const now=performance.now(),dir=v.team==='home'?1:-1,behind=(d.x-v.x)*dir<-.45,dist=Math.hypot((d.x-v.x)*1.05,(d.y-v.y)*.68);
@@ -1058,6 +1065,7 @@ function matchChallengeFoul(defender,victim){
  const late=ballDist>dist+.45;
  const risk=Math.max(.015,Math.min(.85,.06+(behind?.28:0)+(100-d5Attr(defender,'DEF'))/300+(late?.28:0)+(dist>1.5?.08:0)-(ballFirst?.28:0)));
  if(Math.random()>=risk)return false;
+ refereeWhistle();
  matchFoul={defender,victim,side:v.team,x:v.x,y:v.y,behind,severity:risk,at:now};
  const f=matchFoul;if(inMatchPenaltyArea(f)||Math.abs(f.x-(f.side==='home'?84.2857:15.7143))<1.2){reviewMatchIncident('PENALTY CHECK',()=>{if(inMatchPenaltyArea(f))startMatchPenalty(f);else startMatchFreeKick(f);disciplineFoul(f);return inMatchPenaltyArea(f)?'PENALTY AWARDED':'FREE KICK — outside area';});}else{startMatchFreeKick(f);disciplineFoul(f);}return true;
 }
@@ -1111,13 +1119,13 @@ function disciplineFoul(f){
  disciplineCards[i]=directRed||secondYellow?2:1;const red=directRed||secondYellow;
  cardEvent={i,red,secondYellow,directRed,at:performance.now(),x:f.x,y:f.y};
  const e=bigIdentity(i);cardNotice.textContent=(secondYellow?'🟨 SECOND YELLOW → 🟥 RED CARD':red?'🟥 RED CARD':'🟨 YELLOW CARD')+' — '+(i<11?homeClub:awayClub)+' #'+e.number+' '+e.name;cardNotice.style.display='block';restartTime=Math.max(restartTime,performance.now()+2600);
- if(red){p.dismissed=true;p.x=i<11?-100:200;p.y=-100;const el=document.getElementById('p'+i);if(el)el.style.display='none';if(activePlayer===i)activePlayer=players.findIndex((q,j)=>j<11&&!q.dismissed&&j!==0);if(awayCarrier===i)awayCarrier=players.findIndex((q,j)=>j>11&&!q.dismissed);markControlledPlayer();}
+ if(red){p.dismissalExit={x:p.x,y:p.y,at:performance.now()};p.dismissed=true;p.x=i<11?-100:200;p.y=-100;const el=document.getElementById('p'+i);if(el)el.style.display='none';if(activePlayer===i)activePlayer=players.findIndex((q,j)=>j<11&&!q.dismissed&&j!==0);if(awayCarrier===i)awayCarrier=players.findIndex((q,j)=>j>11&&!q.dismissed);markControlledPlayer();}
  renderBookings();
  say(cardNotice.textContent);
 }
 const cardChase=chase;chase=function(i,x,y,dt){if(!players[i]?.dismissed)return cardChase(i,x,y,dt);};
 const cardPaint=paintPlayer;paintPlayer=function(i){const el=document.getElementById('p'+i);if(players[i]?.dismissed){if(el)el.style.display='none';return;}if(el)el.style.display='';return cardPaint(i);};
-const cardReset=resetMatch;resetMatch=function(){disciplineCards.fill(0);renderBookings();cardEvent=null;cardNotice.style.display='none';for(const p of players)p.dismissed=false;return cardReset();};
+const cardReset=resetMatch;resetMatch=function(){disciplineCards.fill(0);renderBookings();cardEvent=null;cardNotice.style.display='none';for(const p of players){p.dismissed=false;delete p.dismissalExit;}return cardReset();};
 function cardFrame(now){requestAnimationFrame(cardFrame);if(cardEvent&&now-cardEvent.at>2600)cardNotice.style.display='none';}
 requestAnimationFrame(cardFrame);
 
