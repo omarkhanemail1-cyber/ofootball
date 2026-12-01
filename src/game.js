@@ -43,7 +43,7 @@ function createPlayer(i,team,x,y){let div=document.createElement("div");div.clas
 function resetMatch(){clearInterval(clockTimer);matchStatus.textContent="Match in progress";pauseBtn.textContent="Ⅱ PAUSE";document.getElementById("clock").textContent="00:00";score=[0,0];seconds=0;paused=false;stamina=100;activePlayer=9;ballPos={x:50,y:50};possession="home";players=[];document.getElementById("players").innerHTML="";for(let i=0;i<22;i++){let team=i<11?"home":"away",j=i%11;let x=team==="home"?12+(j%4)*8:88-(j%4)*8,y=12+Math.floor(j/4)*34+(j%2)*5;let p={x,y,team,pace:[74,84,89,78,86,81,90,76,88,83,85][j]};players.push(p);document.getElementById("players").append(createPlayer(i,team,x,y))}scoreHome.textContent=homeClub;scoreAway.textContent=awayClub;updateScore();players[activePlayer].x=48;players[activePlayer].y=50;document.getElementById("p"+activePlayer).style.left="48%";document.getElementById("p"+activePlayer).style.top="50%";moveBall(50,50);say("The referee checks the watch. We're underway!");clockTimer=setInterval(tick,1000)}
 function tick(){if(paused)return;seconds++;document.getElementById("clock").textContent=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");if(!heldSprint||heldMovement.size===0||stamina<=15)stamina=Math.min(100,stamina+3);document.getElementById("stamina").textContent=stamina+"%";document.getElementById("possession").textContent=possession==="home"?"YOU":possession==="away"?"OPPONENT":"LOOSE BALL";if(seconds>=matchDuration){clearInterval(clockTimer);paused=true;say("Full time! Thanks for playing O FOOTBALL.");matchStatus.textContent="FULL TIME"}}
 function moveBall(x,y){if(!Number.isFinite(x)||!Number.isFinite(y))return;ballPos={x:Math.max(-1,Math.min(101,x)),y:Math.max(-1,Math.min(101,y))};ball.style.left=ballPos.x+"%";ball.style.top=ballPos.y+"%"}
-function movePlayer(dx,dy){let p=players[activePlayer];if(!p||!Number.isFinite(dx)||!Number.isFinite(dy))return;p.x=Math.max(2,Math.min(98,p.x+dx));p.y=Math.max(3,Math.min(97,p.y+dy));let el=document.getElementById("p"+activePlayer);if(!el)return;el.style.left=p.x+"%";el.style.top=p.y+"%";el.classList.remove("still");if(possession==="home"&&Math.hypot(p.x-ballPos.x,p.y-ballPos.y)<7)moveBall(p.x+.55,p.y)}
+function movePlayer(dx,dy){let p=players[activePlayer];if(!p||p.dismissed||!Number.isFinite(dx)||!Number.isFinite(dy))return;p.x=Math.max(2,Math.min(98,p.x+dx));p.y=Math.max(3,Math.min(97,p.y+dy));let el=document.getElementById("p"+activePlayer);if(!el)return;el.style.left=p.x+"%";el.style.top=p.y+"%";el.classList.remove("still");if(possession==="home"&&Math.hypot(p.x-ballPos.x,p.y-ballPos.y)<7)moveBall(p.x+.55,p.y)}
 function nearestTeammate(){let p=players[activePlayer],best=-1,dist=999;players.forEach((q,i)=>{if(q.team==="home"&&i!==activePlayer){let d=Math.hypot(q.x-p.x,q.y-p.y);if(d<dist){dist=d;best=i}}});return best}
 function pass(through=false){let idx=nearestTeammate();if(idx<0)return;let p=players[idx];moveBall(p.x,p.y);activePlayer=idx;say(through?"A clever through ball splits the space!":"A crisp pass finds a teammate.");possession="home"}
 function shoot(){if(possession!=="home"){say("Win the ball before shooting!");return}let p=players[activePlayer];let chance=Math.random();moveBall(96,50+(Math.random()-.5)*30);if(chance<.38){score[0]++;updateScore();say("GOOOOOAL! "+homeClub+" find the net! Cue the celebrations! 🎉")}else say("The shot is away! The goalkeeper makes the save or it flashes wide.");}
@@ -751,7 +751,7 @@ const batchTwoLineup=renderLineup;renderLineup=function(){batchTwoLineup();if(!d
 /* Batch 3: stable press assignments, passing lanes and controlled switching. */
 let b3ManualUntil=0;
 const b3Control=updateControl;updateControl=function(now){if(now<b3ManualUntil&&possession==='away'){lastControlSide=possession;lastControlPlayer=activePlayer;return;}return b3Control(now);};
-switchNearest=function(){if(paused||restartMode||kickoffSide||possession==='home'||players.length!==22)return;vx=vy=0;const candidates=players.slice(0,11).map((p,i)=>({i,d:distanceToBall(p)})).filter(o=>o.i!==activePlayer&&o.i!==0).sort((a,b)=>a.d-b.d);if(!candidates.length)return;activePlayer=candidates[0].i;b3ManualUntil=performance.now()+1500;markControlledPlayer();};
+switchNearest=function(){if(paused||restartMode||kickoffSide||possession==='home'||players.length!==22)return;vx=vy=0;const candidates=players.slice(0,11).map((p,i)=>({i,d:distanceToBall(p)})).filter(o=>o.i!==activePlayer&&o.i!==0&&!players[o.i].dismissed).sort((a,b)=>a.d-b.d);if(!candidates.length)return;activePlayer=candidates[0].i;b3ManualUntil=performance.now()+1500;markControlledPlayer();};
 coordinatedPress=function(dt,side,protectedBall=false){const order=pressureRank(side,performance.now()),dir=side==='home'?-1:1;order.forEach((i,j)=>{if(side==='home'&&i===activePlayer)return;const lanes=[0,-.85,.85,-1.55,1.55,-2.3,2.3];const angle=lanes[j%7],radius=protectedBall?10+j*.7:j===0?.65:j<7?3+Math.floor(j/3)*2:16+(j-7)*3;const x=pressureClamp(ballPos.x+dir*Math.cos(angle)*radius,3,97),y=pressureClamp(ballPos.y+Math.sin(angle)*radius*1.5,4,96);chase(i,x,y,dt*(j<7?1:.7));});};
 nearbySupport=function(dt,side){const dir=side==='home'?1:-1,carrier=side==='home'?activePlayer:awayCarrier;const mates=players.map((p,i)=>({p,i})).filter(o=>o.p.team===side&&o.i%11!==0&&o.i!==carrier);const lanes=[-12,12,-22,22,0,-9,9,-25,25,0];mates.forEach(({i},j)=>{const ahead=j<5,run=j===0||j===1,depth=run?18:ahead?10:-12;const x=pressureClamp(ballPos.x+dir*depth,4,96),y=pressureClamp(ballPos.y+lanes[j],4,96);chase(i,x,y,dt*(run?1.08:.78));});};
 const b3Chase=chase;chase=function(i,x,y,dt){const p=players[i];if(!p||!Number.isFinite(x)||!Number.isFinite(y)||!Number.isFinite(dt))return;return b3Chase(i,pressureClamp(x,1,99),pressureClamp(y,3,97),Math.max(0,Math.min(.05,dt)));};
@@ -1098,9 +1098,9 @@ bookingSummary.style.cssText='padding:8px 12px;margin:8px 0;background:#172342;b
 bookingSummary.setAttribute('aria-live','polite');
 cardNotice.before(bookingSummary);
 function renderBookings(){
- const booked=disciplineCards.map((n,i)=>({n,i})).filter(o=>o.n===1);
+ const booked=disciplineCards.map((n,i)=>({n,i})).filter(o=>o.n>0);
  bookingSummary.hidden=!booked.length;
- bookingSummary.textContent=booked.length?'YELLOW CARDS | '+booked.map(({i})=>(i<11?homeClub:awayClub)+' #'+bigIdentity(i).number+' '+bigIdentity(i).name).join(' · '):'';
+ bookingSummary.textContent=booked.length?'DISCIPLINE | '+booked.map(({i,n})=>(n>=2?'RED: ':'YELLOW: ')+(i<11?homeClub:awayClub)+' #'+bigIdentity(i).number+' '+bigIdentity(i).name).join(' · ')+' | Players: '+players.slice(0,11).filter(p=>!p.dismissed).length+' vs '+players.slice(11).filter(p=>!p.dismissed).length:'';
 }
 bookingSummary.hidden=true;
 function disciplineFoul(f){
@@ -1109,8 +1109,9 @@ function disciplineFoul(f){
  const booked=f.forceRed||serious||f.behind||f.severity>.34||Math.random()<.12;if(!booked)return;
  disciplineCards[i]+=(serious||f.forceRed)?2:1;const red=disciplineCards[i]>=2;
  cardEvent={i,red,at:performance.now(),x:f.x,y:f.y};
- const e=bigIdentity(i);cardNotice.textContent=(red?'🟥 RED CARD':'🟨 YELLOW CARD')+' — '+(i<11?homeClub:awayClub)+' #'+e.number+' '+e.name;renderBookings();cardNotice.style.display='block';restartTime=Math.max(restartTime,performance.now()+2600);
+ const e=bigIdentity(i);cardNotice.textContent=(red?'🟥 RED CARD':'🟨 YELLOW CARD')+' — '+(i<11?homeClub:awayClub)+' #'+e.number+' '+e.name;cardNotice.style.display='block';restartTime=Math.max(restartTime,performance.now()+2600);
  if(red){p.dismissed=true;p.x=i<11?-100:200;p.y=-100;const el=document.getElementById('p'+i);if(el)el.style.display='none';if(activePlayer===i)activePlayer=players.findIndex((q,j)=>j<11&&!q.dismissed&&j!==0);if(awayCarrier===i)awayCarrier=players.findIndex((q,j)=>j>11&&!q.dismissed);markControlledPlayer();}
+ renderBookings();
  say(cardNotice.textContent);
 }
 const cardChase=chase;chase=function(i,x,y,dt){if(!players[i]?.dismissed)return cardChase(i,x,y,dt);};
