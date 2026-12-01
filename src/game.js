@@ -1092,19 +1092,30 @@ const foulReset=resetMatch;resetMatch=function(){matchFoul=null;freeKickState=nu
 /* Match discipline: persistent bookings and dismissal without changing roster indices. */
 let disciplineCards=Array(22).fill(0),cardEvent=null;
 const cardNotice=document.createElement('div');cardNotice.style.cssText='position:absolute;top:16%;left:50%;transform:translateX(-50%);z-index:45;background:#101827;color:white;padding:12px 18px;border-radius:8px;font:bold 16px system-ui;display:none;pointer-events:none';document.getElementById('match').append(cardNotice);
+// Persistent booking summary, separate from the temporary referee notification.
+const bookingSummary=document.createElement('div');
+bookingSummary.style.cssText='padding:8px 12px;margin:8px 0;background:#172342;border-radius:8px;color:#ffe17a;font:600 12px system-ui';
+bookingSummary.setAttribute('aria-live','polite');
+cardNotice.before(bookingSummary);
+function renderBookings(){
+ const booked=disciplineCards.map((n,i)=>({n,i})).filter(o=>o.n===1);
+ bookingSummary.hidden=!booked.length;
+ bookingSummary.textContent=booked.length?'YELLOW CARDS | '+booked.map(({i})=>(i<11?homeClub:awayClub)+' #'+bigIdentity(i).number+' '+bigIdentity(i).name).join(' · '):'';
+}
+bookingSummary.hidden=true;
 function disciplineFoul(f){
  const i=f.defender,p=players[i];if(!p||p.dismissed)return;
  const serious=f.behind&&f.severity>.46&&Math.random()<.24;if(serious&&!f.cardReviewed){reviewMatchIncident('RED CARD CHECK',()=>{f.cardReviewed=true;f.forceRed=true;disciplineFoul(f);return 'RED CARD CONFIRMED';});return;}
  const booked=f.forceRed||serious||f.behind||f.severity>.34||Math.random()<.12;if(!booked)return;
  disciplineCards[i]+=(serious||f.forceRed)?2:1;const red=disciplineCards[i]>=2;
  cardEvent={i,red,at:performance.now(),x:f.x,y:f.y};
- const e=bigIdentity(i);cardNotice.textContent=(red?'🟥 RED CARD':'🟨 YELLOW CARD')+' — '+e.name;cardNotice.style.display='block';restartTime=Math.max(restartTime,performance.now()+2600);
+ const e=bigIdentity(i);cardNotice.textContent=(red?'🟥 RED CARD':'🟨 YELLOW CARD')+' — '+(i<11?homeClub:awayClub)+' #'+e.number+' '+e.name;renderBookings();cardNotice.style.display='block';restartTime=Math.max(restartTime,performance.now()+2600);
  if(red){p.dismissed=true;p.x=i<11?-100:200;p.y=-100;const el=document.getElementById('p'+i);if(el)el.style.display='none';if(activePlayer===i)activePlayer=players.findIndex((q,j)=>j<11&&!q.dismissed&&j!==0);if(awayCarrier===i)awayCarrier=players.findIndex((q,j)=>j>11&&!q.dismissed);markControlledPlayer();}
  say(cardNotice.textContent);
 }
 const cardChase=chase;chase=function(i,x,y,dt){if(!players[i]?.dismissed)return cardChase(i,x,y,dt);};
 const cardPaint=paintPlayer;paintPlayer=function(i){const el=document.getElementById('p'+i);if(players[i]?.dismissed){if(el)el.style.display='none';return;}if(el)el.style.display='';return cardPaint(i);};
-const cardReset=resetMatch;resetMatch=function(){disciplineCards.fill(0);cardEvent=null;cardNotice.style.display='none';for(const p of players)p.dismissed=false;return cardReset();};
+const cardReset=resetMatch;resetMatch=function(){disciplineCards.fill(0);renderBookings();cardEvent=null;cardNotice.style.display='none';for(const p of players)p.dismissed=false;return cardReset();};
 function cardFrame(now){requestAnimationFrame(cardFrame);if(cardEvent&&now-cardEvent.at>2600)cardNotice.style.display='none';}
 requestAnimationFrame(cardFrame);
 
