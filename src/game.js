@@ -1184,14 +1184,14 @@ const penaltyReset=resetMatch;resetMatch=function(){matchPenalty=null;return pen
 
 /* VAR review state: freeze play, display incident, apply decision once. */
 let varReview=null,varSerial=0;
-const varPanel=document.createElement('div');varPanel.style.cssText='position:absolute;top:24%;left:50%;transform:translateX(-50%);z-index:60;background:#111c30;color:white;border:2px solid #e6c96a;border-radius:10px;padding:16px 24px;text-align:center;min-width:220px;display:none;pointer-events:none';document.getElementById('match').append(varPanel);
+const varPanel=document.createElement('div');varPanel.id='ofVAROverlay';varPanel.setAttribute('role','status');varPanel.setAttribute('aria-live','polite');varPanel.style.cssText='position:absolute;top:24%;left:50%;transform:translateX(-50%);z-index:60;background:#111c30;color:white;border:2px solid #e6c96a;border-radius:10px;padding:16px 24px;text-align:center;min-width:220px;display:none;pointer-events:none';document.getElementById('field').append(varPanel);
 function reviewMatchIncident(kind,decision){
  if(training){decision();return;}
  const token=++varSerial,epoch=goalEpoch,wasPaused=paused;paused=true;
  varReview={kind,at:performance.now(),x:ballPos.x,y:ballPos.y};
- varPanel.textContent='VAR • '+kind+' — Reviewing incident…';varPanel.style.display='block';
- setTimeout(()=>{if(token!==varSerial||epoch!==goalEpoch||!document.getElementById('match').classList.contains('active')){if(token===varSerial){varReview=null;varPanel.style.display='none';paused=wasPaused;}return;}
- paused=wasPaused;varReview=null;const verdict=decision();if(token!==varSerial)return;varPanel.textContent='VAR • '+verdict;
+ varPanel.textContent='VAR • '+kind+' — Reviewing incident…';pauseBtn.textContent='VAR CHECK';varPanel.style.display='block';
+ setTimeout(()=>{if(token!==varSerial||epoch!==goalEpoch||!document.getElementById('match').classList.contains('active')){if(token===varSerial){varReview=null;varPanel.style.display='none';if(epoch===goalEpoch){paused=wasPaused;pauseBtn.textContent=paused?'▶ RESUME':'Ⅱ PAUSE';}}return;}
+ paused=wasPaused;pauseBtn.textContent=paused?'▶ RESUME':'Ⅱ PAUSE';varReview=null;const verdict=decision();if(token!==varSerial)return;varPanel.textContent='VAR • '+verdict;
  setTimeout(()=>{if(token===varSerial)varPanel.style.display='none';},1700);
  },1800);
 }
