@@ -1,6 +1,11 @@
 
 const LEAGUES={
-"International · Additional countries":["Italy","Nigeria","Chile"],
+"International · Europe":["Austria","Belgium","Bosnia and Herzegovina","Croatia","Czechia","England","France","Germany","Italy","Netherlands","Norway","Portugal","Scotland","Spain","Sweden","Switzerland","Türkiye","Ukraine","Poland","Denmark","Wales","Greece","Serbia"],
+"International · Africa":["Algeria","Cabo Verde","Congo DR","Côte d'Ivoire","Egypt","Ghana","Morocco","Senegal","South Africa","Tunisia","Nigeria","Cameroon","Mali"],
+"International · Asia":["Australia","IR Iran","Iraq","Japan","Jordan","Korea Republic","Qatar","Saudi Arabia","Uzbekistan","China","India","Indonesia","United Arab Emirates"],
+"International · North & Central America":["Canada","Curaçao","Haiti","Mexico","Panama","USA","Costa Rica","Jamaica","Honduras"],
+"International · South America":["Argentina","Brazil","Colombia","Ecuador","Paraguay","Uruguay","Chile","Peru","Bolivia","Venezuela"],
+"International · Oceania":["New Zealand","Fiji","Tahiti"],
 "Argentina · Club selection":["River Plate","Boca Juniors","Racing Club","Independiente","San Lorenzo","Vélez Sarsfield","Estudiantes","Rosario Central","Newell's Old Boys","Lanús","Talleres","Huracán","Argentinos Juniors"],
 "England · Premier League":["Arsenal","Aston Villa","Bournemouth","Brentford","Brighton","Burnley","Chelsea","Crystal Palace","Everton","Fulham","Leeds United","Liverpool","Manchester City","Manchester United","Newcastle United","Nottingham Forest","Sunderland","Tottenham Hotspur","West Ham United","Wolverhampton Wanderers"],
 "England · Championship":["Birmingham City","Blackburn Rovers","Bristol City","Charlton Athletic","Coventry City","Derby County","Hull City","Ipswich Town","Leicester City","Middlesbrough","Millwall","Norwich City","Oxford United","Portsmouth","Preston North End","Queens Park Rangers","Sheffield United","Sheffield Wednesday","Southampton","Stoke City","Swansea City","Watford","West Bromwich Albion","Wrexham"],
