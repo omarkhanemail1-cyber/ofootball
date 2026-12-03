@@ -109,7 +109,20 @@ const u=Math.max(0,Math.min(clip,((keeper.x-previousShotX)*dx+(keeper.y-previous
 const cx=previousShotX+dx*u,cy=previousShotY+dy*u,h=previousHeight+(f.height-previousHeight)*u;
 const lateral=Math.abs(keeper.y-cy),distance=Math.hypot((keeper.x-cx)*1.05,(keeper.y-cy)*.68);
 const maxHeight=1.85+d5Attr(ki,"DIV")/180;
-if(!keeper.dismissed&&t>.04&&(f.side==="home"?previousShotX<100:previousShotX>0)&&distance<reach&&h<maxHeight){
+// Angle-aware shot resolution: one probability draw per on-target shot.
+if(f.goalRoll===undefined){
+ const depth=Math.max(.1,Math.abs(goalLine-f.x)*1.05),offset=(f.y-50)*.68;
+ const angle=Math.atan2(5.05*.68-offset,depth)-Math.atan2(-5.05*.68-offset,depth);
+ const dist=Math.hypot(depth,offset), shooter=f.awardShooter??(f.side==="home"?activePlayer:awayCarrier);
+ const skill=d5Attr(shooter,"SHO")/100, ability=(d5Attr(ki,"REF")+d5Attr(ki,"DIV"))/200;
+ const open=keeper.dismissed||Math.abs(keeper.y-50)>15||Math.abs(keeper.x-goalLine)>22;
+ const penalty=!!f.penalty|| (Math.abs(depth-11.55)<1&&Math.abs(offset)<.5&&restartMode==="penalty");
+ f.goalChance=open?.95:penalty?.75:Math.max(.05,Math.min(.65,.10+angle*.85-dist*.003+skill*.15-ability*.18+(f.power??.65)*.08+Math.abs(f.targetY-50)*.025));
+ f.goalRoll=Math.random();
+}
+const onTarget=Math.abs(f.targetY-50)<5.05&&(f.endHeight||0)<2.22;
+const plannedSave=onTarget&&f.goalRoll>=f.goalChance;
+if(!keeper.dismissed&&plannedSave&&t>.04&&((distance<reach&&h<maxHeight)||(t>=.94))){
  flight=null;stats.saves++;if(awardRows[ki])awardRows[ki].saves++;
  const power=f.power??.65,handling=d5Attr(ki,"HAN")/100;
  const catchChance=Math.max(.08,Math.min(.94,.95*handling+.28-power*.38-lateral*.12-h*.13));
