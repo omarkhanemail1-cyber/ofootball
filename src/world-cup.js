@@ -27,3 +27,20 @@ else{const pairs=cup.brackets[cup.stage],p=pairs.find(p=>p.teams.includes(cup.te
 cup.playing=false;next.hidden=true;show('cup');render();};
 const originalShow=show;show=function(id){if(id==='leagues'){if(cup)cup.playing=false;next.hidden=true;document.getElementById('ofRandomOpponent').hidden=false;}originalShow(id);};
 })();
+
+window.addEventListener('DOMContentLoaded',()=>{
+// Champions League prototype: selectable clubs and knockout progression.
+(()=>{
+const clubs=["Barcelona","Real Madrid","Atlético Madrid","Arsenal","Liverpool","Manchester City","Chelsea","Bayern Munich","Borussia Dortmund","Bayer Leverkusen","Paris Saint-Germain","Marseille","Monaco","Inter","Juventus","Napoli","Atalanta","Benfica","Sporting CP","PSV","Ajax"];
+let team=null,opponent=null,round=0,playing=false,finished=false,history=[];
+const panel=document.createElement("section");panel.id="championsCup";panel.className="screen";document.querySelector("main").append(panel);
+const entry=document.createElement("button");entry.className="card";entry.textContent="CHAMPIONS LEAGUE";document.getElementById("ofCupEntry").after(entry);
+const finish=document.createElement("button");finish.textContent="Record Champions League result";finish.hidden=true;document.querySelector("#match .actions").append(finish);
+const names=["Round of 16","Quarterfinal","Semifinal","Final"];
+let pool=[];
+function render(){panel.replaceChildren();const add=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;panel.append(e);return e};const button=(t,fn)=>{const b=add("button",t);b.onclick=fn;return b};add("h1","Champions League");button("Home",()=>show("home"));if(!team){add("p","Choose a club · prototype knockout tournament");clubs.forEach(c=>button(c,()=>{team=c;round=0;finished=false;history=[];pool=clubs.filter(x=>x!==c).sort(()=>Math.random()-.5);opponent=pool.pop();render()}));return;}add("h2",team+" · "+(finished?"Tournament complete":names[round]));history.forEach(h=>add("p",h));if(!finished){add("p",team+" vs "+opponent);button("Choose kits and lineup",()=>{homeClub=team;awayClub=opponent;league=Object.keys(LEAGUES).find(l=>LEAGUES[l].includes(team))||"";setupKits();playing=true;finish.hidden=false;show("kits")});}button("New tournament",()=>{team=null;playing=false;finish.hidden=true;render()});}
+entry.onclick=()=>{show("championsCup");render()};
+finish.onclick=()=>{if(!playing||homeClub!==team||awayClub!==opponent||seconds<matchDuration)return;history.push(team+" "+score.join(" – ")+" "+opponent);if(score[0]<score[1]){finished=true;history.push("Eliminated");}else if(score[0]===score[1]){history.push("Draw — replay fixture");}else if(round===3){finished=true;history.push("CHAMPIONS!");}else{round++;opponent=pool.pop();}playing=false;finish.hidden=true;show("championsCup");render()};
+const original=openPreparedKickoff;openPreparedKickoff=function(){if(playing){show("preparedKickoff");document.getElementById("preparedFixture").textContent=team+" vs "+opponent;document.getElementById("preparedLeague").textContent="Champions League";for(const [side,club,kit] of [["Home",team,kits.home],["Away",opponent,kits.away]]){document.getElementById("prepared"+side+"Name").textContent=club;document.getElementById("prepared"+side+"Kit").style.background=kitPattern(club,kit,palette(club,kit));}return;}original();};
+})();
+});
