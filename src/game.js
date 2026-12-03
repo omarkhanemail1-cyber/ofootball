@@ -185,7 +185,7 @@ let kickoffSide=null,kickoffAt=0,nextSkill=0,skillUntil=0,skillDirection=1,nextA
 const shape=[[5,50],[19,18],[18,39],[18,61],[19,82],[32,25],[32,50],[32,75],[44,18],[48,50],[44,82]];
 function place(i,x,y){if(players[i]?.dismissed)return;if(!players[i]||!Number.isFinite(x)||!Number.isFinite(y))return;players[i].x=Math.max(0,Math.min(100,x));players[i].y=Math.max(0,Math.min(100,y));paintPlayer(i);motionUntil.set(i,0);}
 function setupKickoff(side){kickoffSide=side;kickoffAt=performance.now()+3000;flight=null;possession=side;awayCarrier=side==="away"?ofLivePlayer("away",20):-1;activePlayer=ofLivePlayer("home",9);players.forEach((p,i)=>{let [x,y]=reducedShape(i);place(i,i<11?x:100-x,y);});moveBall(50,50);vx=vy=0;heldMovement.clear();markControlledPlayer();say(side==="home"?"KICKOFF — play resumes automatically.":"Opponent kickoff");}
-function releaseKickoff(){let side=kickoffSide;kickoffSide=null;const i=ofLivePlayer(side,side==="home"?6:17);if(i<0)return;if(side==="home")activePlayer=i;else awayCarrier=i;moveBall(players[i].x+(side==="home"?.55:-.55),players[i].y);markControlledPlayer();say("Kickoff!");}
+function releaseKickoff(){let side=kickoffSide;kickoffSide=null;autoManual();autoActionAt=performance.now()+7000;const i=ofLivePlayer(side,side==="home"?9:20);if(i<0)return;if(side==="home")activePlayer=i;else awayCarrier=i;place(i,side==="home"?49.45:50.55,50);moveBall(50,50);markControlledPlayer();say("Kickoff!");}
 const resetKickoff=resetMatch;resetMatch=function(){resetKickoff();setupKickoff("home");};
 restartAfterGoal=function(side){setupKickoff(side==="home"?"away":"home");};
 const passKickoff=pass;pass=function(t){if(kickoffSide==="home"){return;}if(!kickoffSide)passKickoff(t);};
@@ -286,7 +286,7 @@ let autoPlaying=false,autoLastInput=performance.now(),autoLastFrame=0,autoAction
 const autoPointers=new Set();
 function setAuto(on){if(on&&!autoPlaying){autoRecent=[];autoCarryUntil=performance.now()+900;}autoPlaying=on;if(!on)autoLastInput=performance.now();}
 function autoManual(){setAuto(false);}
-document.addEventListener("keydown",e=>{if(e.key.toLowerCase() in keys||/^[a-z ]$/i.test(e.key)||e.key==="Shift")autoManual();},true);
+document.addEventListener("keydown",e=>{if(e.isTrusted)autoManual();},true);
 document.getElementById("match").addEventListener("pointerdown",e=>{autoPointers.add(e.pointerId);autoManual();},true);
 document.addEventListener("pointermove",e=>{if(autoPointers.has(e.pointerId))autoManual();},true);
 for(const event of ["pointerup","pointercancel","lostpointercapture"])document.addEventListener(event,e=>{if(autoPointers.delete(e.pointerId))autoManual();},true);
@@ -295,6 +295,7 @@ const autoReset=resetMatch;resetMatch=function(){autoReset();setAuto(false);auto
 let autoWasEligible=false;
 function autoFrame(now){requestAnimationFrame(autoFrame);const dt=Math.min(.04,(now-autoLastFrame)/1000||0);autoLastFrame=now;
 if(!document.getElementById("match").classList.contains("active")||paused||seconds>=matchDuration||players.length!==22||training||document.hidden){autoWasEligible=false;setAuto(false);return;}
+if(kickoffSide){autoManual();return;}
 if(!autoWasEligible){autoWasEligible=true;setAuto(false);return;}
 if(heldMovement.size||heldSprint||autoPointers.size){autoManual();return;}
 // Optional idle takeover, with immediate manual override.
@@ -906,14 +907,14 @@ const batchOneReset=resetMatch;
 resetMatch=function(){clearInterruptedInput();statsFrameTime=0;autoRecent=[];autoPassTarget=-1;autoCarryUntil=0;return batchOneReset();};
 
 /* Batch 1: persistent idle-play preference and safe input lifecycle. */
-let batch1AutoEnabled=false;
-try{batch1AutoEnabled=localStorage.getItem('ofIdleAuto')==='true';}catch(e){}
+let batch1AutoEnabled=true;
+try{batch1AutoEnabled=localStorage.getItem('ofIdleAutoV2')!=='false';}catch(e){}
 const batch1Settings=document.getElementById('ofSettings');
 if(batch1Settings){
  const label=document.createElement('label'),toggle=document.createElement('input');
  toggle.type='checkbox';toggle.checked=batch1AutoEnabled;
  label.append(toggle,document.createTextNode(' Auto play after 7 seconds of inactivity'));
- toggle.addEventListener('change',()=>{batch1AutoEnabled=toggle.checked;autoManual();try{localStorage.setItem('ofIdleAuto',String(batch1AutoEnabled));}catch(e){}});
+ toggle.addEventListener('change',()=>{batch1AutoEnabled=toggle.checked;autoManual();try{localStorage.setItem('ofIdleAutoV2',String(batch1AutoEnabled));}catch(e){}});
  batch1Settings.append(label);
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInterruptedInput();autoPointers.clear();autoManual();}});
