@@ -1327,3 +1327,22 @@ const ofAppearanceStyle=document.createElement("style");ofAppearanceStyle.textCo
 /* Task 4: coordinated pressure on the ball carrier. */
 const ofTask4Support=supportAI;
 supportAI=function(dt){ofTask4Support(dt);if(training||paused||kickoffSide||restartMode||flight||!["home","away"].includes(possession))return;const defending=possession==="home"?"away":"home",carrier=players[possession==="home"?activePlayer:awayCarrier];if(!carrier)return;const nearest=players.map((p,i)=>({p,i,d:Math.hypot(p.x-carrier.x,p.y-carrier.y)})).filter(o=>!o.p.dismissed&&o.p.team===defending&&o.i%11!==0&&!(defending==="home"&&o.i===activePlayer)).sort((a,b)=>a.d-b.d);const dir=defending==="home"?-1:1;nearest.slice(0,2).forEach(({i},j)=>chase(i,carrier.x+dir*(j?4:0.8),carrier.y+(j?(players[i].y<carrier.y?-3:3):0),dt*(j?.65:1.1)));};
+
+/* Half-time: preserve match score, cards and substitutions; away side starts second half. */
+let ofHalfPlayed=false,ofHalfEpoch=0;
+const ofHalfReset=resetMatch;
+resetMatch=function(){ofHalfPlayed=false;ofHalfEpoch++;return ofHalfReset();};
+const ofHalfTick=tick;
+tick=function(){
+ if(kickoffSide&&!training)return;
+ ofHalfTick();
+ if(training||paused||ofHalfPlayed||seconds<Math.floor(matchDuration/2)||seconds>=matchDuration)return;
+ ofHalfPlayed=true;const epoch=++ofHalfEpoch;
+ paused=true;flight=null;restartMode=null;heldMovement.clear();heldSprint=false;vx=vy=0;
+ matchStatus.textContent="HALF TIME";pauseBtn.textContent="HALF TIME";
+ const panel=document.createElement("div");
+ panel.style.cssText="position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#101827e8;color:white;z-index:11000;font:800 clamp(20px,5vw,48px) system-ui;pointer-events:none";
+ panel.textContent="HALF TIME · "+score[0]+" – "+score[1];
+ document.getElementById("match").append(panel);
+ setTimeout(()=>{panel.remove();if(epoch!==ofHalfEpoch||!document.getElementById("match").classList.contains("active"))return;setupKickoff("away");paused=false;matchStatus.textContent="Second half";pauseBtn.textContent="Ⅱ PAUSE";},5000);
+};
