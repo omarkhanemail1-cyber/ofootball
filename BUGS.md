@@ -16,3 +16,4 @@ Owner reports penalty practice is random button guessing and cone dribbling is n
 
 - Master plan task 1: loose-ball pickup now checks eligible players on both teams before and after AI movement. Runtime acceptance remains open.
 - Master plan task 2: pause and substitution controls could interfere with the goal freeze. The goal celebration now owns its restart and rejects duplicate scoring. Browser acceptance remains open.
+- Master plan task 3: save contact now uses the pitch's physical axes and excludes contact after the ball reaches the goal line. Balanced save-rate testing remains open.

@@ -65,3 +65,4 @@ Nov 26 Day 3 preview: added original WebGL corner flags, 1120 instanced low-poly
 
 - Master plan task 1: consolidated loose-ball pickup and removed duplicate pursuit of the nearest player.
 - Master plan task 2: protected goal celebrations from manual resume and duplicate restart callbacks.
+- Master plan task 3: corrected the keeper contact projection and bound 3D dives to the reaction state.

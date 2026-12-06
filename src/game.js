@@ -130,7 +130,9 @@ const keeper=players[ki],reach=1.05+d5Attr(ki,"DIV")/180,goalLine=f.side==="home
 const dx=ballPos.x-previousShotX,dy=ballPos.y-previousShotY;
 const crossed=f.side==="home"?ballPos.x>=goalLine:ballPos.x<=goalLine;
 const clip=crossed?Math.max(0,Math.min(1,(goalLine-previousShotX)/(dx||1))):1;
-const u=Math.max(0,Math.min(clip,((keeper.x-previousShotX)*dx+(keeper.y-previousShotY)*dy)/(dx*dx+dy*dy||1)));
+const shotStepSquared=(dx*1.05)**2+(dy*.68)**2;
+const projection=((keeper.x-previousShotX)*dx*1.05**2+(keeper.y-previousShotY)*dy*.68**2)/(shotStepSquared||1);
+const u=Math.max(0,Math.min(clip,projection));
 const cx=previousShotX+dx*u,cy=previousShotY+dy*u,h=previousHeight+(f.height-previousHeight)*u;
 const lateral=Math.abs(keeper.y-cy),distance=Math.hypot((keeper.x-cx)*1.05,(keeper.y-cy)*.68);
 const maxHeight=1.85+d5Attr(ki,"DIV")/180;
@@ -147,7 +149,8 @@ if(f.goalRoll===undefined){
 }
 const onTarget=Math.abs(f.targetY-50)<5.05&&(f.endHeight||0)<2.22;
 const plannedSave=onTarget&&f.goalRoll>=f.goalChance;
-if(!keeper.dismissed&&plannedSave&&t>.04&&distance<reach+(f.keeperDive?.85:0)&&h<maxHeight){
+const beforeLine=dir*(cx-goalLine)>0;
+if(!keeper.dismissed&&plannedSave&&beforeLine&&f.elapsed>=reaction&&t>.04&&distance<reach+(f.keeperDive?.85:0)&&h<maxHeight){
  flight=null;stats.saves++;if(awardRows[ki])awardRows[ki].saves++;
  const power=f.power??.65,handling=d5Attr(ki,"HAN")/100;
  const catchChance=Math.max(.08,Math.min(.94,.95*handling+.28-power*.38-lateral*.12-h*.13));
