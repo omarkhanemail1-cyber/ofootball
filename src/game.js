@@ -565,7 +565,57 @@ const subPanel=document.createElement("div");subPanel.style.cssText="position:ab
 const subToggle=document.createElement("button");subToggle.textContent="Subs";document.querySelector("#match .hud").append(subToggle);
 const usedSubNumbers=new Set();let subWasPaused=false;
 function closeSubPanel(){subPanel.style.display="none";paused=subWasPaused;pauseBtn.textContent=paused?"▶ RESUME":"Ⅱ PAUSE";}
-subToggle.onclick=()=>{if(!nationalXI.home.length||training||goalCelebration||varReview||kickoffSide||seconds>=matchDuration)return;if(subPanel.style.display==="block"){closeSubPanel();return;}subWasPaused=paused;paused=true;pauseBtn.textContent="SUBSTITUTION";subPanel.style.display="block";subPanel.replaceChildren();const heading=document.createElement("p");heading.textContent="Substitutions "+nationalSubs+"/5";const out=document.createElement("select"),incoming=document.createElement("select");nationalXI.home.forEach((p,i)=>{if(!players[i]?.dismissed)out.add(new Option(p.name,i));});nationalSquad(homeClub).filter(p=>!usedSubNumbers.has(p.number)&&!nationalXI.home.some(q=>q.number===p.number)).forEach(p=>incoming.add(new Option(p.name+" · "+p.rating,p.number)));const confirm=document.createElement("button"),cancel=document.createElement("button");cancel.textContent="Cancel";cancel.onclick=closeSubPanel;confirm.textContent="Confirm substitution";confirm.disabled=nationalSubs>=5||!incoming.options.length||!out.options.length;confirm.onclick=()=>{const i=Number(out.value),old=nationalXI.home[i],p=nationalSquad(homeClub).find(p=>p.number===Number(incoming.value));if(nationalSubs>=5||!old||!p||players[i]?.dismissed||usedSubNumbers.has(p.number)||nationalXI.home.some(q=>q.number===p.number))return;usedSubNumbers.add(old.number);window.dispatchEvent(new CustomEvent('of-substitution',{detail:{side:0,off:old.number,on:p.number}}));nationalXI.home[i]=p;const replacement=players[i];if(replacement&&p.attributes){replacement.attributes=p.attributes;replacement.pace=p.attributes.PAC||p.attributes.SPD||65;}paintNationalPlayer(i);nationalSubs++;closeSubPanel();say("SUBSTITUTION — "+old.name+" OFF · "+p.name+" ON");};subPanel.append(heading,out,incoming,confirm,cancel);};
+subToggle.onclick=()=>{
+ if(!nationalXI.home.length||training||goalCelebration||varReview||kickoffSide||halfTimePanel||seconds>=matchDuration)return;
+ if(subPanel.style.display==="block"){closeSubPanel();return;}
+ subWasPaused=paused;
+ paused=true;
+ pauseBtn.textContent="SUBSTITUTION";
+ subPanel.style.display="block";
+ subPanel.replaceChildren();
+ const heading=document.createElement("p");
+ const limit=5;
+ heading.textContent="Substitutions "+nationalSubs+"/"+limit;
+ const out=document.createElement("select"),incoming=document.createElement("select");
+ out.setAttribute("aria-label","Starting player to replace");
+ incoming.setAttribute("aria-label","Substitute to bring on");
+ nationalXI.home.forEach((p,i)=>{if(!players[i]?.dismissed)out.add(new Option(p.name,i));});
+ const confirm=document.createElement("button"),cancel=document.createElement("button");
+ cancel.textContent="Cancel";
+ cancel.onclick=closeSubPanel;
+ confirm.textContent="Confirm substitution";
+ function eligible(p,i){
+  const bench=myClubPrefs.bench?.[homeClub];
+  return (!bench||bench.includes(p.number))&&!usedSubNumbers.has(p.number)
+   &&!nationalXI.home.some(q=>q.number===p.number)&&(p.position==="GK")===(i===0);
+ }
+ function fillBench(){
+  incoming.replaceChildren();
+  if(out.value!==""){
+   const i=Number(out.value);
+   nationalSquad(homeClub).filter(p=>eligible(p,i)).forEach(p=>incoming.add(new Option(p.name+" · "+p.rating,p.number)));
+  }
+  confirm.disabled=nationalSubs>=limit||!incoming.options.length;
+ }
+ out.onchange=fillBench;
+ confirm.onclick=()=>{
+  if(out.value===""||incoming.value==="")return;
+  const i=Number(out.value),old=nationalXI.home[i];
+  const replacement=nationalSquad(homeClub).find(p=>p.number===Number(incoming.value));
+  if(nationalSubs>=limit||!old||!replacement||players[i]?.dismissed||!eligible(replacement,i))return;
+  usedSubNumbers.add(old.number);
+  nationalXI.home[i]=replacement;
+  const attributes=replacement.attributes||estimatedAttributes(replacement,homeClub);
+  Object.assign(players[i],{attributes,pace:attributes.PAC||attributes.SPD||65});
+  paintNationalPlayer(i);
+  nationalSubs++;
+  closeSubPanel();
+  window.dispatchEvent(new CustomEvent("of-substitution",{detail:{side:0,slot:i,off:old.number,on:replacement.number}}));
+  say("SUBSTITUTION — "+old.name+" OFF · "+replacement.name+" ON");
+ };
+ fillBench();
+ subPanel.append(heading,out,incoming,confirm,cancel);
+};
 const subReset=resetMatch;resetMatch=function(){usedSubNumbers.clear();subPanel.style.display="none";return subReset();};
 const nationalStyle=document.createElement("style");nationalStyle.textContent=".national-name{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;color:white;font-size:9px;text-shadow:0 1px 3px black;pointer-events:none}";document.head.append(nationalStyle);
 
@@ -666,7 +716,7 @@ let myClubPrefs={};try{myClubPrefs=JSON.parse(localStorage.getItem("ofMyClub")||
 function saveMyClub(){try{localStorage.setItem("ofMyClub",JSON.stringify(myClubPrefs));}catch(e){}}
 const myClubLineup=renderLineup;renderLineup=function(){myClubLineup();const panel=document.createElement("div");panel.className="card";const title=document.createElement("h3");title.textContent="My Club · "+homeClub;panel.append(title);const keep=document.createElement("button");keep.textContent="Save as my club";keep.onclick=()=>{myClubPrefs.club=homeClub;myClubPrefs.league=league;saveMyClub();keep.textContent="Club saved";};panel.append(keep);const pool=nationalSquad(homeClub);const xi=chooseNationalXI(homeClub);const picks=[];xi.forEach((p,i)=>{const sel=document.createElement("select");pool.filter(q=>q.position===p.position).forEach(q=>sel.add(new Option(q.number+" "+q.name,q.number)));sel.value=String(p.number);picks.push(sel);panel.append(sel);});const bench=document.createElement("div");bench.textContent="Eligible substitutes";const checks=pool.map(p=>{const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.checked=(myClubPrefs.bench?.[homeClub]||pool.map(q=>q.number)).includes(p.number);l.append(c,document.createTextNode(p.name+" "));bench.append(l);return [p,c];});panel.append(bench);const dur=document.createElement("select");[3,5,10,15,20].forEach(n=>dur.add(new Option(n+" minutes",n*60)));dur.value=String(myClubPrefs.duration||matchDuration);panel.append(dur);const apply=document.createElement("button");apply.textContent="Save lineup, bench & duration";apply.onclick=()=>{const nums=picks.map(p=>Number(p.value));if(new Set(nums).size!==nums.length){say("Choose different players for every position.");return;}myClubPrefs.xi={...myClubPrefs.xi,[homeClub]:nums};myClubPrefs.bench={...myClubPrefs.bench,[homeClub]:checks.filter(([p,c])=>c.checked&&!nums.includes(p.number)).map(([p])=>p.number)};myClubPrefs.duration=Number(dur.value);matchDuration=myClubPrefs.duration;saveMyClub();apply.textContent="Saved";};panel.append(apply);lineupGrid.prepend(panel);};
 const defaultXI=chooseNationalXI;chooseNationalXI=function(club){const pool=nationalSquad(club),saved=myClubPrefs.xi?.[club],result=saved?.map(n=>pool.find(p=>p.number===n));return result?.length===11&&result.every(Boolean)?result:defaultXI(club);};
-const oldSubToggle=subToggle.onclick;subToggle.onclick=function(){oldSubToggle();const allowed=myClubPrefs.bench?.[homeClub],incoming=subPanel.querySelectorAll("select")[1];if(allowed&&incoming)Array.from(incoming.options).forEach(o=>{if(!allowed.includes(Number(o.value)))o.remove();});};
+
 if(Object.values(LEAGUES).flat().includes(myClubPrefs.club)){homeClub=myClubPrefs.club;league=Object.keys(LEAGUES).find(l=>LEAGUES[l].includes(homeClub));awayClub=LEAGUES[league].find(c=>c!==homeClub);}
 if([180,300,600,900,1200].includes(myClubPrefs.duration))matchDuration=myClubPrefs.duration;
 const keeperSmartChase=chase;chase=function(i,x,y,dt){if((i===0||i===11)&&flight?.kind!=="shot"&&flight?.to!==i&&possession!=="loose"&&!training&&!paused&&!restartMode&&!kickoffSide&&players[i]&&!(i===activePlayer&&possession==="home")&&!(i===awayCarrier&&possession==="away")){const home=i===0,dist=home?ballPos.x:100-ballPos.x,threat=possession===(home?"away":"home");const advance=threat?Math.max(0,Math.min(9,(28-dist)*.45)):0;x=home?4+advance:96-advance;y=Math.max(35,Math.min(65,50+(ballPos.y-50)*.65));if(flight&&flight.kind!=="pass"&&flight.side===(home?"away":"home")){y=flight.targetY??y;dt*=1.8;}dt*=1.3;}return keeperSmartChase(i,x,y,dt);};
