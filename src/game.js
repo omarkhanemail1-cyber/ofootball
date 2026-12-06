@@ -134,6 +134,19 @@ const shotStepSquared=(dx*1.05)**2+(dy*.68)**2;
 const projection=((keeper.x-previousShotX)*dx*1.05**2+(keeper.y-previousShotY)*dy*.68**2)/(shotStepSquared||1);
 const u=Math.max(0,Math.min(clip,projection));
 const cx=previousShotX+dx*u,cy=previousShotY+dy*u,h=previousHeight+(f.height-previousHeight)*u;
+// Resolve outfield blocks before any later keeper contact or goal-line crossing.
+let block=null;
+for(let i=1;i<22;i++){
+ const p=players[i];
+ if(i===11||p.dismissed||p.team===f.side)continue;
+ const px=(p.x-previousShotX)*1.05,py=(p.y-previousShotY)*.68;
+ const stepX=dx*1.05,stepY=dy*.68;
+ const contact=Math.max(0,Math.min(clip,(px*stepX+py*stepY)/(shotStepSquared||1)));
+ const x=previousShotX+dx*contact,y=previousShotY+dy*contact;
+ const height=previousHeight+(f.height-previousHeight)*contact;
+ if(dir*(x-goalLine)<=0||height>1.35||Math.hypot(px-stepX*contact,py-stepY*contact)>.55+d5Attr(i,"DEF")/250)continue;
+ if(!block||contact<block.contact)block={i,x,y,contact};
+}
 const lateral=Math.abs(keeper.y-cy),distance=Math.hypot((keeper.x-cx)*1.05,(keeper.y-cy)*.68);
 const maxHeight=1.85+d5Attr(ki,"DIV")/180;
 // Angle-aware shot resolution: one probability draw per on-target shot.
@@ -150,7 +163,19 @@ if(f.goalRoll===undefined){
 const onTarget=Math.abs(f.targetY-50)<5.05&&(f.endHeight||0)<2.22;
 const plannedSave=onTarget&&f.goalRoll>=f.goalChance;
 const beforeLine=dir*(cx-goalLine)>0;
-if(!keeper.dismissed&&plannedSave&&beforeLine&&f.elapsed>=reaction&&t>.04&&distance<reach+(f.keeperDive?.85:0)&&h<maxHeight){
+const keeperCanSave=!keeper.dismissed&&plannedSave&&beforeLine&&f.elapsed>=reaction&&t>.04&&distance<reach+(f.keeperDive?.85:0)&&h<maxHeight;
+if(block&&(!keeperCanSave||block.contact<=u)){
+ const {i,x,y}=block, defender=players[i];
+ const lateralSign=y<defender.y?-1:1;
+ moveBall(x,y);
+ possession="loose";
+ flight={kind:"pass",side:defender.team,from:i,x,y,
+  tx:pressureClamp(x+dir*6,1,99),ty:pressureClamp(y+lateralSign*8,4,96),
+  elapsed:0,duration:.55,arc:.65};
+ say("The defender blocks the shot!");
+ return;
+}
+if(keeperCanSave){
  flight=null;stats.saves++;if(awardRows[ki])awardRows[ki].saves++;
  const power=f.power??.65,handling=d5Attr(ki,"HAN")/100;
  const catchChance=Math.max(.08,Math.min(.94,.95*handling+.28-power*.38-lateral*.12-h*.13));
