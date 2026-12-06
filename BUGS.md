@@ -20,3 +20,5 @@ Owner reports penalty practice is random button guessing and cone dribbling is n
 - Master plan task 4: removed the overlapping late-pitch chase and restricted automatic challenges to the assigned presser. Shot blocking and tactical acceptance remain open.
 - Master plan task 5: the shared kickoff release rejects early calls and movement acceleration stays at zero during the lock.
 - Master plan task 6: through-pass could initiate a home kickoff, and an older pass wrapper had a separate release path. Home kickoff now uses one ordinary-pass path.
+
+- Day 1 open acceptance work includes the attacking-direction switch at halftime, offsides beyond the targeted receiver and substitution continuity. The [Day 1 review](docs/STATUS.md#seven-day-schedule--day-1-review) tracks remaining playtests.

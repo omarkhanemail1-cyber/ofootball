@@ -70,3 +70,5 @@ Nov 26 Day 3 preview: added original WebGL corner flags, 1120 instanced low-poly
 - Master plan task 5: enforced countdown eligibility in the shared release function.
 - Removed the separate kickoff prototype timer. Both countdown displays now follow the actual match kickoff state.
 - Master plan task 6: unified the keyboard and touch kickoff pass handlers through the same match action.
+
+- Day 1 tasks 7–14 updated celebration poses, short hairstyles, halftime statistics, away kickoff, disciplinary decisions, penalty controls, targeted-pass offside and substitution eligibility.

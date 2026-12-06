@@ -38,3 +38,5 @@ See docs/DEVELOPMENT_PLAN.md for all milestones. Mark complete only after testin
 - Defensive pressure uses the assigned presser for automatic challenges and keeps separate cover assignments.
 - Kickoff stays locked until the countdown expires and the appropriate side initiates play.
 - Home kickoff uses J or the on-screen Pass button. Autoplay waits until the kickoff is taken.
+
+- Day 1 preview includes halftime statistics and an away second-half kickoff pass, penalty keeper positioning, targeted-receiver offside checks and role-aware bench selection. See [Day 1 review](docs/STATUS.md#seven-day-schedule--day-1-review) for verification and gaps.

@@ -54,3 +54,13 @@ Owner reported previous gameplay build passed their playtest. Preview branch day
 - Task 5 has a central kickoff release guard. Complete keyboard and touchscreen match acceptance remains open.
 - Task 6 has an explicit kickoff-pass update on the preview branch.
 - Targeted Chromium checks also exercised an outfield block, a keeper save without a goal, and home kickoff using J and the emulated touchscreen Pass button. Complete matches and physical touchscreen devices remain unverified.
+
+## Seven-day schedule • Day 1 review
+
+Source updates for master tasks 1–14 are on `master-plan-preview`. Day 1 is open.
+
+- **1–6:** Targeted Chromium checks covered loose-ball recovery, goal restart, keeper contact, an outfield block and keyboard/emulated-touch kickoff. The proposed goalkeeper save rate, physical-device controls and complete matches still need validation.
+- **7–8:** Celebration poses keep players at their match positions. Unprofiled 3D players now use all four short hairstyles. Visual playtesting remains open.
+- **9–10:** Chromium verified the halftime statistics overlay, gameplay lock, preserved clock and away kickoff pass. Switching attacking directions remains open.
+- **11–13:** The match records challenge facts for disciplinary reviews. Chromium verified penalty positioning and shot release, then separately verified pass-time offside, first-touch review and the indirect restart. Full incident coverage and penalty outcomes still need testing. Offside coverage beyond the targeted receiver remains open.
+- **14:** Chromium verified a bench-eligible substitution into a selected starting slot. Competition-specific limits, per-player statistics across substitutions and full entry and exit animations remain open.

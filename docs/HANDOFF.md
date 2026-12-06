@@ -60,3 +60,5 @@ Nov 26 Day 3 preview: added original WebGL corner flags, 1120 instanced low-poly
 
 ## Master plan preview
 The branch master-plan-preview contains source changes for tasks 1–6. Headless Chromium exercised both-team loose-ball pickup, a goal restart, an outfield deflection, a keeper save without a goal, and kickoff input by keyboard and emulated touch in controlled match states. Real-device play, goalkeeper save-rate calibration and full-match acceptance remain open. Continue with task 7 after reviewing the preview. Production release requires the owner's approval.
+
+Use the [seven-day schedule](SEVEN_DAY_PLAN.md) alongside the existing 30-day roadmap. Day 1 has changes through task 14. The [Day 1 review](STATUS.md#seven-day-schedule--day-1-review) records the remaining implementation and verification work.
