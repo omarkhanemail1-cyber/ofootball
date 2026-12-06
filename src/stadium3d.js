@@ -113,7 +113,7 @@ const appearanceProfiles={
 function applyAppearance(m,name,club,i){
  const key=String(name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  let hash=0;for(const c of club+'|'+key)hash=(Math.imul(hash,31)+c.charCodeAt(0))>>>0;
- const profile=appearanceProfiles[key]||[ [0xc58e68,0xe0b18b,0x865438,0xb47b54,0x68432f][hash%5],['crop','curl','sweep'][hash%3],0x211813,1.82];
+ const profile=appearanceProfiles[key]||[ [0xc58e68,0xe0b18b,0x865438,0xb47b54,0x68432f][hash%5],['crop','curl','buzz','fade'][hash%4],0x211813,1.82];
  m.playerSkin.color.setHex(profile[0]);m.hair.color.setHex(profile[2]);
  for(const [style,part] of Object.entries(m.hairParts))part.visible=style===(['crop','buzz','fade','curl'].includes(profile[1])&&m.hairParts[profile[1]]?profile[1]:'crop');
  const height=profile[3]/1.82;const build=.94+(hash%13)/100;m.group.scale.set(height*build,height,height*build);m.bootMat.color.setHex([0x151515,0xf0eee5,0x36b9ed,0xf4ce35,0xe74c49][hash%5]);
