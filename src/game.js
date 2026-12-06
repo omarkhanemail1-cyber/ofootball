@@ -59,7 +59,7 @@ function aiMove(){players.slice(11).forEach((p,i)=>{let targetX=possession==="ho
 function opponentChance(){if(possession==="away"&&Math.random()<.4){score[1]++;updateScore();say("The opposition score. Time to respond!")}else{possession="away";say("The other team builds an attack. Get back and defend!")}}
 function updateScore(){document.getElementById("score").textContent=score[0]+" - "+score[1]}
 function say(t){document.getElementById("commentary").textContent=t}
-function pauseMatch(){if(goalCelebration||varReview||kickoffSide)return;paused=!paused;pauseBtn.textContent=paused?"▶ RESUME":"Ⅱ PAUSE";say(paused?"Match paused.":"We're back underway!")}
+function pauseMatch(){if(goalCelebration||varReview||kickoffSide||halfTimePanel)return;paused=!paused;pauseBtn.textContent=paused?"▶ RESUME":"Ⅱ PAUSE";say(paused?"Match paused.":"We're back underway!")}
 function lessonStep(d){lesson=Math.max(0,Math.min(lessons.length-1,lesson+d));renderLesson()}
 function renderLesson(){let l=lessons[lesson];lessonTitle.textContent=l[0];lessonText.textContent=l[1];lessonCount.textContent=`LESSON ${lesson+1} OF ${lessons.length}`;lessonProgress.style.width=((lesson+1)/lessons.length*100)+"%"}
 function renderMoves(){moveGrid.innerHTML="";moveData.forEach(m=>{let d=document.createElement("div");d.className="card";d.innerHTML=`<span class="pill">MOVE GUIDE</span><h3>${m[0]}</h3><p>${m[1]}</p>`;moveGrid.append(d)})}
@@ -1426,9 +1426,9 @@ function ofAppearance(i){const club=i<11?homeClub:awayClub;let h=2166136261;for(
 const ofAppearanceStyle=document.createElement("style");ofAppearanceStyle.textContent='.player[data-hair]:before{box-shadow:inset 0 2px 0 var(--player-hair);}.player[data-hair="bald"]:before{box-shadow:none}.player[data-hair="curly"]:before{box-shadow:inset 0 4px 0 var(--player-hair)}.player[data-hair="crop"]:before{box-shadow:inset 0 1px 0 var(--player-hair)}';document.head.append(ofAppearanceStyle);
 
 /* Half-time: preserve match score, cards and substitutions; away side starts second half. */
-let ofHalfPlayed=false,ofHalfEpoch=0;
+let ofHalfPlayed=false,ofHalfEpoch=0,halfTimePanel=null;
 const ofHalfReset=resetMatch;
-resetMatch=function(){ofHalfPlayed=false;ofHalfEpoch++;return ofHalfReset();};
+resetMatch=function(){ofHalfPlayed=false;ofHalfEpoch++;halfTimePanel?.remove();halfTimePanel=null;return ofHalfReset();};
 const ofHalfTick=tick;
 tick=function(){
  if(kickoffSide&&!training)return;
@@ -1437,11 +1437,19 @@ tick=function(){
  ofHalfPlayed=true;const epoch=++ofHalfEpoch;
  paused=true;flight=null;restartMode=null;heldMovement.clear();heldSprint=false;vx=vy=0;
  matchStatus.textContent="HALF TIME";pauseBtn.textContent="HALF TIME";
- const panel=document.createElement("div");
+ const panel=halfTimePanel=document.createElement("section");
+ panel.setAttribute("role","status");
  panel.style.cssText="position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#101827e8;color:white;z-index:11000;font:800 clamp(20px,5vw,48px) system-ui;pointer-events:none";
- panel.textContent="HALF TIME · "+score[0]+" – "+score[1];
+ const headline=document.createElement("h2");
+ headline.textContent="HALF TIME";
+ const result=document.createElement("p");
+ result.textContent=homeClub+" "+score[0]+" – "+score[1]+" "+awayClub;
+ const summary=document.createElement("p");
+ summary.style.fontSize="clamp(13px,2vw,20px)";
+ summary.textContent="Your shots "+stats.shots+" · Your passes "+stats.passes+" · Saves "+stats.saves+" · Home possession "+Math.round(100*stats.homeTime/Math.max(1,stats.totalTime))+"%";
+ panel.append(headline,result,summary);
  document.getElementById("match").append(panel);
- setTimeout(()=>{panel.remove();if(epoch!==ofHalfEpoch||!document.getElementById("match").classList.contains("active"))return;setupKickoff("away");paused=false;matchStatus.textContent="Second half";pauseBtn.textContent="Ⅱ PAUSE";},5000);
+ setTimeout(()=>{panel.remove();if(halfTimePanel===panel)halfTimePanel=null;if(epoch!==ofHalfEpoch||!document.getElementById("match").classList.contains("active"))return;setupKickoff("away");paused=false;matchStatus.textContent="Second half";pauseBtn.textContent="Ⅱ PAUSE";},5000);
 };
 
 /* Keep kickoff protected until the human explicitly passes. */
