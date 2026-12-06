@@ -167,3 +167,5 @@ Day 3 Nov 26 preview: day3-stadium-training adds 105:68 pitch rendering, five-ti
 
 
 Nov 26 owner feedback: 20x rendered pitch area in classic view, adjustable 1–10 tracking zoom in WebGL view (area-style zoom, not literal 10x focal length); regulation 105:68 world retained. Day 4: expand club home/away jersey colors and patterns, using original or licensed assets. Preview only; browser testing pending.
+
+The [seven-day master task schedule](SEVEN_DAY_PLAN.md) runs alongside this roadmap.
