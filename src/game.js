@@ -59,7 +59,7 @@ function aiMove(){players.slice(11).forEach((p,i)=>{let targetX=possession==="ho
 function opponentChance(){if(possession==="away"&&Math.random()<.4){score[1]++;updateScore();say("The opposition score. Time to respond!")}else{possession="away";say("The other team builds an attack. Get back and defend!")}}
 function updateScore(){document.getElementById("score").textContent=score[0]+" - "+score[1]}
 function say(t){document.getElementById("commentary").textContent=t}
-function pauseMatch(){paused=!paused;pauseBtn.textContent=paused?"▶ RESUME":"Ⅱ PAUSE";say(paused?"Match paused.":"We're back underway!")}
+function pauseMatch(){if(goalCelebration||varReview)return;paused=!paused;pauseBtn.textContent=paused?"▶ RESUME":"Ⅱ PAUSE";say(paused?"Match paused.":"We're back underway!")}
 function lessonStep(d){lesson=Math.max(0,Math.min(lessons.length-1,lesson+d));renderLesson()}
 function renderLesson(){let l=lessons[lesson];lessonTitle.textContent=l[0];lessonText.textContent=l[1];lessonCount.textContent=`LESSON ${lesson+1} OF ${lessons.length}`;lessonProgress.style.width=((lesson+1)/lessons.length*100)+"%"}
 function renderMoves(){moveGrid.innerHTML="";moveData.forEach(m=>{let d=document.createElement("div");d.className="card";d.innerHTML=`<span class="pill">MOVE GUIDE</span><h3>${m[0]}</h3><p>${m[1]}</p>`;moveGrid.append(d)})}
@@ -498,7 +498,7 @@ const subPanel=document.createElement("div");subPanel.style.cssText="position:ab
 const subToggle=document.createElement("button");subToggle.textContent="Subs";document.querySelector("#match .hud").append(subToggle);
 const usedSubNumbers=new Set();let subWasPaused=false;
 function closeSubPanel(){subPanel.style.display="none";paused=subWasPaused;pauseBtn.textContent=paused?"▶ RESUME":"Ⅱ PAUSE";}
-subToggle.onclick=()=>{if(!nationalXI.home.length||training||varReview||kickoffSide||seconds>=matchDuration)return;if(subPanel.style.display==="block"){closeSubPanel();return;}subWasPaused=paused;paused=true;pauseBtn.textContent="SUBSTITUTION";subPanel.style.display="block";subPanel.replaceChildren();const heading=document.createElement("p");heading.textContent="Substitutions "+nationalSubs+"/5";const out=document.createElement("select"),incoming=document.createElement("select");nationalXI.home.forEach((p,i)=>{if(!players[i]?.dismissed)out.add(new Option(p.name,i));});nationalSquad(homeClub).filter(p=>!usedSubNumbers.has(p.number)&&!nationalXI.home.some(q=>q.number===p.number)).forEach(p=>incoming.add(new Option(p.name+" · "+p.rating,p.number)));const confirm=document.createElement("button"),cancel=document.createElement("button");cancel.textContent="Cancel";cancel.onclick=closeSubPanel;confirm.textContent="Confirm substitution";confirm.disabled=nationalSubs>=5||!incoming.options.length||!out.options.length;confirm.onclick=()=>{const i=Number(out.value),old=nationalXI.home[i],p=nationalSquad(homeClub).find(p=>p.number===Number(incoming.value));if(nationalSubs>=5||!old||!p||players[i]?.dismissed||usedSubNumbers.has(p.number)||nationalXI.home.some(q=>q.number===p.number))return;usedSubNumbers.add(old.number);window.dispatchEvent(new CustomEvent('of-substitution',{detail:{side:0,off:old.number,on:p.number}}));nationalXI.home[i]=p;const replacement=players[i];if(replacement&&p.attributes){replacement.attributes=p.attributes;replacement.pace=p.attributes.PAC||p.attributes.SPD||65;}paintNationalPlayer(i);nationalSubs++;closeSubPanel();say("SUBSTITUTION — "+old.name+" OFF · "+p.name+" ON");};subPanel.append(heading,out,incoming,confirm,cancel);};
+subToggle.onclick=()=>{if(!nationalXI.home.length||training||goalCelebration||varReview||kickoffSide||seconds>=matchDuration)return;if(subPanel.style.display==="block"){closeSubPanel();return;}subWasPaused=paused;paused=true;pauseBtn.textContent="SUBSTITUTION";subPanel.style.display="block";subPanel.replaceChildren();const heading=document.createElement("p");heading.textContent="Substitutions "+nationalSubs+"/5";const out=document.createElement("select"),incoming=document.createElement("select");nationalXI.home.forEach((p,i)=>{if(!players[i]?.dismissed)out.add(new Option(p.name,i));});nationalSquad(homeClub).filter(p=>!usedSubNumbers.has(p.number)&&!nationalXI.home.some(q=>q.number===p.number)).forEach(p=>incoming.add(new Option(p.name+" · "+p.rating,p.number)));const confirm=document.createElement("button"),cancel=document.createElement("button");cancel.textContent="Cancel";cancel.onclick=closeSubPanel;confirm.textContent="Confirm substitution";confirm.disabled=nationalSubs>=5||!incoming.options.length||!out.options.length;confirm.onclick=()=>{const i=Number(out.value),old=nationalXI.home[i],p=nationalSquad(homeClub).find(p=>p.number===Number(incoming.value));if(nationalSubs>=5||!old||!p||players[i]?.dismissed||usedSubNumbers.has(p.number)||nationalXI.home.some(q=>q.number===p.number))return;usedSubNumbers.add(old.number);window.dispatchEvent(new CustomEvent('of-substitution',{detail:{side:0,off:old.number,on:p.number}}));nationalXI.home[i]=p;const replacement=players[i];if(replacement&&p.attributes){replacement.attributes=p.attributes;replacement.pace=p.attributes.PAC||p.attributes.SPD||65;}paintNationalPlayer(i);nationalSubs++;closeSubPanel();say("SUBSTITUTION — "+old.name+" OFF · "+p.name+" ON");};subPanel.append(heading,out,incoming,confirm,cancel);};
 const subReset=resetMatch;resetMatch=function(){usedSubNumbers.clear();subPanel.style.display="none";return subReset();};
 const nationalStyle=document.createElement("style");nationalStyle.textContent=".national-name{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;color:white;font-size:9px;text-shadow:0 1px 3px black;pointer-events:none}";document.head.append(nationalStyle);
 
@@ -633,7 +633,38 @@ const bigCarrier=document.createElement('div'),bigBanner=document.createElement(
 function bigIdentity(i){const p=players[i],e=typeof nationalXI!=='undefined'?nationalXI[i<11?'home':'away']?.[i%11]:null;return {name:e?.name||p?.name||'Player '+(i%11+1),number:e?.number||p?.number||i%11+1,position:e?.position||e?.pos||['GK','RB','CB','CB','LB','CM','CM','CM','RW','ST','LW'][i%11]};}
 let goalCelebration=null;
 function bigGoal(side,i,own){if(!training)ofRecordMatchEvent("goal",side,i,own);goalCelebration={side,i,own,at:performance.now(),style:Math.floor(Math.random()*3)};const club=side==='home'?homeClub:awayClub,valid=Number.isInteger(i)&&i>=0&&i<22,e=valid?bigIdentity(i):{name:club,number:'',position:''},n=valid?awardRows[i]?.goals||0:0;const label=own?'OWN GOAL':n===3?'HAT-TRICK!':n>=4?n+' GOALS!':'GOAL!';bigBanner.replaceChildren();const add=(value,style)=>{const el=document.createElement('div');el.textContent=value;el.style.cssText=style;bigBanner.append(el)};add(label,'font:800 15px system-ui;letter-spacing:2px;color:#f4d77e;margin-bottom:7px');add((valid?'#'+e.number+'  ':'')+e.name,'font:800 clamp(22px,4vw,34px) system-ui;line-height:1.15;overflow-wrap:anywhere');add([e.position,club].filter(Boolean).join(' · '),'font:600 15px system-ui;color:#d7e5f8;margin-top:6px');if(valid&&!own)add(n+' '+(n===1?'goal':'goals')+' this match','font:500 13px system-ui;color:#c2d1e5;margin-top:9px');add(score.join(' – '),'font:800 24px system-ui;margin-top:8px');bigBanner.style.display='block';clearTimeout(bigTimer);bigTimer=setTimeout(()=>bigBanner.style.display='none',3800);say(label+' '+e.name);}
-function finishLineGoal(side,i,reviewed=false){if(paused||restartMode||kickoffSide)return;if(!reviewed&&!training){reviewMatchIncident('GOAL CHECK',()=>{finishLineGoal(side,i,true);return 'GOAL CONFIRMED';});return;}const own=Number.isInteger(i)&&i>=0&&(i<11)!==(side==='home');flight=null;score[side==='home'?0:1]++;if(!own&&awardRows[i])awardRows[i].goals++;awardLastPass=null;possession="loose";awayCarrier=-1;restartMode=null;keeperDeadBall=false;vx=vy=0;heldMovement.clear();paused=true;updateScore();bigGoal(side,i,own);const epoch=goalEpoch;setTimeout(()=>{if(epoch===goalEpoch&&seconds<matchDuration&&document.getElementById('match').classList.contains('active')){restartAfterGoal(side);paused=false;pauseBtn.textContent="Ⅱ PAUSE";}},3800);}
+function finishLineGoal(side,i,reviewed=false){
+ if(paused||restartMode||kickoffSide||goalCelebration)return;
+ if(!reviewed&&!training){
+  reviewMatchIncident('GOAL CHECK',()=>{
+   finishLineGoal(side,i,true);
+   return 'GOAL CONFIRMED';
+  });
+  return;
+ }
+ const own=Number.isInteger(i)&&i>=0&&(i<11)!==(side==='home');
+ flight=null;
+ score[side==='home'?0:1]++;
+ if(!own&&awardRows[i])awardRows[i].goals++;
+ awardLastPass=null;
+ possession="loose";
+ awayCarrier=-1;
+ keeperDeadBall=false;
+ vx=vy=0;
+ heldMovement.clear();
+ paused=true;
+ updateScore();
+ bigGoal(side,i,own);
+ const celebration=goalCelebration;
+ setTimeout(()=>{
+  if(goalCelebration!==celebration)return;
+  goalCelebration=null;
+  if(seconds>=matchDuration||!document.getElementById('match').classList.contains('active'))return;
+  restartAfterGoal(side);
+  paused=false;
+  pauseBtn.textContent="Ⅱ PAUSE";
+ },3800);
+}
 const bigReset=resetMatch;resetMatch=function(){goalEpoch++;goalCelebration=null;clearTimeout(bigTimer);bigBanner.style.display='none';return bigReset();};
 const lineMove=movePlayer;movePlayer=function(dx,dy){const p=players[activePlayer];if(p&&!paused&&!flight&&!restartMode&&!kickoffSide&&possession==='home'&&distanceToBall(p)<2&&Math.abs(p.y+dy-50)<5.05&&(p.x+dx>=98.1||p.x+dx<=1.9)){finishLineGoal(dx>0?'home':'away',activePlayer);return;}return lineMove(dx,dy);};
 function bigCarrierFrame(){requestAnimationFrame(bigCarrierFrame);if(!document.getElementById('match').classList.contains('active')||players.length!==22)return;const i=possession==='home'?activePlayer:possession==='away'?awayCarrier:-1;const e=i>=0?bigIdentity(i):null;bigCarrier.textContent=e?'#'+e.number+' '+e.name+' · '+e.position:'BALL IN PLAY';}requestAnimationFrame(bigCarrierFrame);

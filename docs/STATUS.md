@@ -47,3 +47,4 @@ Owner reported previous gameplay build passed their playtest. Preview branch day
 
 ## Master development plan
 - Task 1 has a loose-ball recovery update on the preview branch. Browser acceptance is pending.
+- Task 2 has a goal celebration and restart update on the preview branch. Browser acceptance is pending.

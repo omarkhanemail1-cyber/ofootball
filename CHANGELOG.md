@@ -64,3 +64,4 @@ Nov 26 Day 3 preview: added original WebGL corner flags, 1120 instanced low-poly
 - Nov 28 Day 5 preview: 13 additional club and three national provisional starting XI records, game-assigned numbers, estimated attributes, kit metadata and 3D sponsor/manufacturer text with original crest-style marks. Official accuracy, substitutes, browser tests and deployment pending; not complete.
 
 - Master plan task 1: consolidated loose-ball pickup and removed duplicate pursuit of the nearest player.
+- Master plan task 2: protected goal celebrations from manual resume and duplicate restart callbacks.

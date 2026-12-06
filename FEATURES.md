@@ -33,3 +33,4 @@ See docs/DEVELOPMENT_PLAN.md for all milestones. Mark complete only after testin
 - Builds .8–.9: international friendly setup, flags, captain and boot styling, session standings, direction guessing drills, tournament draw, team award, timed kickoff and configurable movement letters. Individual awards, playable custom tournaments, realistic drills, full action remapping and browser testing remain pending.
 
 - Match loose-ball recovery includes both teams and eligible goalkeepers. Browser verification pending.
+- Goal celebrations hold the match until the conceding team's kickoff setup. Browser verification pending.
