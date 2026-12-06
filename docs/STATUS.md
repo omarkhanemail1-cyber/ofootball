@@ -44,3 +44,6 @@ Crowd animation, synthesized opt-in ambience, penalty and corner cameras, player
 
 ## Nov 29 — Day 6 extra polish
 Owner reported previous gameplay build passed their playtest. Preview branch day6-extra-polish adds lane-aware passing, recent reverse-pass penalty and goal-line clipped keeper collision. Remote source verified; new changes have not been runtime tested. Cloudflare project visibility remains unresolved. Other requested extras remain open.
+
+## Master development plan
+- Task 1 has a loose-ball recovery update on the preview branch. Browser acceptance is pending.

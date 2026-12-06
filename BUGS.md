@@ -13,3 +13,5 @@ Record ID, reproduction steps, expected/actual behavior, severity, status and fi
 
 ## Nov 25 owner playtest feedback — Day 3 (Nov 26)
 Owner reports penalty practice is random button guessing and cone dribbling is not playable. Prioritize fixing both alongside Day 3 stadium foundation: controllable aim/power/direction, goalkeeper saves/dives, playable cone course with movement, collision/checkpoints, timer and completion score. Begin with working gameplay and initial animations; full physics/AI integration remains Days 5–7. Test keyboard and touch; preserve existing modes until replacements work. Owner requested tomorrow, not implementation today. Bonus clubhouse preview remains unmerged and browser/deployment unverified.
+
+- Master plan task 1: loose-ball pickup now checks eligible players on both teams before and after AI movement. Runtime acceptance remains open.
