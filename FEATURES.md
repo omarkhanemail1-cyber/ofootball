@@ -37,3 +37,4 @@ See docs/DEVELOPMENT_PLAN.md for all milestones. Mark complete only after testin
 - The 3D goalkeeper dive follows the goalkeeper decision in the match engine. Gameplay balance and animation acceptance are pending.
 - Defensive pressure uses the assigned presser for automatic challenges and keeps separate cover assignments.
 - Kickoff stays locked until the countdown expires and the appropriate side initiates play.
+- Home kickoff uses J or the on-screen Pass button. Autoplay waits until the kickoff is taken.

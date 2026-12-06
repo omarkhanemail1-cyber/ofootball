@@ -19,3 +19,4 @@ Owner reports penalty practice is random button guessing and cone dribbling is n
 - Master plan task 3: save contact now uses the pitch's physical axes and excludes contact after the ball reaches the goal line. Balanced save-rate testing remains open.
 - Master plan task 4: removed the overlapping late-pitch chase and restricted automatic challenges to the assigned presser. Shot blocking and tactical acceptance remain open.
 - Master plan task 5: the shared kickoff release rejects early calls and movement acceleration stays at zero during the lock.
+- Master plan task 6: through-pass could initiate a home kickoff, and an older pass wrapper had a separate release path. Home kickoff now uses one ordinary-pass path.

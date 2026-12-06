@@ -52,3 +52,4 @@ Owner reported previous gameplay build passed their playtest. Preview branch day
 - Task 3 has a goalkeeper contact and animation update on the preview branch. The target save rate remains unverified.
 - Task 4 has a defensive pressure update on the preview branch. Shot blocking and full tactical verification remain open.
 - Task 5 has a central kickoff release guard. Complete keyboard and touchscreen match acceptance remains open.
+- Task 6 has an explicit kickoff-pass update on the preview branch.

@@ -260,7 +260,6 @@ function setupKickoff(side){kickoffSide=side;kickoffAt=performance.now()+3000;fl
 function releaseKickoff(){if(!kickoffSide||paused||performance.now()<kickoffAt)return false;const side=kickoffSide;kickoffSide=null;autoManual();autoActionAt=performance.now()+7000;const i=ofLivePlayer(side,side==="home"?9:20);if(i<0)return;possession=side;flight=null;restartMode=null;vx=vy=0;controlGrace=performance.now()+1800;if(side==="home"){activePlayer=i;awayCarrier=-1;}else awayCarrier=i;place(i,side==="home"?49.45:50.55,50);moveBall(50,50);markControlledPlayer();say("Kickoff!");return true;}
 const resetKickoff=resetMatch;resetMatch=function(){resetKickoff();setupKickoff("home");};
 restartAfterGoal=function(side){setupKickoff(side==="home"?"away":"home");};
-const passKickoff=pass;pass=function(t){if(kickoffSide==="home"){if(!paused&&performance.now()>=kickoffAt)releaseKickoff();return;}if(!kickoffSide)passKickoff(t);};
 const moveKickoff=movePlayer;movePlayer=function(dx,dy){if(!kickoffSide||training)moveKickoff(dx,dy);};
 function switchNearest(){if(kickoffSide)return;let best=-1,d=Infinity;for(let i=0;i<11;i++){if(i===activePlayer||!players[i])continue;let n=distanceToBall(players[i]);if(n<d){d=n;best=i;}}if(best>=0){activePlayer=best;vx=vy=0;markControlledPlayer();say("Player "+(best+1)+" selected.");}}
 function keeperRestart(side){let i=side==="home"?11:0;possession=side==="home"?"away":"home";awayCarrier=i===11?11:-1;if(i===0)activePlayer=0;moveBall(players[i].x,players[i].y);markControlledPlayer();}
@@ -1446,4 +1445,8 @@ tick=function(){
 };
 
 /* Keep kickoff protected until the human explicitly passes. */
-const ofKickoffPassFinal=pass;pass=function(...args){if(kickoffSide==='home'){if(releaseKickoff())ofKickoffPassFinal(...args);return;}return ofKickoffPassFinal(...args);};
+const passInPlay=pass;
+pass=function(through=false){
+ if(kickoffSide&&(kickoffSide!=="home"||through||!releaseKickoff()))return;
+ return passInPlay(through);
+};
