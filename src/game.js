@@ -168,7 +168,19 @@ if(possession==="loose"){
   recoverLooseBall(now);
  }
  return;
-}updateControl(now);supportAI(dt);if(possession==="home"){let i=12;for(let j=13;j<22;j++)if(distanceToBall(players[j])<distanceToBall(players[i]))i=j;chase(i,ballPos.x,ballPos.y,dt*((chargeStart||finesseStart)?.24:.58));if(now>controlGrace&&distanceToBall(players[i])<((chargeStart||finesseStart)?.65:(.65+d5Attr(i,"DEF")/100+.35*opponentQuality()-.35*d5Attr(activePlayer,"DRI")/100))){if(!matchChallengeFoul(i,activePlayer)){possession="away";awayCarrier=i;updateControl(now);say("The defender wins possession!");}}}
+}updateControl(now);supportAI(dt);if(possession==="home"){
+ const i=markingState.side==="away"?markingState.press:-1;
+ const defender=players[i], carrier=players[activePlayer];
+ if(defender&&!defender.dismissed&&carrier&&now>controlGrace){
+  const reach=(chargeStart||finesseStart)?.65:(.65+d5Attr(i,"DEF")/100+.35*opponentQuality()-.35*d5Attr(activePlayer,"DRI")/100);
+  if(distanceToBall(defender)<reach&&Math.hypot(defender.x-carrier.x,defender.y-carrier.y)<2.8&&!matchChallengeFoul(i,activePlayer)){
+   possession="away";
+   awayCarrier=i;
+   updateControl(now);
+   say("The defender wins possession!");
+  }
+ }
+}
 else{day7OpponentAttack(now,dt);}
 
 }
@@ -562,7 +574,6 @@ const nationalStyle=document.createElement("style");nationalStyle.textContent=".
  const keeperTrackingSupport=supportAI;
  supportAI=function(dt){keeperTrackingSupport(dt);if(training||restartMode||paused)return;for(const i of [0,11]){const p=players[i];if(!p||(i===0&&possession==="home"&&activePlayer===0)||(i===11&&possession==="away"&&awayCarrier===11))continue;const home=i===0,dist=home?ballPos.x:100-ballPos.x;const threat=possession===(home?"away":"home");const advance=threat?Math.max(0,Math.min(7,(32-dist)*.3)):0;const x=home?4+advance:96-advance;const y=Math.max(39,Math.min(61,50+(ballPos.y-50)*.55+Math.sin(performance.now()/700+i)*1.2));chase(i,x,y,dt*1.5);}};
 
- const pressureSupport=supportAI;supportAI=function(dt){pressureSupport(dt);if(training||paused||restartMode||flight||possession!=="home"||ballPos.x<73)return;const defenders=players.map((p,i)=>({p,i,d:Math.hypot(p.x-ballPos.x,p.y-ballPos.y)})).filter(o=>o.i>=12).sort((a,b)=>a.d-b.d).slice(0,3);defenders.forEach((o,j)=>{const y=Math.max(5,Math.min(95,ballPos.y+(j===1?-3:j===2?3:0)));chase(o.i,Math.min(96,ballPos.x+(j?2:0)),y,dt*(j?.85:1.1)*((chargeStart||finesseStart)?.35:1));});};
  const closeRangeStrike=strikeDirectional;strikeDirectional=function(power,curve){const result=closeRangeStrike(power,curve);if(flight&&flight.side==="home"&&flight.kind!=="pass"&&ballPos.x>72){flight.targetY=Math.max(40,Math.min(60,flight.targetY));flight.height=Math.min(1.8,flight.height||0);flight.duration=Math.min(flight.duration,.45);}return result;};
 
  // Movement input must never drag an in-flight shot back to the shooter.
@@ -689,8 +700,8 @@ function pressureRank(side,now){
 const markingState={side:null,at:0,press:-1,cover:-1,pairs:new Map()};
 function coordinatedPress(dt,side,protectedBall=false){
  const now=performance.now(),dir=side==='home'?-1:1,goal=side==='home'?0:100;
- const defenders=players.map((p,i)=>({p,i})).filter(o=>o.p.team===side&&o.i%11!==0&&!(side==='home'&&o.i===activePlayer));
- const attackers=players.map((p,i)=>({p,i})).filter(o=>o.p.team!==side&&o.i%11!==0);
+ const defenders=players.map((p,i)=>({p,i})).filter(o=>o.p.team===side&&!o.p.dismissed&&o.i%11!==0&&!(side==='home'&&o.i===activePlayer));
+ const attackers=players.map((p,i)=>({p,i})).filter(o=>o.p.team!==side&&!o.p.dismissed&&o.i%11!==0);
  const carrier=side==='home'?awayCarrier:activePlayer;
  if(protectedBall){for(const {p,i} of defenders){const base=shape[i%11],angle=Math.atan2((p.y-ballPos.y)*.68,(p.x-ballPos.x)*1.05),d=Math.hypot((p.x-ballPos.x)*1.05,(p.y-ballPos.y)*.68);const x=d<10?ballPos.x+Math.cos(angle||i)*10/1.05:(side==='home'?base[0]:100-base[0]),y=d<10?ballPos.y+Math.sin(angle||i)*10/.68:base[1];chase(i,pressureClamp(x,3,97),pressureClamp(y,4,96),dt*.8);}return;}
  const dist=(a,b)=>Math.hypot((a.x-b.x)*1.05,(a.y-b.y)*.68);
