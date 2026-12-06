@@ -36,3 +36,4 @@ See docs/DEVELOPMENT_PLAN.md for all milestones. Mark complete only after testin
 - Goal celebrations hold the match until the conceding team's kickoff setup. Browser verification pending.
 - The 3D goalkeeper dive follows the goalkeeper decision in the match engine. Gameplay balance and animation acceptance are pending.
 - Defensive pressure uses the assigned presser for automatic challenges and keeps separate cover assignments.
+- Kickoff stays locked until the countdown expires and the appropriate side initiates play.

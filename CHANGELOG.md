@@ -67,3 +67,4 @@ Nov 26 Day 3 preview: added original WebGL corner flags, 1120 instanced low-poly
 - Master plan task 2: protected goal celebrations from manual resume and duplicate restart callbacks.
 - Master plan task 3: corrected the keeper contact projection and bound 3D dives to the reaction state.
 - Master plan task 4: consolidated automatic defensive pressure and excluded dismissed players from marking.
+- Master plan task 5: enforced countdown eligibility in the shared release function.

@@ -246,6 +246,7 @@ document.addEventListener("keyup",e=>{heldMovement.delete(e.key.toLowerCase());h
 document.addEventListener("visibilitychange",()=>{if(document.hidden){heldMovement.clear();heldSprint=false;vx=vy=0;}});
 window.addEventListener("blur",()=>{heldMovement.clear();heldSprint=false;vx=vy=0;});
 function smoothMovement(now){requestAnimationFrame(smoothMovement);const dt=Math.min(.04,(now-movementTime)/1000||0);movementTime=now;
+if(kickoffSide&&!training){vx=vy=0;return;}
 if(!document.getElementById("match").classList.contains("active")||paused||seconds>=matchDuration||players.length!==22){heldMovement.clear();heldSprint=false;vx=vy=0;return;}
 let x=0,y=0;for(const k of heldMovement){if(!keys[k]){heldMovement.delete(k);continue;}x+=keys[k][0];y+=keys[k][1];}const d=Math.hypot(x,y),speed=heldSprint&&stamina>15?18:11;const blend=1-Math.exp(-dt*18);vx+=( (d?x/d*speed:0)-vx)*blend;vy+=((d?y/d*speed:0)-vy)*blend;if(Math.hypot(vx,vy)>.35)movePlayer(vx*dt,vy*dt);
 }
@@ -256,7 +257,7 @@ let kickoffSide=null,kickoffAt=0,nextSkill=0,skillUntil=0,skillDirection=1,nextA
 const shape=[[5,50],[19,18],[18,39],[18,61],[19,82],[32,25],[32,50],[32,75],[44,18],[48,50],[44,82]];
 function place(i,x,y){if(players[i]?.dismissed)return;if(!players[i]||!Number.isFinite(x)||!Number.isFinite(y))return;players[i].x=Math.max(0,Math.min(100,x));players[i].y=Math.max(0,Math.min(100,y));paintPlayer(i);motionUntil.set(i,0);}
 function setupKickoff(side){kickoffSide=side;kickoffAt=performance.now()+3000;flight=null;restartMode=null;possession=side;awayCarrier=side==="away"?ofLivePlayer("away",20):-1;activePlayer=ofLivePlayer("home",9);players.forEach((p,i)=>{let [x,y]=reducedShape(i);place(i,i<11?x:100-x,y);});const taker=side==="home"?activePlayer:awayCarrier;if(taker>=0)place(taker,side==="home"?49.45:50.55,50);moveBall(50,50);vx=vy=0;heldMovement.clear();markControlledPlayer();say(side==="home"?"KICKOFF — press J or Pass after the countdown.":"Opponent kickoff");}
-function releaseKickoff(){let side=kickoffSide;kickoffSide=null;autoManual();autoActionAt=performance.now()+7000;const i=ofLivePlayer(side,side==="home"?9:20);if(i<0)return;possession=side;flight=null;restartMode=null;vx=vy=0;controlGrace=performance.now()+1800;if(side==="home"){activePlayer=i;awayCarrier=-1;}else awayCarrier=i;place(i,side==="home"?49.45:50.55,50);moveBall(50,50);markControlledPlayer();say("Kickoff!");}
+function releaseKickoff(){if(!kickoffSide||paused||performance.now()<kickoffAt)return false;const side=kickoffSide;kickoffSide=null;autoManual();autoActionAt=performance.now()+7000;const i=ofLivePlayer(side,side==="home"?9:20);if(i<0)return;possession=side;flight=null;restartMode=null;vx=vy=0;controlGrace=performance.now()+1800;if(side==="home"){activePlayer=i;awayCarrier=-1;}else awayCarrier=i;place(i,side==="home"?49.45:50.55,50);moveBall(50,50);markControlledPlayer();say("Kickoff!");return true;}
 const resetKickoff=resetMatch;resetMatch=function(){resetKickoff();setupKickoff("home");};
 restartAfterGoal=function(side){setupKickoff(side==="home"?"away":"home");};
 const passKickoff=pass;pass=function(t){if(kickoffSide==="home"){if(!paused&&performance.now()>=kickoffAt)releaseKickoff();return;}if(!kickoffSide)passKickoff(t);};
@@ -1425,10 +1426,6 @@ function ofTrackPassingHighlight(now){
 function ofAppearance(i){const club=i<11?homeClub:awayClub;let h=2166136261;for(const c of String(club)+":"+i%11)h=Math.imul(h^c.charCodeAt(0),16777619);h=h>>>0;return {skin:["#f1c7a5","#a66b43","#69432f","#d5a078","#8a5538","#e5b38d","#503222"][h%7],hair:["#241b17","#171414","#65452c","#a77b43","#38251c"][(h>>>5)%5],style:["short","curly","bald","crop"][(h>>>9)%4],height:.94+((h>>>13)%13)/100,build:.91+((h>>>18)%19)/100};}
 const ofAppearanceStyle=document.createElement("style");ofAppearanceStyle.textContent='.player[data-hair]:before{box-shadow:inset 0 2px 0 var(--player-hair);}.player[data-hair="bald"]:before{box-shadow:none}.player[data-hair="curly"]:before{box-shadow:inset 0 4px 0 var(--player-hair)}.player[data-hair="crop"]:before{box-shadow:inset 0 1px 0 var(--player-hair)}';document.head.append(ofAppearanceStyle);
 
-/* Task 4: coordinated pressure on the ball carrier. */
-const ofTask4Support=supportAI;
-supportAI=function(dt){ofTask4Support(dt);if(training||paused||kickoffSide||restartMode||flight||!["home","away"].includes(possession))return;const defending=possession==="home"?"away":"home",carrier=players[possession==="home"?activePlayer:awayCarrier];if(!carrier)return;const nearest=players.map((p,i)=>({p,i,d:Math.hypot(p.x-carrier.x,p.y-carrier.y)})).filter(o=>!o.p.dismissed&&o.p.team===defending&&o.i%11!==0&&!(defending==="home"&&o.i===activePlayer)).sort((a,b)=>a.d-b.d);const dir=defending==="home"?-1:1;nearest.slice(0,2).forEach(({i},j)=>chase(i,carrier.x+dir*(j?4:0.8),carrier.y+(j?(players[i].y<carrier.y?-3:3):0),dt*(j?.65:1.1)));};
-
 /* Half-time: preserve match score, cards and substitutions; away side starts second half. */
 let ofHalfPlayed=false,ofHalfEpoch=0;
 const ofHalfReset=resetMatch;
@@ -1449,4 +1446,4 @@ tick=function(){
 };
 
 /* Keep kickoff protected until the human explicitly passes. */
-const ofKickoffPassFinal=pass;pass=function(...args){if(kickoffSide==='home'){if(!paused&&performance.now()>=kickoffAt){releaseKickoff();ofKickoffPassFinal(...args);}return;}return ofKickoffPassFinal(...args);};
+const ofKickoffPassFinal=pass;pass=function(...args){if(kickoffSide==='home'){if(releaseKickoff())ofKickoffPassFinal(...args);return;}return ofKickoffPassFinal(...args);};

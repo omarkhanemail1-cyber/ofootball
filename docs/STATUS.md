@@ -51,3 +51,4 @@ Owner reported previous gameplay build passed their playtest. Preview branch day
 - Chromium engine checks passed for both-team loose-ball recovery and a single goal-to-kickoff restart. Whole-match keyboard and touch playtests are pending.
 - Task 3 has a goalkeeper contact and animation update on the preview branch. The target save rate remains unverified.
 - Task 4 has a defensive pressure update on the preview branch. Shot blocking and full tactical verification remain open.
+- Task 5 has a central kickoff release guard. Complete keyboard and touchscreen match acceptance remains open.
