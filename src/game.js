@@ -1224,7 +1224,7 @@ function matchChallengeFoul(defender,victim){
  const risk=Math.max(.015,Math.min(.85,.06+(behind?.28:0)+(100-d5Attr(defender,'DEF'))/300+(late?.28:0)+(dist>1.5?.08:0)-(ballFirst?.28:0)));
  if(Math.random()>=risk)return false;
  refereeWhistle();
- matchFoul={defender,victim,side:v.team,x:v.x,y:v.y,behind,severity:risk,at:now};
+ matchFoul={defender,victim,side:v.team,x:v.x,y:v.y,behind,late,ballFirst,contactDistance:dist,severity:risk,at:now};
  const f=matchFoul;if(inMatchPenaltyArea(f)||Math.abs(f.x-(f.side==='home'?84.2857:15.7143))<1.2){reviewMatchIncident('PENALTY CHECK',()=>{if(inMatchPenaltyArea(f))startMatchPenalty(f);else startMatchFreeKick(f);disciplineFoul(f);return inMatchPenaltyArea(f)?'PENALTY AWARDED':'FREE KICK — outside area';});}else{startMatchFreeKick(f);disciplineFoul(f);}return true;
 }
 function startMatchFreeKick(f){
@@ -1271,8 +1271,8 @@ function renderBookings(){
 bookingSummary.hidden=true;
 function disciplineFoul(f){
  const i=f.defender,p=players[i];if(!p||p.dismissed)return;
- const serious=f.behind&&f.severity>.46&&Math.random()<.24;if(serious&&!f.cardReviewed){reviewMatchIncident('RED CARD CHECK',()=>{f.cardReviewed=true;f.forceRed=true;disciplineFoul(f);return 'RED CARD CONFIRMED';});return;}
- const booked=f.forceRed||serious||f.behind||f.severity>.34||Math.random()<.12;if(!booked)return;
+ const serious=f.behind&&f.late&&!f.ballFirst&&f.contactDistance<=1.35;if(serious&&!f.cardReviewed){reviewMatchIncident('RED CARD CHECK',()=>{f.cardReviewed=true;f.forceRed=true;disciplineFoul(f);return 'RED CARD CONFIRMED';});return;}
+ const booked=f.forceRed||serious||f.behind||f.severity>.34;if(!booked)return;
  const directRed=!!(serious||f.forceRed),secondYellow=!directRed&&disciplineCards[i]===1;
  disciplineCards[i]=directRed||secondYellow?2:1;const red=directRed||secondYellow;
  cardEvent={i,red,secondYellow,directRed,at:performance.now(),x:f.x,y:f.y};if(!training){if(!directRed)ofRecordMatchEvent("yellow",i<11?"home":"away",i,false);if(red)ofRecordMatchEvent("red",i<11?"home":"away",i,false);}
@@ -1324,7 +1324,8 @@ const varPanel=document.createElement('div');varPanel.id='ofVAROverlay';varPanel
 function reviewMatchIncident(kind,decision){
  if(training){decision();return;}
  const token=++varSerial,epoch=goalEpoch,wasPaused=paused;paused=true;
- varReview={kind,at:performance.now(),x:ballPos.x,y:ballPos.y};
+ varReview=Object.freeze({kind,at:performance.now(),x:ballPos.x,y:ballPos.y});
+ varPanel.animate?.([{opacity:.35},{opacity:1}],{duration:450});
  varPanel.textContent='VAR • '+kind+' — Reviewing incident…';pauseBtn.textContent='VAR CHECK';varPanel.style.display='block';
  setTimeout(()=>{if(token!==varSerial||epoch!==goalEpoch||!document.getElementById('match').classList.contains('active')){if(token===varSerial){varReview=null;varPanel.style.display='none';if(epoch===goalEpoch){paused=wasPaused;pauseBtn.textContent=paused?'▶ RESUME':'Ⅱ PAUSE';}}return;}
  paused=wasPaused;pauseBtn.textContent=paused?'▶ RESUME':'Ⅱ PAUSE';varReview=null;const verdict=decision();if(token!==varSerial)return;varPanel.textContent='VAR • '+verdict;
