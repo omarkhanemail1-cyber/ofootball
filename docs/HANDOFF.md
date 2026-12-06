@@ -57,3 +57,6 @@ Nov 26 owner feedback: 20x rendered pitch area in classic view, adjustable 1–1
 Nov 26 Day 3 preview: added original WebGL corner flags, 1120 instanced low-poly spectators, benches, tunnel structures and O-FOOTBALL advertising boards. Earlier corner recovery, movement smoothing, 200x classic rendered area and 25% camera range changes remain preview-only. Syntax/source verification only; browser performance and deployment pending.
 
 - Nov 28 Day 5 preview: 13 additional club and three national provisional starting XI records, game-assigned numbers, estimated attributes, kit metadata and 3D sponsor/manufacturer text with original crest-style marks. Official accuracy, substitutes, browser tests and deployment pending; not complete.
+
+## Master plan preview
+The branch master-plan-preview contains source changes for tasks 1–6. Headless Chromium exercised both-team loose-ball pickup, a goal restart, an outfield deflection, a keeper save without a goal, and kickoff input by keyboard and emulated touch in controlled match states. Real-device play, goalkeeper save-rate calibration and full-match acceptance remain open. Continue with task 7 after reviewing the preview. Production release requires the owner's approval.

@@ -53,3 +53,4 @@ Owner reported previous gameplay build passed their playtest. Preview branch day
 - Task 4 has a defensive pressure update on the preview branch. Shot blocking and full tactical verification remain open.
 - Task 5 has a central kickoff release guard. Complete keyboard and touchscreen match acceptance remains open.
 - Task 6 has an explicit kickoff-pass update on the preview branch.
+- Targeted Chromium checks also exercised an outfield block, a keeper save without a goal, and home kickoff using J and the emulated touchscreen Pass button. Complete matches and physical touchscreen devices remain unverified.
