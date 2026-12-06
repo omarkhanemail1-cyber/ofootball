@@ -189,16 +189,22 @@ if(m.kickAt!=null&&now-m.kickAt<480&&!throwing){
 }
 const diving=(i===0||i===11)&&flight?.kind==="shot"&&flight.keeperDive&&flight.side===(i===0?"away":"home");
 const dive=diving?Math.sin(Math.PI*.5*Math.min(1,(flight.duration-flight.elapsed)/.45)):0;m.group.rotation.z=diving?Math.sign(flight.targetY-50||1)*dive*1.35:0;if(diving){m.group.position.y+=dive*.45;m.arms[0].rotation.x=-1.4*dive;m.arms[1].rotation.x=-1.4*dive;}if(b4Reaction&&now-b4Reaction.at<1100){const t=(now-b4Reaction.at)/1100,e=Math.sin(Math.PI*t);if(i===b4Reaction.i){m.arms[0].rotation.x=m.arms[1].rotation.x=b4Reaction.outcome==='GOAL'?-2.6*e:-1.9*e;m.group.position.y+=b4Reaction.outcome==='GOAL'?.3*Math.abs(Math.sin(t*3*Math.PI)):0;}if(i===(b4Reaction.side==='home'?11:0)&&b4Reaction.outcome==='SAVE'){m.group.rotation.z=Math.sign(b4Reaction.target-50||1)*1.1*(1-t);m.group.position.y+=.3*e;m.arms[0].rotation.x=m.arms[1].rotation.x=-1.5*(1-t);}}const cel=typeof goalCelebration!=='undefined'?goalCelebration:null;
-if(cel&&now-cel.at<3600&&cel.i>=0&&cel.i<22){
- const t=(now-cel.at)/1000,scorer=players[cel.i],same=p.team===cel.side,dir=cel.side==='home'?1:-1;
- if(i===cel.i&&!cel.own){const run=Math.min(1,t/1.4),cx=(scorer.x-50)*1.05-dir*run*5,cz=(scorer.y-50)*.68+(scorer.y<50?-1:1)*run*4;
- m.group.position.x=cx;m.group.position.z=cz;m.group.rotation.y=Math.atan2(-dir,scorer.y<50?-1:1);m.group.rotation.z=0;
- if(cel.style===0){m.arms[0].rotation.z=1.35;m.arms[1].rotation.z=-1.35;m.group.position.y=.12*Math.abs(Math.sin(t*9));}
- else if(cel.style===1){m.arms[0].rotation.x=m.arms[1].rotation.x=-2.7;m.group.position.y=.55*Math.max(0,Math.sin(t*5));}
- else{m.arms[0].rotation.x=-2.5;m.arms[1].rotation.z=-1.1;m.group.rotation.y+=Math.min(1,t/1.5)*Math.PI*2;}
- for(let j=0;j<2;j++){m.legs[j].rotation.x=Math.sin(t*10+j*Math.PI)*.55*(1-run);m.legs[j].userData.knee.rotation.x=.25;}
- }else if(same&&i%11!==0&&!cel.own&&Math.hypot(p.x-scorer.x,p.y-scorer.y)<23){const blend=Math.min(.8,t*.28),angle=i*2.399;const tx=(scorer.x-50)*1.05-dir*5+Math.cos(angle)*2.5,tz=(scorer.y-50)*.68+(scorer.y<50?-4:4)+Math.sin(angle)*2.5;m.group.position.x+=(tx-m.group.position.x)*blend;m.group.position.z+=(tz-m.group.position.z)*blend;m.arms[0].rotation.x=m.arms[1].rotation.x=-1.7;}
- else if(!same||cel.own&&i===cel.i){m.arms[0].rotation.x=m.arms[1].rotation.x=-1.9;m.group.rotation.x=.18;}
+if(cel&&now-cel.at<3800&&cel.i>=0&&cel.i<22){
+ const elapsed=(now-cel.at)/1000;
+ const envelope=Math.min(1,elapsed/.35,(3.8-elapsed)/.45);
+ const scorer=players[cel.i],same=p.team===cel.side;
+ if(i===cel.i&&!cel.own){
+  m.group.rotation.z=0;
+  m.arms[0].rotation.x=m.arms[1].rotation.x=-(cel.style===1?2.7:1.4)*envelope;
+  m.arms[0].rotation.z+=.75*envelope;
+  m.arms[1].rotation.z-=.75*envelope;
+  m.group.position.y+=.27*Math.max(0,Math.sin(elapsed*6))*envelope;
+ }else if(same&&!cel.own&&Math.hypot(p.x-scorer.x,p.y-scorer.y)<23){
+  m.arms[0].rotation.x=m.arms[1].rotation.x=-1.4*envelope;
+ }else if(!same||cel.own&&i===cel.i){
+  m.arms[0].rotation.x=m.arms[1].rotation.x=-1.2*envelope;
+  m.group.rotation.x=.12*envelope;
+ }
 }
 m.x=x;m.z=z});const bx=(ballPos.x-50)*1.05,bz=(ballPos.y-50)*.68;const f=flight,t=f?Math.min(1,f.elapsed/f.duration):0,alt=f?(f.kind==="pass"?kickBounceHeight(f,t):(f.height||0)):0;ballMesh.position.set(bx,.22+alt,bz);ballMesh.rotation.z-=(bx-prevBallX)/.22;ballMesh.rotation.x+=(bz-prevBallZ)/.22;prevBallX=bx;prevBallZ=bz;const sk=score.join(':');if(prevScore&&sk!==prevScore){netAt=now;cheerUntil=now+4500;netSide=score[0]>Number(prevScore.split(':')[0])?1:-1;}prevScore=sk;nets.forEach((n,i)=>n.position.x=netBase[i]+(Math.sign(netBase[i])===netSide?Math.sin((now-netAt)*.025)*.22*Math.max(0,1-(now-netAt)/1000):0));if(restartMode!==prevRestart&&restartMode){boyAt=now;prevRestart=restartMode;}else if(!restartMode)prevRestart=null;const supply=typeof restartSupply!=='undefined'?restartSupply:null;const collecting=restartMode==='throw'&&supply&&now<supply.readyAt;boy.visible=!!collecting;supplyBalls.forEach((b,i)=>{b.visible=!supply||supply.stock[i];});const edge=bz<0?-36:36;
 if(collecting){
