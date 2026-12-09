@@ -84,3 +84,7 @@ M5–M7 and E11: protected action entry points, explicit kickoff pass, celebrati
 
 ## Dec 9 — Day 16 batch 3
 E26/E41/E56/E71: device-local personal records, expanded national flag display, NEW ERA source audit and explicit preview labels, standalone penalty power slider affecting accuracy and saves. Source audit found text-only tunnel, virtual ticket, formation preview, randomized drill and draw-only bracket; not full gameplay modes. Gameplay testing deferred. Game commit 3874615a9b3c98a30c2f7022f3746bde81a8c98f. No cloud records claimed.
+
+
+## Dec 9 — Day 16 batch 4 incremental update
+E86: contrast-aware fallback away palette for teams lacking dedicated kit data; existing dedicated kits preserved. JavaScript syntax check passed and source commit 6f9cb4c832a98e7c520f17aee8ea1959881329d3 verified. Official kit accuracy and visual acceptance remain open. E101 visual verification and E116/E131 economy integration remain open; no transfer prices changed.
