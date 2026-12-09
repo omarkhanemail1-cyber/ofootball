@@ -163,4 +163,12 @@ window.addEventListener('blur',()=>{release();buttons.forEach(x=>x.up())});new M
 function savePreparedClub(){window.ofPreparedClub=true;}
 function openPreparedKickoff(){if(!window.ofPreparedClub){show('leagues');return;}const opponents=(LEAGUES[league]||[]).filter(n=>n!==homeClub);if(opponents.length&&!opponents.includes(awayClub))awayClub=opponents[Math.floor(Math.random()*opponents.length)];document.getElementById('preparedFixture').textContent=homeClub+' vs '+awayClub;document.getElementById('preparedLeague').textContent=league;for(const side of ['Home','Away']){const club=side==='Home'?homeClub:awayClub;const kit=kits[side.toLowerCase()];document.getElementById('prepared'+side+'Name').textContent=club;document.getElementById('prepared'+side+'Kit').style.background=kitPattern(club,kit,palette(club,kit));}show('preparedKickoff');}
 </script>
+<script type="module">
+import {transferPrice,matchReward} from './src/systems/economy.mjs';
+const panel=document.createElement('details');panel.className='card';panel.innerHTML='<summary>Transfer price guide</summary><p>Existing approved prices · fictional currency only</p><label>Player rating <select></select></label><p aria-live="polite"></p><p></p>';
+const select=panel.querySelector('select'), output=panel.querySelector('[aria-live]');for(let i=60;i<=99;i++){const option=document.createElement('option');option.value=i;option.textContent=i;select.append(option)}select.value='90';
+function renderPrice(){const p=transferPrice(Number(select.value));output.textContent=p.coins.toLocaleString()+' O-Coins or '+p.tokens.toLocaleString()+' O-Tokens';}
+select.addEventListener('change',renderPrice);renderPrice();panel.lastElementChild.textContent='Match reward schedule: win '+matchReward('win')+', draw '+matchReward('draw')+', loss '+matchReward('loss')+' O-Coins. Reward schedule only; wallet settlement not active.';
+document.getElementById('home').append(panel);
+</script>
 </body></html>
