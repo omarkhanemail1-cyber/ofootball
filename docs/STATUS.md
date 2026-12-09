@@ -68,3 +68,7 @@ Source updates for master tasks 1–14 are on `master-plan-preview`. Day 1 is op
 
 ## Dec 9 — Day 16 batch 1
 M1–M4 source changes committed in 6a803a41e989674104a072a1606042e959bc778e: loose-ball recovery, goal restart state cleanup, goalkeeper reaction and probability tuning, defensive pressing and cover. Owner requested gameplay testing deferred. Runtime and save-rate calibration unverified; roadmap acceptance boxes remain open.
+
+
+## Dec 9 — Day 16 batch 2
+M5–M7 and E11: protected action entry points, explicit kickoff pass, celebration input cleanup and prioritized match notices committed in 4c0161e1ea444d601ab80b3366b43b9c2376788c. Gameplay verification deferred by owner. Next batch: E26, E41, E56, E71. Owner shorthand 'do it' means execute next batch.
