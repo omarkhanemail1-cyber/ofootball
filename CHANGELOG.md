@@ -72,3 +72,7 @@ Nov 26 Day 3 preview: added original WebGL corner flags, 1120 instanced low-poly
 - Master plan task 6: unified the keyboard and touch kickoff pass handlers through the same match action.
 
 - Day 1 tasks 7–14 updated celebration poses, short hairstyles, halftime statistics, away kickoff, disciplinary decisions, penalty controls, targeted-pass offside and substitution eligibility.
+
+
+## Dec 9 — Day 16 batch 1
+M1–M4 source changes committed in 6a803a41e989674104a072a1606042e959bc778e: loose-ball recovery, goal restart state cleanup, goalkeeper reaction and probability tuning, defensive pressing and cover. Owner requested gameplay testing deferred. Runtime and save-rate calibration unverified; roadmap acceptance boxes remain open.
