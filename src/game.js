@@ -776,12 +776,14 @@ function finishLineGoal(side,i,reviewed=false){
  vx=vy=0;
  heldMovement.clear();
  paused=true;
+ clearInterruptedInput();
  updateScore();
  bigGoal(side,i,own);
  const celebration=goalCelebration;
  setTimeout(()=>{
   if(goalCelebration!==celebration)return;
   goalCelebration=null;
+  bigBanner.style.display="none";clearInterruptedInput();
   if(seconds>=matchDuration||!document.getElementById('match').classList.contains('active'))return;
   restartAfterGoal(side);
   paused=false;
@@ -1546,8 +1548,15 @@ tick=function(){
 /* Keep kickoff protected until the human explicitly passes. */
 const passInPlay=pass;
 pass=function(through=false){
- if(kickoffSide&&(kickoffSide!=="home"||through||!releaseKickoff()))return;
- return passInPlay(through);
+ if(!kickoffSide)return passInPlay(through);
+ if(kickoffSide!=="home"||through||paused||performance.now()<kickoffAt)return;
+ const from=ofLivePlayer("home",9);
+ const receiver=players.map((p,i)=>({p,i})).filter(o=>o.i>0&&o.i<11&&o.i!==from&&!o.p.dismissed).sort((a,b)=>Math.hypot(a.p.x-50,a.p.y-50)-Math.hypot(b.p.x-50,b.p.y-50))[0];
+ if(!receiver||!releaseKickoff())return;
+ const {p:q,i:to}=receiver;
+ flight={kind:"pass",side:"home",from,to,x:50,y:50,tx:q.x,ty:q.y,elapsed:0,duration:Math.max(.4,Math.hypot(q.x-50,q.y-50)/32),arc:0,targeted:true};
+ stats.passes++;if(awardRows[from])awardRows[from].passes++;
+ say("Kickoff — ball in play!");
 };
 
 /* Day 16 batch 1: live defensive cover and loose-ball pursuit. */
@@ -1570,4 +1579,21 @@ supportAI=function(dt){
  const primary=candidates[0],cover=candidates[1];
  if(primary)chase(primary.i,ballPos.x,ballPos.y,dt*.45);
  if(cover)chase(cover.i,pressureClamp(carrier.x+dir*5,3,97),pressureClamp(carrier.y+(cover.p.y<carrier.y?-4:4),4,96),dt*.35);
+};
+
+/* Day 16 batch 2: protect dead-ball states at action entry points. */
+const day16ActionLocked=()=>!!(kickoffSide||goalCelebration||varReview||halfTimePanel||paused);
+const day16Tackle=tackle; tackle=function(...args){if(!day16ActionLocked())return day16Tackle(...args);};
+const day16Shoot=shoot; shoot=function(...args){if(!day16ActionLocked())return day16Shoot(...args);};
+const day16Strike=strikeDirectional; strikeDirectional=function(...args){if(!day16ActionLocked())return day16Strike(...args);};
+const day16Move=movePlayer; movePlayer=function(...args){if(!day16ActionLocked())return day16Move(...args);};
+const day16Switch=switchNearest; switchNearest=function(...args){if(!day16ActionLocked())return day16Switch(...args);};
+const day16NoticeSay=say;
+say=function(message){
+ day16NoticeSay(message);
+ const t=String(message),now=performance.now();
+ if(!document.getElementById("match").classList.contains("active"))return;
+ const priority=/^(GOAL!|OWN GOAL|HAT-TRICK)/i.test(t)?4:/^(KICKOFF|HALF TIME|FULL TIME)/i.test(t)?2:/^(CORNER KICK|THROW-IN|Shot wide|Off the post|Brilliant parry|Goalkeeper catches)/i.test(t)?1:0;
+ if(!priority||(now<refereeNoticeUntil&&priority<refereeNoticePriority))return;
+ refereeNotice.textContent=t;refereeNotice.style.background="#142033";refereeNotice.style.display="block";refereeNoticeUntil=now+2800;refereeNoticePriority=priority;
 };
