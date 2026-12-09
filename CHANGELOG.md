@@ -88,3 +88,7 @@ E26/E41/E56/E71: device-local personal records, expanded national flag display, 
 
 ## Dec 9 — Day 16 batch 4 incremental update
 E86: contrast-aware fallback away palette for teams lacking dedicated kit data; existing dedicated kits preserved. JavaScript syntax check passed and source commit 6f9cb4c832a98e7c520f17aee8ea1959881329d3 verified. Official kit accuracy and visual acceptance remain open. E101 visual verification and E116/E131 economy integration remain open; no transfer prices changed.
+
+
+## Dec 9 — Day 16 economy guide
+E116/E131: imported existing src/systems/economy.mjs into index.html and connected rating selection to approved transfer prices and match reward schedule. Commit db284944ce6601df79a684aa9f6f9403a92ff494 verified. Syntax checked; browser acceptance, wallet settlement and E101 hairstyle visual testing remain open. No prices or rewards changed.
