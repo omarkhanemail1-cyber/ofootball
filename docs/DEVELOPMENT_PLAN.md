@@ -1,3 +1,441 @@
+# O-Football active roadmap — Days 16–30
+
+387 individually numbered checklist items: 95 master tasks and 292 additional acceptance or implementation items. All unchecked pending verification. Master task names reconstructed from conversation; original numbering requires owner confirmation. Additional items extracted from status, bug tracker, retained roadmap and prior owner requests. Not a complete source-code audit. Overlapping parent and acceptance checks are intentionally retained; implement shared code once. Equal item counts do not imply equal effort. Preserve World Cup priority, safety prerequisites and dependency order. Day 30 final release gate; test throughout.
+
+## Day 16 — Dec 9 (26 items)
+
+- [ ] M1: Loose ball kickoff possession
+- [ ] M2: Goal restart
+- [ ] M3: Keeper AI
+- [ ] M4: Defending AI
+- [ ] M5: Pre-kickoff steal guard
+- [ ] M6: J and touch kickoff
+- [ ] M7: Celebration glitches
+- [ ] E11: Notices
+- [ ] E26: Personal records
+- [ ] E41: Flags
+- [ ] E56: NEW ERA menu prototypes audit
+- [ ] E71: Penalty power
+- [ ] E86: Away kits all teams
+- [ ] E101: Four hairstyles visual test
+- [ ] E116: Economy module integration
+- [ ] E131: Rating 90–94 pricing
+- [ ] E146: Club management
+- [ ] E161: Dynamic crowds
+- [ ] E176: Password blocking
+- [ ] E191: Age appropriate defaults
+- [ ] E206: Controller compatibility
+- [ ] E221: Football Universe custom leagues
+- [ ] E236: Dribbling AI
+- [ ] E251: Goals award tracking
+- [ ] E266: Physical phone testing
+- [ ] E281: Training scoreboard
+
+## Day 17 — Dec 10 (26 items)
+
+- [ ] M8: Hairstyles
+- [ ] M9: Halftime
+- [ ] M10: Second half kickoff
+- [ ] M11: VAR
+- [ ] M12: Match penalties
+- [ ] M13: Offside
+- [ ] M14: Substitutions
+- [ ] E12: Quick Barca Madrid match
+- [ ] E27: Session challenges
+- [ ] E42: Captain
+- [ ] E57: Matchday Extras tile
+- [ ] E72: Penalty direction
+- [ ] E87: Kit contrast test
+- [ ] E102: Halftime gameplay lock
+- [ ] E117: Standings module integration
+- [ ] E132: Rating 95–99 pricing
+- [ ] E147: Stadium upgrades
+- [ ] E162: Last minute drama
+- [ ] E177: Verification code blocking
+- [ ] E192: Fail closed chat
+- [ ] E207: Birthday selector valid dates
+- [ ] E222: Create Your Own Country
+- [ ] E237: Tiki-Taka triangles
+- [ ] E252: Assists award tracking
+- [ ] E267: Windows keyboard testing
+- [ ] E282: Goalkeeper training saves
+
+## Day 18 — Dec 11 (26 items)
+
+- [ ] M15: Fulltime screen
+- [ ] M16: Highlights
+- [ ] M17: Highlight duration
+- [ ] M18: Countdown
+- [ ] M19: Fullscreen
+- [ ] M20: Landscape
+- [ ] M21: OSN broadcast
+- [ ] E13: Keyboard guide
+- [ ] E28: Database counts
+- [ ] E43: Boot colors
+- [ ] E58: Quick Access tile
+- [ ] E73: Keeper dives
+- [ ] E88: Crowd animation
+- [ ] E103: Halftime clock preservation
+- [ ] E118: O-Coins balance
+- [ ] E133: Alternative token payment
+- [ ] E148: Custom jerseys
+- [ ] E163: Match entrances
+- [ ] E178: Phone blocking
+- [ ] E193: Preset football phrases
+- [ ] E208: Birthday privacy
+- [ ] E223: Football Time Machine
+- [ ] E238: Attacking overloads
+- [ ] E253: Defending award tracking
+- [ ] E268: Net shake
+- [ ] E283: Google sign in
+
+## Day 19 — Dec 12 (26 items)
+
+- [ ] M22: Exit fullscreen
+- [ ] M23: Keyboard indicators
+- [ ] M24: P pause
+- [ ] M25: Touch pause
+- [ ] M26: First three match tutorial
+- [ ] M27: Scoreboard
+- [ ] M28: Team abbreviations
+- [ ] E14: Roadmap tracker
+- [ ] E29: Searchable move guide
+- [ ] E44: Session standings
+- [ ] E59: True 3D rendering
+- [ ] E74: Cone layout editor
+- [ ] E89: Opt-in ambience
+- [ ] E104: Away kickoff
+- [ ] E119: O-Tokens balance
+- [ ] E134: Legendary players
+- [ ] E149: Custom badges
+- [ ] E164: Replay editor
+- [ ] E179: Address blocking
+- [ ] E194: Safe leaderboards
+- [ ] E209: Stadium builder design
+- [ ] E224: Mannequins
+- [ ] E239: Defending compact block
+- [ ] E254: Saves award tracking
+- [ ] E269: Corner flags
+- [ ] E284: Apple sign in
+
+## Day 20 — Dec 13 (26 items)
+
+- [ ] M29: Match minutes
+- [ ] M30: Registration
+- [ ] M31: Login/logout
+- [ ] M32: Cloud save
+- [ ] M33: XP levels
+- [ ] M34: Squad save
+- [ ] M35: Match stats save
+- [ ] E15: Midnight theme
+- [ ] E30: Pitch colors
+- [ ] E45: Direction guessing drill
+- [ ] E60: Regulation pitch proportions
+- [ ] E75: Cone checkpoints
+- [ ] E90: Penalty camera
+- [ ] E105: Attacking direction switch
+- [ ] E120: Red Gems balance
+- [ ] E135: Mystery Barcelona
+- [ ] E150: Store earned rewards
+- [ ] E165: Celebration creator
+- [ ] E180: Private info request blocking
+- [ ] E195: Career sponsors
+- [ ] E210: Football academy
+- [ ] E225: Free kick walls
+- [ ] E240: Two advanced outlets
+- [ ] E255: Fair matchmaking
+- [ ] E270: Benches
+- [ ] E285: Facebook sign in
+
+## Day 21 — Dec 14 (26 items)
+
+- [ ] M36: Match/tutorial tracking
+- [ ] M37: Security/RLS
+- [ ] M38: Corner stuck
+- [ ] M39: Overlap
+- [ ] M40: Possession switching
+- [ ] M41: Ball physics
+- [ ] E1: Hosting verification
+- [ ] E16: Session achievements
+- [ ] E31: Weather overlays
+- [ ] E46: Tournament draw
+- [ ] E61: Camera zoom acceptance
+- [ ] E76: Cone collision
+- [ ] E91: Corner camera
+- [ ] E106: Disciplinary incident coverage
+- [ ] E121: Currency icons
+- [ ] E136: Mystery Madrid
+- [ ] E151: Opening cinematic
+- [ ] E166: Notifications
+- [ ] E181: Scam link blocking
+- [ ] E196: Career achievements
+- [ ] E211: Street football prototype
+- [ ] E226: Shooting targets
+- [ ] E241: Team Plan selector
+- [ ] E256: Opt-in sharing
+- [ ] E271: Ball boy
+- [ ] E286: Instagram sign in
+
+## Day 22 — Dec 15 (26 items)
+
+- [ ] M42: Timer restart
+- [ ] M43: Mobile performance
+- [ ] M44: Attributes/tactics
+- [ ] M45: Joystick acceleration and sprint
+- [ ] M46: Men leagues menu
+- [ ] M47: European leagues
+- [ ] E2: Backup restore test
+- [ ] E17: Goals statistics
+- [ ] E32: Arena styles
+- [ ] E47: Team award
+- [ ] E62: Ball follow camera
+- [ ] E77: Cone timer
+- [ ] E92: Player labels
+- [ ] E107: Penalty outcome testing
+- [ ] E122: Win 500 reward
+- [ ] E137: Mystery Bayern
+- [ ] E152: Pitch invasion celebration
+- [ ] E167: Reminders
+- [ ] E182: Threat and bullying blocking
+- [ ] E197: Player career
+- [ ] E212: Referee career
+- [ ] E227: Through ball touch
+- [ ] E242: In-match tactics switching
+- [ ] E257: Networking prerequisites
+- [ ] E272: LED boards
+- [ ] E287: Friend list
+
+## Day 23 — Dec 16 (26 items)
+
+- [ ] M48: North American leagues
+- [ ] M49: Other continents
+- [ ] M50: Club database
+- [ ] M51: Player database
+- [ ] M52: Kits
+- [ ] M53: League seasons
+- [ ] E3: Repository rules audit
+- [ ] E18: Conceded statistics
+- [ ] E33: Scoreboard styles
+- [ ] E48: Individual Man of Match
+- [ ] E63: Lighting
+- [ ] E78: Cone completion score
+- [ ] E93: Lane-aware passing
+- [ ] E108: Offside all receivers
+- [ ] E123: Draw 200 reward
+- [ ] E138: Mystery Man City
+- [ ] E153: Startup slideshow
+- [ ] E168: Goal of Week
+- [ ] E183: Obfuscation normalization
+- [ ] E198: Manager career
+- [ ] E213: Custom World Cup
+- [ ] E228: Skill touch
+- [ ] E243: Seven second idle activation
+- [ ] E258: No forced ads
+- [ ] E273: Goal kick camera
+- [ ] E288: Join friend
+
+## Day 24 — Dec 17 (26 items)
+
+- [ ] M54: Domestic cups
+- [ ] M55: Continental competitions
+- [ ] M56: Women menu
+- [ ] M57: Women leagues
+- [ ] M58: Women clubs
+- [ ] M59: Women players
+- [ ] E4: Home navigation browser test
+- [ ] E19: Clean sheets
+- [ ] E34: Low effects
+- [ ] E49: Playable custom tournament
+- [ ] E64: Player animations
+- [ ] E79: Squad accuracy
+- [ ] E94: Reverse pass loop prevention
+- [ ] E109: Indirect restart
+- [ ] E124: Loss zero reward
+- [ ] E139: Mystery Arsenal
+- [ ] E154: Age setup
+- [ ] E169: News center
+- [ ] E184: Multilingual filter tests
+- [ ] E199: Press conferences
+- [ ] E214: Golden Boot
+- [ ] E229: Tackle touch
+- [ ] E244: Instant manual takeover
+- [ ] E259: No pay to win
+- [ ] E274: Goal kick rules
+- [ ] E289: Trade and sell via coach
+
+## Day 25 — Dec 18 (26 items)
+
+- [ ] M60: Women kits/models
+- [ ] M61: Women seasons
+- [ ] M62: Women continental
+- [ ] M63: Women international
+- [ ] M64: WC menu
+- [ ] M65: WC country database
+- [ ] E5: Dashboard spacing
+- [ ] E20: Win rate
+- [ ] E35: Accessibility
+- [ ] E50: Full action remapping
+- [ ] E65: Off-ball marking
+- [ ] E80: Player numbers accuracy
+- [ ] E95: Goal-line keeper collision
+- [ ] E110: Substitution eligibility
+- [ ] E125: Player evolution
+- [ ] E140: Big Five collection
+- [ ] E155: Device selection
+- [ ] E170: Parental controls
+- [ ] E185: False positive tests
+- [ ] E200: Street to Superstar
+- [ ] E215: Golden Glove
+- [ ] E230: Possession adaptive controls
+- [ ] E245: Auto-play settings toggle per later request
+- [ ] E260: Licensed historical assets
+- [ ] E275: Rain
+- [ ] E290: Private multiplayer
+
+## Day 26 — Dec 19 (26 items)
+
+- [ ] M66: Country selection
+- [ ] M67: National squads
+- [ ] M68: National kits
+- [ ] M69: Group draw
+- [ ] M70: Fixtures
+- [ ] M71: Standings
+- [ ] E6: Red theme
+- [ ] E21: Kit preview
+- [ ] E36: Goal messages
+- [ ] E51: Mobile pitch overlay physical test
+- [ ] E66: Off-ball space cover
+- [ ] E81: Attribute accuracy
+- [ ] E96: Keeper save-rate balance
+- [ ] E111: Competition substitution limits
+- [ ] E126: Transfer market
+- [ ] E141: Jackpot 2m coins
+- [ ] E156: Feature explanations
+- [ ] E171: Privacy
+- [ ] E186: Generic privacy notice
+- [ ] E201: One Player One Life
+- [ ] E216: Historic matches
+- [ ] E231: Forward support
+- [ ] E246: Player of Tournament
+- [ ] E261: Cloudflare deployment verification
+- [ ] E276: Snow
+- [ ] E291: Split screen
+
+## Day 27 — Dec 20 (26 items)
+
+- [ ] M72: Tiebreakers
+- [ ] M73: Best third places
+- [ ] M74: Knockout qualification
+- [ ] M75: Knockout rounds
+- [ ] M76: Extra time/shootouts
+- [ ] M77: Final trophy
+- [ ] E7: Global club search
+- [ ] E22: Cross league fixture
+- [ ] E37: Coin toss
+- [ ] E52: Local profiles
+- [ ] E67: Support runs
+- [ ] E82: Substitute roster
+- [ ] E97: Shot block acceptance
+- [ ] E112: Player stats continuity
+- [ ] E127: Rating 60–69 pricing
+- [ ] E142: Jackpot 1m tokens
+- [ ] E157: Spectator prototype
+- [ ] E172: Screen time
+- [ ] E187: No raw secret logs
+- [ ] E202: Rule based coach
+- [ ] E217: Player chemistry
+- [ ] E232: Sideways support
+- [ ] E247: Golden Ball nominees
+- [ ] E262: Browser regression
+- [ ] E277: Time of day
+- [ ] E292: World Cup priority acceptance
+
+## Day 28 — Dec 21 (25 items)
+
+- [ ] M78: WC save/load
+- [ ] M79: WC simulation/stats
+- [ ] M80: Cone dribble
+- [ ] M81: Shooting practice
+- [ ] M82: Passing practice
+- [ ] M83: GK practice
+- [ ] E8: Persistent favourites
+- [ ] E23: Random match
+- [ ] E38: Halftime statistics
+- [ ] E53: Preset nicknames
+- [ ] E68: Formation holding
+- [ ] E83: Sponsor accuracy and rights
+- [ ] E98: Full keyboard match
+- [ ] E113: Substitution entry animation
+- [ ] E128: Rating 70–79 pricing
+- [ ] E143: Jackpot 30k gems
+- [ ] E158: Two commentators
+- [ ] E173: Safe chat server filter
+- [ ] E188: Mute
+- [ ] E203: Friends World Cup
+- [ ] E218: Comeback Challenge 0–3 15 minutes
+- [ ] E233: Backward support
+- [ ] E248: Golden Ball rankings
+- [ ] E263: Performance regression
+- [ ] E278: Sprint 3s recovery 2s
+
+## Day 29 — Dec 22 (25 items)
+
+- [ ] M84: Standalone penalties
+- [ ] M85: Stadium
+- [ ] M86: Pitch/camera
+- [ ] M87: Weather/commentary/crowd
+- [ ] M88: Restarts
+- [ ] M89: Referee/discipline
+- [ ] E9: Match history
+- [ ] E24: Rematch
+- [ ] E39: Result summary
+- [ ] E54: Clubhouse themes
+- [ ] E69: Swipe penalty aim
+- [ ] E84: Crest accuracy and rights
+- [ ] E99: Full physical touch match
+- [ ] E114: Substitution exit animation
+- [ ] E129: Rating 80–84 pricing
+- [ ] E144: Seasonal events
+- [ ] E159: Original soundtrack
+- [ ] E174: Email blocking
+- [ ] E189: Block
+- [ ] E204: Division Rivals
+- [ ] E219: Football Laboratory
+- [ ] E234: Progressive passing
+- [ ] E249: Golden Ball ceremony
+- [ ] E264: Preview branch integration
+- [ ] E279: Penalty swipe curves
+
+## Day 30 — Dec 23 (25 items)
+
+- [ ] M90: Squad/tactics
+- [ ] M91: Auto-play/local two-player
+- [ ] M92: Historical/international modes
+- [ ] M93: Friends/online/AI coach
+- [ ] M94: Testing
+- [ ] M95: Deployment
+- [ ] E10: Streaks
+- [ ] E25: Recent form
+- [ ] E40: International friendly setup
+- [ ] E55: Draft feedback
+- [ ] E70: Keyboard penalty aim
+- [ ] E85: Home kits all teams
+- [ ] E100: Celebration position visual test
+- [ ] E115: Throw-in verification
+- [ ] E130: Rating 85–89 pricing
+- [ ] E145: Trophy room
+- [ ] E160: Fan chants
+- [ ] E175: Payment data blocking
+- [ ] E190: Report
+- [ ] E205: Pro Clubs
+- [ ] E220: Football Universe custom clubs
+- [ ] E235: Gap finding
+- [ ] E250: Player of Year
+- [ ] E265: Physical iPad testing
+- [ ] E280: Training finish line
+
+## Previous roadmap and owner requirements (reference only)
+
 # O-FOOTBALL development plan — active Days 16–30
 
 December 9–23, 2026. Days 1–15 are retired from the active schedule; all outstanding requirements carry forward. Day 16 is retained. All 95 master tasks remain in numerical order. Five days have seven master tasks and ten have six. Each day also has three grouped carryover work packages. These packages are not equal in complexity or atomic task count; split and track their individual requirements during implementation. Do not count duplicates twice or mark partial work complete. Preserve original owner requirements below; they are a reference backlog, not active past-day assignments. This plan supersedes the seven-day schedule for scheduling purposes.
