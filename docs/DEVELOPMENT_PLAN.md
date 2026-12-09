@@ -1,46 +1,28 @@
-# O-FOOTBALL development plan
+# O-FOOTBALL development plan — active Days 16–30
 
-November 24–December 23, 2026. Development checklist: 0/30 initially checked.
+December 9–23, 2026. Days 1–15 are retired from the active schedule; all outstanding requirements carry forward. Day 16 is retained. All 95 master tasks remain in numerical order. Five days have seven master tasks and ten have six. Each day also has three grouped carryover work packages. These packages are not equal in complexity or atomic task count; split and track their individual requirements during implementation. Do not count duplicates twice or mark partial work complete. Preserve original owner requirements below; they are a reference backlog, not active past-day assignments. This plan supersedes the seven-day schedule for scheduling purposes.
 
-## Week 1
-- [ ] Day 1 — Nov 24 — Foundation: GitHub, hosting, backups and FC Mobile-inspired menu
-- [ ] Day 2 — Nov 25 — Home screen: Screenshot-inspired layout, banners and navigation
-- [ ] Day 3 — Nov 26 — 3D engine: Stadium, pitch, lighting and camera
-- [ ] Day 4 — Nov 27 — Players: Player models, kits, names and numbers
-- [ ] Day 5 — Nov 28 — Movement: Fix controls, sprinting and player switching
-- [ ] Day 6 — Nov 29 — Ball physics: Passing, shooting, dribbling and skills
-- [ ] Day 7 — Nov 30 — Match engine: Opponent AI, goalkeepers and scoring
+| Day | Date | Master tasks | Additional work packages |
+|---|---|---|---|
+| 16 | Dec 9 | 1–7 (7) | Audit foundation, hosting, backups and repository rules; Home dashboard, navigation, red theme and spacing; Search, favourites, history, streaks, notices and quick match |
+| 17 | Dec 10 | 8–14 (7) | Menu themes, achievements, records and statistics; Kit preview, custom fixtures, rematch and move guide; Fullscreen, accessibility, arena and scoreboard settings |
+| 18 | Dec 11 | 15–21 (7) | Referee mode and referee career; Custom tournament progression and international friendlies; Captain, boot customization and individual awards |
+| 19 | Dec 12 | 22–28 (7) | 3D stadium foundation, regulation pitch and tracking camera; Stadium builder design and lighting; Player models, jerseys, numbers, names and academy |
+| 20 | Dec 13 | 29–35 (7) | Touch joystick, through ball, skill and tackle controls; Custom action-key mapping and player switching; Off-ball support, marking and spacing |
+| 21 | Dec 14 | 36–41 (6) | Street football prototype and Football Laboratory; Comeback Challenge and custom drill editor; Match rewards: 500 win, 200 draw, zero loss |
+| 22 | Dec 15 | 42–47 (6) | O-Coins, O-Tokens and Red Gems balances; Player evolution; Transfer market and alternative token prices |
+| 23 | Dec 16 | 48–53 (6) | Football Universe custom clubs and leagues; Legendary players and historical squad data; Mystery Match Big Five and seasonal events |
+| 24 | Dec 17 | 54–59 (6) | Big Five collection and jackpot claim; Trophy room; Club management, stadium upgrades, custom jerseys and badges |
+| 25 | Dec 18 | 60–65 (6) | Create Your Own Country and Custom World Cup; Store and earned currency rewards; no real-money purchases without separate approval; Opening cinematic and pitch invasion celebrations |
+| 26 | Dec 19 | 66–71 (6) | Golden Boot, Golden Glove and Player of Tournament; Startup slideshow, age setup, device selection and feature explanations; Spectator mode prototype |
+| 27 | Dec 20 | 72–77 (6) | Football Time Machine, historic matches and player chemistry; Team Plan selector and in-match tactics; Two commentators, original music, chants and dynamic crowds |
+| 28 | Dec 21 | 78–83 (6) | Mannequins, free-kick walls, targets and custom training layouts; Last-minute drama, match entrances and celebration creator; Golden Ball ceremony and replay editor |
+| 29 | Dec 22 | 84–89 (6) | Notifications, reminders, Goal of the Week and football news; Parental controls, privacy, screen time and safe chat; Global leaderboards only with safe infrastructure |
+| 30 | Dec 23 | 90–95 (6) | Career, sponsors, achievements, Street to Superstar, One Player One Life, AI coach, Player of Year, manager/player career and press conferences; Friends' World Cup, Division Rivals, Pro Clubs, controllers and device compatibility; Birthday selector deferred to release; final regression, performance and deployment |
 
-## Week 2
-- [ ] Day 8 — Dec 1 — Referees: Fouls, yellow cards and red cards
-- [ ] Day 9 — Dec 2 — Football rules: VAR, penalties, offsides and substitutions
-- [ ] Day 10 — Dec 3 — Competitions: Men's leagues and clubs
-- [ ] Day 11 — Dec 4 — Women's football: Separate leagues, teams and squads
-- [ ] Day 12 — Dec 5 — World Cup: Country selection and group stages
-- [ ] Day 13 — Dec 6 — World Cup finals: Knockouts, finals and trophy celebrations
-- [ ] Day 14 — Dec 7 — Squad builder: Formations, ratings and starting lineups
+Perform code checks throughout; full gameplay acceptance and release verification on Day 30. Review existing implementation and preview branches before coding. No fake completion. Keep blockers and task status in STATUS.md. Dependencies may require coordination; no unsafe online features or unapproved real-money purchases. The owner requested equal distribution; master-task counts differ by at most one because 95 is not divisible by 15. Work packages are grouped by dependency and cannot guarantee equal effort.
 
-## Week 3
-- [ ] Day 15 — Dec 8 — Currency: O-Coins, O-Tokens and red gems
-- [ ] Day 16 — Dec 9 — Match rewards: Win and draw rewards, zero for losses
-- [ ] Day 17 — Dec 10 — Transfer market: Buy players with alternative payment options
-- [ ] Day 18 — Dec 11 — Mystery matches: Big Five club token challenges
-- [ ] Day 19 — Dec 12 — Jackpot: Collection tracking and reward claiming
-- [ ] Day 20 — Dec 13 — Club management: Kits, stadium upgrades and customization
-- [ ] Day 21 — Dec 14 — Store: In-game currency purchases and rewards
-
-## Week 4
-- [ ] Day 22 — Dec 15 — Opening cinematic: Original O-FOOTBALL logo animation
-- [ ] Day 23 — Dec 16 — Startup slideshow: Age setup, device selection and feature explanations
-- [ ] Day 24 — Dec 17 — Audio: Two commentators, original music and crowd chants
-- [ ] Day 25 — Dec 18 — Presentation: Goal celebrations, replays and match entrances
-- [ ] Day 26 — Dec 19 — Notifications: Notification centre, reminders and settings
-- [ ] Day 27 — Dec 20 — Safety: Parental controls, privacy and screen time
-- [ ] Day 28 — Dec 21 — Career mode: Sponsors, club progression and achievements
-
-## Final two days
-- [ ] Day 29 — Dec 22 — Multiplayer prototype: Friends, controller support and device compatibility
-- [ ] Day 30 — Dec 23 — Release testing: Bug fixes, performance and prototype release
+## Retained requirements and historical decisions (reference only)
 
 ## Three currencies
 - O-Coins: Match rewards
@@ -168,4 +150,4 @@ Day 3 Nov 26 preview: day3-stadium-training adds 105:68 pitch rendering, five-ti
 
 Nov 26 owner feedback: 20x rendered pitch area in classic view, adjustable 1–10 tracking zoom in WebGL view (area-style zoom, not literal 10x focal length); regulation 105:68 world retained. Day 4: expand club home/away jersey colors and patterns, using original or licensed assets. Preview only; browser testing pending.
 
-The [seven-day master task schedule](SEVEN_DAY_PLAN.md) runs alongside this roadmap.
+The previous seven-day schedule is superseded by the active Days 16–30 table above.
