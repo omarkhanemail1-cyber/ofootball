@@ -1611,3 +1611,20 @@ const day16RecordTick=tick;tick=function(...args){const result=day16RecordTick(.
 const day16FlagCodes={"Canada":"CA","United States":"US","USA":"US","Mexico":"MX","Brazil":"BR","Argentina":"AR","Spain":"ES","France":"FR","Germany":"DE","Portugal":"PT","Italy":"IT","England":"GB","Netherlands":"NL","Belgium":"BE","Morocco":"MA","Japan":"JP","South Korea":"KR","Australia":"AU","Saudi Arabia":"SA","Qatar":"QA","Egypt":"EG","Senegal":"SN","Uruguay":"UY","Colombia":"CO","Ecuador":"EC","Croatia":"HR","Switzerland":"CH","Austria":"AT","Norway":"NO","Algeria":"DZ","Tunisia":"TN","Iran":"IR","Iraq":"IQ","Jordan":"JO","New Zealand":"NZ","Ghana":"GH","Nigeria":"NG","South Africa":"ZA","Paraguay":"PY","Panama":"PA","Haiti":"HT","Scotland":"GB","Wales":"GB","Türkiye":"TR","Turkey":"TR","Uzbekistan":"UZ","Curaçao":"CW","Cape Verde":"CV","Cabo Verde":"CV","Czechia":"CZ","Sweden":"SE","Bosnia and Herzegovina":"BA","DR Congo":"CD"};
 function day16Flag(name){if(name==="England"||name==="Scotland"||name==="Wales"){const tag={England:"gbeng",Scotland:"gbsct",Wales:"gbwls"}[name];return String.fromCodePoint(0x1f3f4,...Array.from(tag,c=>0xe0061+c.charCodeAt(0)-97),0xe007f);}const code=day16FlagCodes[name];return code?String.fromCodePoint(...Array.from(code,c=>127397+c.charCodeAt(0))):"";}
 function day16FlagFrame(){requestAnimationFrame(day16FlagFrame);if(!document.getElementById("match").classList.contains("active"))return;const node=document.getElementById("ofFlags");const label=[homeClub,awayClub].map(n=>[day16Flag(n),n].filter(Boolean).join(" ")).join("  vs  ");if(node.textContent!==label)node.textContent=label;}requestAnimationFrame(day16FlagFrame);
+
+
+/* Day 16 E86: contrast-aware fallback away colors for teams without dedicated kits. */
+const day16OriginalPalette=palette;
+function day16KitLuminance(hex){
+ const h=String(hex).replace(/^#/,'');const full=h.length===3?h.split('').map(c=>c+c).join(''):h;
+ if(!/^[0-9a-f]{6}$/i.test(full))return .5;
+ const c=[0,2,4].map(i=>parseInt(full.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+ return .2126*c[0]+.7152*c[1]+.0722*c[2];
+}
+palette=function(club,kit){
+ const original=day16OriginalPalette(club,kit);
+ if(kit!=='away'||clubKitDetails[club]?.away)return original;
+ const home=day16OriginalPalette(club,'home');
+ const light=day16KitLuminance(home[0])>.35;
+ return [light?'#17243e':'#f4f5f7',home[0]];
+};
