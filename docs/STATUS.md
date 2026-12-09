@@ -64,3 +64,7 @@ Source updates for master tasks 1–14 are on `master-plan-preview`. Day 1 is op
 - **9–10:** Chromium verified the halftime statistics overlay, gameplay lock, preserved clock and away kickoff pass. Switching attacking directions remains open.
 - **11–13:** The match records challenge facts for disciplinary reviews. Chromium verified penalty positioning and shot release, then separately verified pass-time offside, first-touch review and the indirect restart. Full incident coverage and penalty outcomes still need testing. Offside coverage beyond the targeted receiver remains open.
 - **14:** Chromium verified a bench-eligible substitution into a selected starting slot. Competition-specific limits, per-player statistics across substitutions and full entry and exit animations remain open.
+
+
+## Dec 9 — Day 16 batch 1
+M1–M4 source changes committed in 6a803a41e989674104a072a1606042e959bc778e: loose-ball recovery, goal restart state cleanup, goalkeeper reaction and probability tuning, defensive pressing and cover. Owner requested gameplay testing deferred. Runtime and save-rate calibration unverified; roadmap acceptance boxes remain open.
