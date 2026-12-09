@@ -72,3 +72,7 @@ M1–M4 source changes committed in 6a803a41e989674104a072a1606042e959bc778e: lo
 
 ## Dec 9 — Day 16 batch 2
 M5–M7 and E11: protected action entry points, explicit kickoff pass, celebration input cleanup and prioritized match notices committed in 4c0161e1ea444d601ab80b3366b43b9c2376788c. Gameplay verification deferred by owner. Next batch: E26, E41, E56, E71. Owner shorthand 'do it' means execute next batch.
+
+
+## Dec 9 — Day 16 batch 3
+E26/E41/E56/E71: device-local personal records, expanded national flag display, NEW ERA source audit and explicit preview labels, standalone penalty power slider affecting accuracy and saves. Source audit found text-only tunnel, virtual ticket, formation preview, randomized drill and draw-only bracket; not full gameplay modes. Gameplay testing deferred. Game commit 3874615a9b3c98a30c2f7022f3746bde81a8c98f. No cloud records claimed.
