@@ -84,3 +84,7 @@ E86: contrast-aware fallback away palette for teams lacking dedicated kit data; 
 
 ## Dec 9 — Day 16 economy guide
 E116/E131: imported existing src/systems/economy.mjs into index.html and connected rating selection to approved transfer prices and match reward schedule. Commit db284944ce6601df79a684aa9f6f9403a92ff494 verified. Syntax checked; browser acceptance, wallet settlement and E101 hairstyle visual testing remain open. No prices or rewards changed.
+
+## Day 19 Session 1 — Dec 13 verification
+561ab92 and 87ad532 restored keeper positioning and defensive assignments after camera initialization. Node syntax and four foundation tests passed. Chromium passed targeted checks for M1 loose recovery, M2 conceding restart, M3 keeper tracking, M4 unique marking and reassignment, M5 countdown guards, M6 J and touch Pass, M7 duplicate goal protection and celebration exit, E11 notice priority, E26 one persisted win and E41 Brazil/Japan labels.
+Run python -m http.server 8080 from the root, then python tests/session1.py with Python Playwright and system Chromium. The test hides the welcome overlay and advances countdown deadlines. Three.js CDN certificate validation failed, so only classic gameplay was exercised. Full matches, 3D visuals, physical touch devices and tactical balance remain open.

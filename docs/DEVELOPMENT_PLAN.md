@@ -20,6 +20,7 @@ All items remain unchecked pending acceptance. STATUS.md records source progress
 | 30 | Dec 23 | 49 |
 
 ## Day 19 — Dec 12 (50 items)
+Session 1 (M1–M7, E11, E26, E41) passed targeted classic browser checks on Dec 13. See STATUS.md for scope. Leave acceptance unchecked pending full gameplay verification.
 
 ### Batch 1
 

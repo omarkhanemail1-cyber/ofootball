@@ -92,3 +92,6 @@ E86: contrast-aware fallback away palette for teams lacking dedicated kit data; 
 
 ## Dec 9 — Day 16 economy guide
 E116/E131: imported existing src/systems/economy.mjs into index.html and connected rating selection to approved transfer prices and match reward schedule. Commit db284944ce6601df79a684aa9f6f9403a92ff494 verified. Syntax checked; browser acceptance, wallet settlement and E101 hairstyle visual testing remain open. No prices or rewards changed.
+
+## 2026-12-13 — Day 19 Session 1
+Restored goalkeeper tracking and defensive marking in the running match. Reassign defenders on carrier and lineup changes and clear assignments between matches. Added Chromium coverage for all ten session items.
