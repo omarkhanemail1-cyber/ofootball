@@ -1,0 +1,1 @@
+Three.js 0.160.1, MIT. Unmodified build/three.module.min.js and LICENSE from https://registry.npmjs.org/three/-/three-0.160.1.tgz. Verify the archive against npm dist.integrity before extracting. Served locally for match, practice, lineup and replay rendering.

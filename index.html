@@ -114,7 +114,7 @@ body:has(#home.active){background:radial-gradient(ellipse at 40% 35%,#ef4238,#a0
 #field.of-night{filter:brightness(.72) saturate(.85);box-shadow:0 0 30px #c7dcff66,inset 0 0 45px #0008}
 #ofDerby{color:#ffe169;font-weight:900}
 </style>
-<script src="src/game.js?v=20261213-1"></script>
+<script src="src/game.js?v=20261213-2"></script>
 <script>
 (()=>{const match=document.getElementById('match'),field=document.getElementById('field'),hud=match.querySelector('.hud'),home=document.getElementById('scoreHome'),away=document.getElementById('scoreAway');
 const live=document.createElement('span');live.id='ofLive';live.textContent='● MATCH';hud.prepend(live);
@@ -147,7 +147,7 @@ const buttons=[['Pass','Switch','j','q'],['Through','Tackle','l',' '],['Shoot','
 const toggle=document.createElement('button');function refresh(){const on=mode==='touch'||(mode==='auto'&&matchMedia('(pointer: coarse)').matches);panel.style.display=on?'block':'none';if(on)panel.append(radarNode);else radarParent.insertBefore(radarNode,radarNext);toggle.textContent='Controls: '+mode; if(!on){release();buttons.forEach(x=>x.up())}}function set(v){mode=v;try{localStorage.setItem('ofTouchMode',v)}catch(e){}refresh()}toggle.onclick=()=>set(mode==='auto'?'touch':mode==='touch'?'keyboard':'auto');document.querySelector('#home .actions').append(toggle);document.getElementById('ofNext').addEventListener('click',()=>{const d=document.getElementById('ofDevice');if(d)set(/Phone|Tablet/.test(d.value)?'touch':'keyboard')},true);
 window.addEventListener('blur',()=>{release();buttons.forEach(x=>x.up())});new MutationObserver(()=>{buttons.forEach(x=>x.b.textContent=possession==='home'?x.a:x.d);if(!match.classList.contains('active')||paused){release();buttons.forEach(x=>x.up())}}).observe(match,{attributes:true,attributeFilter:['class']});document.addEventListener('visibilitychange',()=>{if(document.hidden){release();buttons.forEach(x=>x.up())}});setInterval(()=>{if(!match.classList.contains('active')||paused){if(pointer!==null||held.size)release();buttons.forEach(x=>x.up());return}buttons.forEach(x=>x.b.textContent=possession==='home'?x.a:x.d)},100);refresh();
 })();
-</script><script src="src/day2-modes.js?v=20261203-16"></script><script src="src/bonus-hub.js?v=20261203-16"></script><script src="src/clean-hub.js?v=20261203-16"></script><script src="src/day3.js?v=20261213-1"></script><script src="src/stadium3d.js?v=20261203-16"></script><style>
+</script><script src="src/day2-modes.js?v=20261203-16"></script><script src="src/bonus-hub.js?v=20261203-16"></script><script src="src/clean-hub.js?v=20261203-16"></script><script src="src/day3.js?v=20261213-2"></script><script src="src/stadium3d.js?v=20261213-2"></script><style>
 #match:fullscreen{display:block!important;width:100%;height:100%;padding:0;margin:0;background:#101722;overflow:hidden;position:relative;gap:0}
 #match:fullscreen > :not(.hud):not(#field):not(#ofPauseTools):not(#matchExitFull):not(.ofTouchControls):not(#ofGoal):not(#ofHalf):not(#ofResult):not(#ofBigCountdown):not(#ofMajorKeys):not(#ofMiniPause){display:none!important}
 #match:fullscreen > #field{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0;max-height:none!important;aspect-ratio:auto!important;margin:0!important}
@@ -165,10 +165,11 @@ function openPreparedKickoff(){if(!window.ofPreparedClub){show('leagues');return
 </script>
 <script type="module">
 import {transferPrice,matchReward} from './src/systems/economy.mjs';
+rewardForMatch=matchReward;
 const panel=document.createElement('details');panel.className='card';panel.innerHTML='<summary>Transfer price guide</summary><p>Existing approved prices · fictional currency only</p><label>Player rating <select></select></label><p aria-live="polite"></p><p></p>';
 const select=panel.querySelector('select'), output=panel.querySelector('[aria-live]');for(let i=60;i<=99;i++){const option=document.createElement('option');option.value=i;option.textContent=i;select.append(option)}select.value='90';
 function renderPrice(){const p=transferPrice(Number(select.value));output.textContent=p.coins.toLocaleString()+' O-Coins or '+p.tokens.toLocaleString()+' O-Tokens';}
-select.addEventListener('change',renderPrice);renderPrice();panel.lastElementChild.textContent='Match reward schedule: win '+matchReward('win')+', draw '+matchReward('draw')+', loss '+matchReward('loss')+' O-Coins. Reward schedule only; wallet settlement not active.';
+select.addEventListener('change',renderPrice);renderPrice();panel.lastElementChild.textContent='Match reward schedule: win '+matchReward('win')+', draw '+matchReward('draw')+', loss '+matchReward('loss')+' O-Coins. Completed matches earn local O-Coins in Personal records.';
 document.getElementById('home').append(panel);
 </script>
 </body></html>

@@ -1,4 +1,4 @@
-"""Run with Python Playwright and Chromium against a local server on port 8080."""
+"""Run with Python Playwright and Chromium against a local server on port 8081."""
 from shutil import which
 from playwright.sync_api import sync_playwright
 
@@ -7,8 +7,10 @@ with sync_playwright() as pw:
     page = browser.new_page(has_touch=True)
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.goto("http://localhost:8080")
+    page.goto("http://localhost:8081")
     run = page.evaluate
+    # Keep this suite on the classic renderer. Session 2 tests WebGL separately.
+    page.get_by_text("Switch 3D / classic", exact=True).evaluate("b=>b.click()")
     run("document.getElementById('ofWelcome').style.display='none'")
     run("startMatch(); tackle(); shoot(); pass(); tick()")
     assert run("kickoffSide==='home' && seconds===0 && !flight && possession==='home'")

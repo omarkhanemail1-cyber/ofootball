@@ -30,7 +30,7 @@ const drill=[...document.querySelectorAll('details')].find(d=>d.firstElementChil
 
 (async()=>{
 try{
-const T=await import('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js');
+const T=await import('../assets/vendor/three/build/three.module.min.js');
 const wrap=make('div',null);wrap.style.cssText='position:relative;width:100%;max-width:800px;aspect-ratio:800/440';canvas.before(wrap);wrap.append(canvas);
 const renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:12px';wrap.append(renderer.domElement);
 const scene=new T.Scene();scene.background=new T.Color(0x8199b6);const cam=new T.PerspectiveCamera(48,800/440,.05,2500);
