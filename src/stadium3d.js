@@ -27,6 +27,33 @@ const bowlMat=new T.MeshStandardMaterial({color:0x244b91,side:T.DoubleSide});con
 const megaRows=36, megaSeats=480;
 for(let row=0;row<megaRows;row++){ovalBand(88+row*1.65,66+row*1.65,1.8,1.2+row*1.35,bowlMat);}
 const roof=ovalBand(140,118,12,65,canopyMat);
+// Optional cosmetic upgrades, independent of the currency system.
+const ribbonMat=new T.MeshStandardMaterial({color:0x40debb,emissive:0x126b60});
+const ribbons=new T.Group();
+scene.add(ribbons);
+for(const side of [-1,1]){
+ box(108,.65,.15,ribbonMat,0,.48,side*37,ribbons);
+ for(const z of [-20,20])box(.15,.65,29,ribbonMat,side*56,.48,z,ribbons);
+}
+const extension=ovalBand(124,102,16,65,canopyMat);
+const upgradeLabel=document.createElement('label');
+upgradeLabel.textContent='Stadium upgrades ';
+const upgrade=document.createElement('select');
+upgrade.id='stadiumUpgrade';
+['Original','LED pitch boards','LED boards + extended roof'].forEach((name,i)=>upgrade.add(new Option(name,i)));
+upgradeLabel.append(upgrade);
+tools.append(upgradeLabel);
+function applyUpgrade(){
+ ribbons.visible=upgrade.selectedIndex>=1;
+ extension.visible=upgrade.selectedIndex===2;
+}
+try{upgrade.value=localStorage.getItem('ofStadiumUpgrade')||'0';}catch{}
+if(upgrade.selectedIndex<0)upgrade.selectedIndex=0;
+upgrade.onchange=()=>{
+ applyUpgrade();
+ try{localStorage.setItem('ofStadiumUpgrade',upgrade.value);}catch{}
+};
+applyUpgrade();
 const upperFans=new T.InstancedMesh(new T.BoxGeometry(.48,.95,.42),mat(0xffffff),megaRows*megaSeats);scene.add(upperFans);
 const upperHeads=new T.InstancedMesh(new T.SphereGeometry(.22,5,4),mat(0xffffff),megaRows*megaSeats);scene.add(upperHeads);
 const uf=new T.Object3D();let ui=0;for(let row=0;row<megaRows;row++)for(let j=0;j<megaSeats;j++){const a=(j+(row%2)*.5)*Math.PI*2/megaSeats;const x=(88.8+row*1.65)*Math.cos(a),z=(66.8+row*1.65)*Math.sin(a),y=2+row*1.35;uf.position.set(x,y,z);uf.rotation.y=-a;uf.updateMatrix();upperFans.setMatrixAt(ui,uf.matrix);upperFans.setColorAt(ui,new T.Color([0x174caa,0xa51c32,0xece9df,0x222b3d,0xe4b92e][Math.floor(Math.random()*5)]));uf.position.y=y+.67;uf.updateMatrix();upperHeads.setMatrixAt(ui,uf.matrix);upperHeads.setColorAt(ui++,new T.Color([0xb77d55,0xe2b48b,0x81503a][(j+row)%3]));}

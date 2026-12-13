@@ -3,8 +3,19 @@ for(let i=1;i<=11;i++)add($('ofCaptain'),'option',String(i));let drill='',attemp
 $('ofDrillStart').onclick=()=>{drill=$('ofDrill').value;attempts=hits=0;drillView()};$('ofDrillTry').onclick=()=>{if(!drill||attempts>=5)return;attempts++;const target=Math.floor(Math.random()*3);if(Number($('ofDirection').value)===target)hits++;drillView()};
 const defaults=['w','a','s','d'],vectors=[[0,-2.2],[-2.2,0],[0,2.2],[2.2,0]];let assigned=defaults.slice();
 $('ofApplyKeys').onclick=()=>{const next=['Up','Left','Down','Right'].map(d=>$('ofKey'+d).value.trim().toLowerCase());if(next.some(k=>!/^[a-z]$/.test(k)||'jklqe'.includes(k))||new Set(next).size!==4){$('ofKeyStatus').textContent='Use four different letters, excluding J K L Q E.';return}heldMovement.clear();assigned.forEach(k=>delete keys[k]);next.forEach((k,i)=>keys[k]=vectors[i]);assigned=next;$('ofKeyStatus').textContent='Movement: '+next.join(' / ').toUpperCase()+'; arrow keys still work.'};
-const table=new Map();let counted=false;const reset=resetMatch;resetMatch=function(){counted=false;const result=reset.apply(this,arguments);$('ofCaptainDisplay').textContent='Captain: #'+$('ofCaptain').value;$('ofMOTM').textContent='';for(let i=0;i<11;i++){const p=$('p'+i);if(p){p.style.setProperty('--boot',$('ofBoot').value);if(i+1===Number($('ofCaptain').value))p.dataset.captain='true'}}$('ofFlags').textContent=[homeClub,awayClub].map(n=>flags[countries.indexOf(n)]||'').join('  ');return result};
-function renderTable(){const el=$('ofTable');el.replaceChildren();[...table.entries()].sort((a,b)=>b[1].pts-a[1].pts||b[1].gd-a[1].gd).forEach(([n,v])=>add(el,'p',n+' · P '+v.p+' · GD '+v.gd+' · Pts '+v.pts))}
-new MutationObserver(()=>{if(counted||training||seconds<matchDuration||$('matchStatus').textContent!=='FULL TIME')return;counted=true;for(let i=0;i<2;i++){const n=i?awayClub:homeClub,v=table.get(n)||{p:0,gd:0,pts:0};v.p++;v.gd+=score[i]-score[1-i];v.pts+=score[i]>score[1-i]?3:score[i]===score[1-i]?1:0;table.set(n,v)}renderTable();$('ofMOTM').textContent='Team award: '+(score[0]>score[1]?homeClub:score[1]>score[0]?awayClub:'Shared honours')+' (individual tracking pending)'}).observe($('matchStatus'),{childList:true,subtree:true,characterData:true});
+function refreshCaptain(){
+ const slot=Number($('ofCaptain').value)-1;
+ const captain=bigIdentity(slot);
+ $('ofCaptainDisplay').textContent='Captain · '+captain.name+' #'+captain.number;
+ for(let i=0;i<11;i++){
+  const el=$('p'+i);
+  if(!el)continue;
+  if(i===slot)el.dataset.captain='true';
+  else delete el.dataset.captain;
+ }
+}
+window.addEventListener('of-substitution',refreshCaptain);
+$('ofCaptain').addEventListener('change',()=>{if(players.length===22)refreshCaptain();});
+const reset=resetMatch;resetMatch=function(){const result=reset.apply(this,arguments);refreshCaptain();$('ofMOTM').textContent='';for(let i=0;i<11;i++){const p=$('p'+i);if(p){p.style.setProperty('--boot',$('ofBoot').value);}}$('ofFlags').textContent=[homeClub,awayClub].map(n=>flags[countries.indexOf(n)]||'').join('  ');return result};
 $('ofBracket').onclick=()=>{const names=Object.values(LEAGUES).flat().filter((n,i,a)=>a.indexOf(n)===i);for(let i=names.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[names[i],names[j]]=[names[j],names[i]]} $('ofBracketResult').textContent='Semifinal draw: '+names[0]+' vs '+names[1]+' / '+names[2]+' vs '+names[3]+' (draw only)'};
 })();

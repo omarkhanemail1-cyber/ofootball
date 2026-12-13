@@ -10,7 +10,7 @@ with sync_playwright() as pw:
     page.on('pageerror', lambda e: errors.append(str(e)))
     # Inspect the actual renderer's private scene only in this test.
     source = Path('src/stadium3d.js').read_text().replace('function frame(now){', '''
-    window.inspectScene={models,applyAppearance,renderer,T,animateCrowd,crowdBody,
+    window.inspectScene={ribbons,extension,models,applyAppearance,renderer,T,animateCrowd,crowdBody,
       intensity:()=>crowdIntensity};
     function frame(now){''')
     page.route('**/stadium3d.js*',lambda route: route.fulfill(body=source,content_type='application/javascript'))
@@ -65,6 +65,14 @@ with sync_playwright() as pw:
       const before=crowdBody.instanceMatrix.array.slice(),quiet=intensity();
       ballPos.x=95;animateCrowd(10200);
       return intensity()>quiet && before.some((v,i)=>v!==crowdBody.instanceMatrix.array[i]);
+    }""")
+    assert run("""() => {
+      const {ribbons,extension}=inspectScene;
+      return [2,1,0].every(level=>{
+        stadiumUpgrade.selectedIndex=level;
+        stadiumUpgrade.onchange();
+        return ribbons.children.length===6 && ribbons.visible===(level>0) && extension.visible===(level===2);
+      });
     }""")
     # Render each hairstyle on a real match model in a separate portrait scene.
     import base64
