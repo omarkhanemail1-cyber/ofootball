@@ -1,663 +1,1100 @@
-# O-Football active roadmap — Days 16–30
+# O-Football active roadmap — Days 20–30
 
-596 individually numbered checklist items: 95 retained master tasks and 501 additional implementation, acceptance and proposal-review items. All unchecked pending verification. Days 1–15 retired from active scheduling; their outstanding work carries forward. The seven-day schedule is superseded. Master task names were reconstructed previously; exact original wording remains unverified because docs/MASTER_PLAN.md is absent. This is a documentation audit of RULES.md, STATUS.md, FEATURES.md, IDEAS.md, BUGS.md, prior roadmap and known owner requests, not a full source-code or runtime audit. Overlapping acceptance checks are intentional; implement shared code once. Proposal-review items do not authorize economy changes, paid features or unapproved design changes. Respect safety prerequisites and World Cup priority; dependencies override calendar order when necessary. Equal counts do not imply equal effort. Test throughout; final release gate Day 30. No gameplay code changed by this roadmap revision.
+Rescheduled December 12, 2026 at owner request. Days 16–19 (Dec 9–12) are retired as scheduling slots, not erased. All 596 unique checklist IDs from the prior active roadmap are retained and redistributed over Dec 13–23, keeping the original deadline. Two days have 55 items and nine have 54. Counts are equal within one item, not equal effort. Work in batches of four, with a final smaller batch each day.
+
+All items remain unchecked pending acceptance. STATUS.md records source progress on 15 Day 16 items; verify existing code and complete only missing work, do not redo or count it twice. Preserve all existing rules, approved economy, World Cup priority, safety prerequisites, and final release gate on Day 30. Dependencies override calendar order when necessary; move items explicitly and retain IDs. No gameplay code changed. The original master task wording remains unverified as noted in the previous plan. Proposal reviews do not authorize implementation of unapproved changes.
 
 | Day | Date | Items |
 |---|---|---:|
-| 16 | Dec 9 | 40 |
-| 17 | Dec 10 | 40 |
-| 18 | Dec 11 | 40 |
-| 19 | Dec 12 | 40 |
-| 20 | Dec 13 | 40 |
-| 21 | Dec 14 | 40 |
-| 22 | Dec 15 | 40 |
-| 23 | Dec 16 | 40 |
-| 24 | Dec 17 | 40 |
-| 25 | Dec 18 | 40 |
-| 26 | Dec 19 | 40 |
-| 27 | Dec 20 | 39 |
-| 28 | Dec 21 | 39 |
-| 29 | Dec 22 | 39 |
-| 30 | Dec 23 | 39 |
+| 20 | Dec 13 | 55 |
+| 21 | Dec 14 | 55 |
+| 22 | Dec 15 | 54 |
+| 23 | Dec 16 | 54 |
+| 24 | Dec 17 | 54 |
+| 25 | Dec 18 | 54 |
+| 26 | Dec 19 | 54 |
+| 27 | Dec 20 | 54 |
+| 28 | Dec 21 | 54 |
+| 29 | Dec 22 | 54 |
+| 30 | Dec 23 | 54 |
 
-## Day 16 — Dec 9 (40 items)
+## Day 20 — Dec 13 (55 items)
+
+### Batch 1
 
 - [ ] M1: Loose ball kickoff possession
 - [ ] M2: Goal restart
 - [ ] M3: Keeper AI
 - [ ] M4: Defending AI
+
+### Batch 2
+
 - [ ] M5: Pre-kickoff steal guard
 - [ ] M6: J and touch kickoff
 - [ ] M7: Celebration glitches
 - [ ] E11: Notices
+
+### Batch 3
+
 - [ ] E26: Personal records
 - [ ] E41: Flags
 - [ ] E56: NEW ERA menu prototypes audit
 - [ ] E71: Penalty power
+
+### Batch 4
+
 - [ ] E86: Away kits all teams
 - [ ] E101: Four hairstyles visual test
 - [ ] E116: Economy module integration
 - [ ] E131: Rating 90–94 pricing
+
+### Batch 5
+
 - [ ] E146: Club management
 - [ ] E161: Dynamic crowds
 - [ ] E176: Password blocking
 - [ ] E191: Age appropriate defaults
+
+### Batch 6
+
 - [ ] E206: Controller compatibility
 - [ ] E221: Football Universe custom leagues
 - [ ] E236: Dribbling AI
 - [ ] E251: Goals award tracking
+
+### Batch 7
+
 - [ ] E266: Physical phone testing
 - [ ] E281: Training scoreboard
 - [ ] E12: Quick Barca Madrid match
 - [ ] E27: Session challenges
+
+### Batch 8
+
 - [ ] E42: Captain
 - [ ] E57: Matchday Extras tile
 - [ ] E72: Penalty direction
 - [ ] E87: Kit contrast test
+
+### Batch 9
+
 - [ ] E102: Halftime gameplay lock
 - [ ] E117: Standings module integration
 - [ ] E132: Rating 95–99 pricing
 - [ ] E147: Stadium upgrades
+
+### Batch 10
+
 - [ ] E162: Last minute drama
 - [ ] E177: Verification code blocking
 - [ ] E192: Fail closed chat
 - [ ] E207: Birthday selector valid dates
 
-## Day 17 — Dec 10 (40 items)
+### Batch 11
 
 - [ ] M8: Hairstyles
 - [ ] M9: Halftime
 - [ ] M10: Second half kickoff
 - [ ] M11: VAR
+
+### Batch 12
+
 - [ ] M12: Match penalties
 - [ ] M13: Offside
 - [ ] M14: Substitutions
 - [ ] E222: Create Your Own Country
+
+### Batch 13
+
 - [ ] E237: Tiki-Taka triangles
 - [ ] E252: Assists award tracking
 - [ ] E267: Windows keyboard testing
 - [ ] E282: Goalkeeper training saves
+
+### Batch 14
+
 - [ ] E13: Keyboard guide
 - [ ] E28: Database counts
 - [ ] E43: Boot colors
+
+## Day 21 — Dec 14 (55 items)
+
+### Batch 1
+
 - [ ] E58: Quick Access tile
 - [ ] E73: Keeper dives
 - [ ] E88: Crowd animation
 - [ ] E103: Halftime clock preservation
+
+### Batch 2
+
 - [ ] E118: O-Coins balance
 - [ ] E133: Alternative token payment
 - [ ] E148: Custom jerseys
 - [ ] E163: Match entrances
+
+### Batch 3
+
 - [ ] E178: Phone blocking
 - [ ] E193: Preset football phrases
 - [ ] E208: Birthday privacy
 - [ ] E223: Football Time Machine
+
+### Batch 4
+
 - [ ] E238: Attacking overloads
 - [ ] E253: Defending award tracking
 - [ ] E268: Net shake
 - [ ] E283: Google sign in
+
+### Batch 5
+
 - [ ] E14: Roadmap tracker
 - [ ] E29: Searchable move guide
 - [ ] E44: Session standings
 - [ ] E59: True 3D rendering
+
+### Batch 6
+
 - [ ] E74: Cone layout editor
 - [ ] E89: Opt-in ambience
 - [ ] E104: Away kickoff
 - [ ] E119: O-Tokens balance
+
+### Batch 7
+
 - [ ] E134: Legendary players
-
-## Day 18 — Dec 11 (40 items)
-
 - [ ] M15: Fulltime screen
 - [ ] M16: Highlights
 - [ ] M17: Highlight duration
+
+### Batch 8
+
 - [ ] M18: Countdown
 - [ ] M19: Fullscreen
 - [ ] M20: Landscape
 - [ ] M21: OSN broadcast
+
+### Batch 9
+
 - [ ] E149: Custom badges
 - [ ] E164: Replay editor
 - [ ] E179: Address blocking
 - [ ] E194: Safe leaderboards
+
+### Batch 10
+
 - [ ] E209: Stadium builder design
 - [ ] E224: Mannequins
 - [ ] E239: Defending compact block
 - [ ] E254: Saves award tracking
+
+### Batch 11
+
 - [ ] E269: Corner flags
 - [ ] E284: Apple sign in
 - [ ] E15: Midnight theme
 - [ ] E30: Pitch colors
+
+### Batch 12
+
 - [ ] E45: Direction guessing drill
 - [ ] E60: Regulation pitch proportions
 - [ ] E75: Cone checkpoints
 - [ ] E90: Penalty camera
+
+### Batch 13
+
 - [ ] E105: Attacking direction switch
 - [ ] E120: Red Gems balance
 - [ ] E135: Mystery Barcelona
 - [ ] E150: Store earned rewards
+
+### Batch 14
+
 - [ ] E165: Celebration creator
 - [ ] E180: Private info request blocking
 - [ ] E195: Career sponsors
+
+## Day 22 — Dec 15 (54 items)
+
+### Batch 1
+
 - [ ] E210: Football academy
 - [ ] E225: Free kick walls
 - [ ] E240: Two advanced outlets
 - [ ] E255: Fair matchmaking
+
+### Batch 2
+
 - [ ] E270: Benches
 - [ ] E285: Facebook sign in
 - [ ] E1: Hosting verification
 - [ ] E16: Session achievements
+
+### Batch 3
+
 - [ ] E31: Weather overlays
 - [ ] E46: Tournament draw
-
-## Day 19 — Dec 12 (40 items)
-
 - [ ] M22: Exit fullscreen
 - [ ] M23: Keyboard indicators
+
+### Batch 4
+
 - [ ] M24: P pause
 - [ ] M25: Touch pause
 - [ ] M26: First three match tutorial
 - [ ] M27: Scoreboard
+
+### Batch 5
+
 - [ ] M28: Team abbreviations
 - [ ] E61: Camera zoom acceptance
 - [ ] E76: Cone collision
 - [ ] E91: Corner camera
+
+### Batch 6
+
 - [ ] E106: Disciplinary incident coverage
 - [ ] E121: Currency icons
 - [ ] E136: Mystery Madrid
 - [ ] E151: Opening cinematic
+
+### Batch 7
+
 - [ ] E166: Notifications
 - [ ] E181: Scam link blocking
 - [ ] E196: Career achievements
 - [ ] E211: Street football prototype
+
+### Batch 8
+
 - [ ] E226: Shooting targets
 - [ ] E241: Team Plan selector
 - [ ] E256: Opt-in sharing
 - [ ] E271: Ball boy
+
+### Batch 9
+
 - [ ] E286: Instagram sign in
 - [ ] E2: Backup restore test
 - [ ] E17: Goals statistics
 - [ ] E32: Arena styles
+
+### Batch 10
+
 - [ ] E47: Team award
 - [ ] E62: Ball follow camera
 - [ ] E77: Cone timer
 - [ ] E92: Player labels
+
+### Batch 11
+
 - [ ] E107: Penalty outcome testing
 - [ ] E122: Win 500 reward
 - [ ] E137: Mystery Bayern
 - [ ] E152: Pitch invasion celebration
+
+### Batch 12
+
 - [ ] E167: Reminders
 - [ ] E182: Threat and bullying blocking
 - [ ] E197: Player career
 - [ ] E212: Referee career
+
+### Batch 13
+
 - [ ] E227: Through ball touch
 - [ ] E242: In-match tactics switching
-
-## Day 20 — Dec 13 (40 items)
-
 - [ ] M29: Match minutes
 - [ ] M30: Registration
+
+### Batch 14
+
 - [ ] M31: Login/logout
 - [ ] M32: Cloud save
+
+## Day 23 — Dec 16 (54 items)
+
+### Batch 1
+
 - [ ] M33: XP levels
 - [ ] M34: Squad save
 - [ ] M35: Match stats save
 - [ ] E257: Networking prerequisites
+
+### Batch 2
+
 - [ ] E272: LED boards
 - [ ] E287: Friend list
 - [ ] E3: Repository rules audit
 - [ ] E18: Conceded statistics
+
+### Batch 3
+
 - [ ] E33: Scoreboard styles
 - [ ] E48: Individual Man of Match
 - [ ] E63: Lighting
 - [ ] E78: Cone completion score
+
+### Batch 4
+
 - [ ] E93: Lane-aware passing
 - [ ] E108: Offside all receivers
 - [ ] E123: Draw 200 reward
 - [ ] E138: Mystery Man City
+
+### Batch 5
+
 - [ ] E153: Startup slideshow
 - [ ] E168: Goal of Week
 - [ ] E183: Obfuscation normalization
 - [ ] E198: Manager career
+
+### Batch 6
+
 - [ ] E213: Custom World Cup
 - [ ] E228: Skill touch
 - [ ] E243: Seven second idle activation
 - [ ] E258: No forced ads
+
+### Batch 7
+
 - [ ] E273: Goal kick camera
 - [ ] E288: Join friend
 - [ ] E4: Home navigation browser test
 - [ ] E19: Clean sheets
+
+### Batch 8
+
 - [ ] E34: Low effects
 - [ ] E49: Playable custom tournament
 - [ ] E64: Player animations
 - [ ] E79: Squad accuracy
+
+### Batch 9
+
 - [ ] E94: Reverse pass loop prevention
 - [ ] E109: Indirect restart
 - [ ] E124: Loss zero reward
 - [ ] E139: Mystery Arsenal
 
-## Day 21 — Dec 14 (40 items)
+### Batch 10
 
 - [ ] M36: Match/tutorial tracking
 - [ ] M37: Security/RLS
 - [ ] M38: Corner stuck
 - [ ] M39: Overlap
+
+### Batch 11
+
 - [ ] M40: Possession switching
 - [ ] M41: Ball physics
 - [ ] E154: Age setup
 - [ ] E169: News center
+
+### Batch 12
+
 - [ ] E184: Multilingual filter tests
 - [ ] E199: Press conferences
 - [ ] E214: Golden Boot
 - [ ] E229: Tackle touch
+
+### Batch 13
+
 - [ ] E244: Instant manual takeover
 - [ ] E259: No pay to win
 - [ ] E274: Goal kick rules
 - [ ] E289: Trade and sell via coach
+
+### Batch 14
+
 - [ ] E5: Dashboard spacing
 - [ ] E20: Win rate
+
+## Day 24 — Dec 17 (54 items)
+
+### Batch 1
+
 - [ ] E35: Accessibility
 - [ ] E50: Full action remapping
 - [ ] E65: Off-ball marking
 - [ ] E80: Player numbers accuracy
+
+### Batch 2
+
 - [ ] E95: Goal-line keeper collision
 - [ ] E110: Substitution eligibility
 - [ ] E125: Player evolution
 - [ ] E140: Big Five collection
+
+### Batch 3
+
 - [ ] E155: Device selection
 - [ ] E170: Parental controls
 - [ ] E185: False positive tests
 - [ ] E200: Street to Superstar
+
+### Batch 4
+
 - [ ] E215: Golden Glove
 - [ ] E230: Possession adaptive controls
 - [ ] E245: Auto-play settings toggle per later request
 - [ ] E260: Licensed historical assets
+
+### Batch 5
+
 - [ ] E275: Rain
 - [ ] E290: Private multiplayer
 - [ ] E6: Red theme
 - [ ] E21: Kit preview
+
+### Batch 6
+
 - [ ] E36: Goal messages
 - [ ] E51: Mobile pitch overlay physical test
-
-## Day 22 — Dec 15 (40 items)
-
 - [ ] M42: Timer restart
 - [ ] M43: Mobile performance
+
+### Batch 7
+
 - [ ] M44: Attributes/tactics
 - [ ] M45: Joystick acceleration and sprint
 - [ ] M46: Men leagues menu
 - [ ] M47: European leagues
+
+### Batch 8
+
 - [ ] E66: Off-ball space cover
 - [ ] E81: Attribute accuracy
 - [ ] E96: Keeper save-rate balance
 - [ ] E111: Competition substitution limits
+
+### Batch 9
+
 - [ ] E126: Transfer market
 - [ ] E141: Jackpot 2m coins
 - [ ] E156: Feature explanations
 - [ ] E171: Privacy
+
+### Batch 10
+
 - [ ] E186: Generic privacy notice
 - [ ] E201: One Player One Life
 - [ ] E216: Historic matches
 - [ ] E231: Forward support
+
+### Batch 11
+
 - [ ] E246: Player of Tournament
 - [ ] E261: Cloudflare deployment verification
 - [ ] E276: Snow
 - [ ] E291: Split screen
+
+### Batch 12
+
 - [ ] E7: Global club search
 - [ ] E22: Cross league fixture
 - [ ] E37: Coin toss
 - [ ] E52: Local profiles
+
+### Batch 13
+
 - [ ] E67: Support runs
 - [ ] E82: Substitute roster
 - [ ] E97: Shot block acceptance
 - [ ] E112: Player stats continuity
+
+### Batch 14
+
 - [ ] E127: Rating 60–69 pricing
 - [ ] E142: Jackpot 1m tokens
+
+## Day 25 — Dec 18 (54 items)
+
+### Batch 1
+
 - [ ] E157: Spectator prototype
 - [ ] E172: Screen time
 - [ ] E187: No raw secret logs
 - [ ] E202: Rule based coach
+
+### Batch 2
+
 - [ ] E217: Player chemistry
 - [ ] E232: Sideways support
 - [ ] E247: Golden Ball nominees
 - [ ] E262: Browser regression
 
-## Day 23 — Dec 16 (40 items)
+### Batch 3
 
 - [ ] M48: North American leagues
 - [ ] M49: Other continents
 - [ ] M50: Club database
 - [ ] M51: Player database
+
+### Batch 4
+
 - [ ] M52: Kits
 - [ ] M53: League seasons
 - [ ] E277: Time of day
 - [ ] E292: World Cup priority acceptance
+
+### Batch 5
+
 - [ ] E8: Persistent favourites
 - [ ] E23: Random match
 - [ ] E38: Halftime statistics
 - [ ] E53: Preset nicknames
+
+### Batch 6
+
 - [ ] E68: Formation holding
 - [ ] E83: Sponsor accuracy and rights
 - [ ] E98: Full keyboard match
 - [ ] E113: Substitution entry animation
+
+### Batch 7
+
 - [ ] E128: Rating 70–79 pricing
 - [ ] E143: Jackpot 30k gems
 - [ ] E158: Two commentators
 - [ ] E173: Safe chat server filter
+
+### Batch 8
+
 - [ ] E188: Mute
 - [ ] E203: Friends World Cup
 - [ ] E218: Comeback Challenge 0–3 15 minutes
 - [ ] E233: Backward support
+
+### Batch 9
+
 - [ ] E248: Golden Ball rankings
 - [ ] E263: Performance regression
 - [ ] E278: Sprint 3s recovery 2s
 - [ ] E9: Match history
+
+### Batch 10
+
 - [ ] E24: Rematch
 - [ ] E39: Result summary
 - [ ] E54: Clubhouse themes
 - [ ] E69: Swipe penalty aim
+
+### Batch 11
+
 - [ ] E84: Crest accuracy and rights
 - [ ] E99: Full physical touch match
 - [ ] E114: Substitution exit animation
 - [ ] E129: Rating 80–84 pricing
+
+### Batch 12
+
 - [ ] E144: Seasonal events
 - [ ] E159: Original soundtrack
 - [ ] E174: Email blocking
 - [ ] E189: Block
 
-## Day 24 — Dec 17 (40 items)
+### Batch 13
 
 - [ ] M54: Domestic cups
 - [ ] M55: Continental competitions
 - [ ] M56: Women menu
 - [ ] M57: Women leagues
+
+### Batch 14
+
 - [ ] M58: Women clubs
 - [ ] M59: Women players
+
+## Day 26 — Dec 19 (54 items)
+
+### Batch 1
+
 - [ ] E204: Division Rivals
 - [ ] E219: Football Laboratory
 - [ ] E234: Progressive passing
 - [ ] E249: Golden Ball ceremony
+
+### Batch 2
+
 - [ ] E264: Preview branch integration
 - [ ] E279: Penalty swipe curves
 - [ ] E10: Streaks
 - [ ] E25: Recent form
+
+### Batch 3
+
 - [ ] E40: International friendly setup
 - [ ] E55: Draft feedback
 - [ ] E70: Keyboard penalty aim
 - [ ] E85: Home kits all teams
+
+### Batch 4
+
 - [ ] E100: Celebration position visual test
 - [ ] E115: Throw-in verification
 - [ ] E130: Rating 85–89 pricing
 - [ ] E145: Trophy room
+
+### Batch 5
+
 - [ ] E160: Fan chants
 - [ ] E175: Payment data blocking
 - [ ] E190: Report
 - [ ] E205: Pro Clubs
+
+### Batch 6
+
 - [ ] E220: Football Universe custom clubs
 - [ ] E235: Gap finding
 - [ ] E250: Player of Year
 - [ ] E265: Physical iPad testing
+
+### Batch 7
+
 - [ ] E280: Training finish line
 - [ ] E293: Daily quota audit: reconcile missed development days and count previously completed clubs separately
 - [ ] E294: Add 13 clubs per active development day with verified roster and kit coverage
 - [ ] E295: Add three countries per active development day with verified roster and kit coverage
+
+### Batch 8
+
 - [ ] E296: Verify current-season club sponsors and manufacturer metadata
 - [ ] E297: Verify national squad starting XI selection
 - [ ] E298: Verify formation selection including 4-3-3 and 4-4-2
 - [ ] E299: Verify player positions and individual ratings in squad cards
+
+### Batch 9
+
 - [ ] E300: Apply individual pace to movement
 - [ ] E301: Apply individual playmaking to passing
-
-## Day 25 — Dec 18 (40 items)
-
 - [ ] M60: Women kits/models
 - [ ] M61: Women seasons
+
+### Batch 10
+
 - [ ] M62: Women continental
 - [ ] M63: Women international
 - [ ] M64: WC menu
 - [ ] M65: WC country database
+
+### Batch 11
+
 - [ ] E302: Apply individual physical attributes to challenges
 - [ ] E303: Combine team strength independently with selected difficulty
 - [ ] E304: Scale AI pressing by difficulty
 - [ ] E305: Scale AI passing decisions by difficulty
+
+### Batch 12
+
 - [ ] E306: Scale AI movement and finishing by difficulty
 - [ ] E307: Test weak clubs on Legendary difficulty
 - [ ] E308: Prevent instant repeated turnovers after ordinary passes
 - [ ] E309: Prevent instant repeated turnovers after through passes
+
+### Batch 13
+
 - [ ] E310: Prevent instant repeated turnovers after keeper distribution
 - [ ] E311: Provide first-touch control grace
 - [ ] E312: Automatically select suitable outfield defender during opponent attacks
 - [ ] E313: Verify held input prevents idle auto-play activation
+
+### Batch 14
+
 - [ ] E314: Verify seven-second delay from match entry
 - [ ] E315: Verify auto-play intelligent shooting
+
+## Day 27 — Dec 20 (54 items)
+
+### Batch 1
+
 - [ ] E316: Verify auto-play tackling
 - [ ] E317: Resolve conflicting auto-play toggle requirements against latest owner decision
 - [ ] E318: Touch joystick bottom-left placement
 - [ ] E319: Touch PASS button placement
+
+### Batch 2
+
 - [ ] E320: Touch THROUGH button placement
 - [ ] E321: Touch SHOOT button placement
 - [ ] E322: Touch SPRINT and SKILL button placement
 - [ ] E323: Bottom-center radar
+
+### Batch 3
+
 - [ ] E324: Responsive landscape touch layout
 - [ ] E325: Verify direct World Cup home selector
 - [ ] E326: Verify tournament duration selection
 - [ ] E327: Verify random opponent does not interfere with tournament
+
+### Batch 4
+
 - [ ] E328: Verify intro actions mount
 - [ ] E329: Verify settings centre
 - [ ] E330: Verify derby labels
 - [ ] E331: Verify day/night pitch toggle
+
+### Batch 5
+
 - [ ] E332: Verify six mutually exclusive home category panels
 - [ ] E333: Verify difficulty recommendation prototype
 - [ ] E334: Verify derby prototype
 - [ ] E335: Verify match predictions prototype
 
-## Day 26 — Dec 19 (40 items)
+### Batch 6
 
 - [ ] M66: Country selection
 - [ ] M67: National squads
 - [ ] M68: National kits
 - [ ] M69: Group draw
+
+### Batch 7
+
 - [ ] M70: Fixtures
 - [ ] M71: Standings
 - [ ] E336: Verify football IQ question prototype
 - [ ] E337: Verify tunnel preview prototype
+
+### Batch 8
+
 - [ ] E338: Verify virtual ticket prototype
 - [ ] E339: Verify club comparison prototype
 - [ ] E340: Verify manager profile prototype
 - [ ] E341: Verify formation board prototype
+
+### Batch 9
+
 - [ ] E342: Verify match report prototype
 - [ ] E343: Verify goals prototype
 - [ ] E344: Verify random challenge prototype
 - [ ] E345: Verify daily club prototype
+
+### Batch 10
+
 - [ ] E346: Verify Hall of Fame prototype
 - [ ] E347: Verify sample trophy certificate prototype
 - [ ] E348: Verify 50-match history retention
 - [ ] E349: Persist session achievements where appropriate
+
+### Batch 11
+
 - [ ] E350: Verify custom movement letters
 - [ ] E351: Test all starter module functions
 - [ ] E352: Verify penalty shootout scoring and winner
 - [ ] E353: Verify free-kick training mode
+
+### Batch 12
+
 - [ ] E354: Verify training difficulty selection
 - [ ] E355: Verify custom training defender placement
 - [ ] E356: Verify drill challenge sharing only after safety approval
 - [ ] E357: Football Laboratory adjustable gravity
+
+### Batch 13
+
 - [ ] E358: Football Laboratory adjustable ball physics
 - [ ] E359: Football Laboratory adjustable pitch
 - [ ] E360: Custom country flag editor
 - [ ] E361: Custom country kit editor
+
+### Batch 14
+
 - [ ] E362: Custom country anthem using licensed or original audio
 - [ ] E363: Custom country squad editor
+
+## Day 28 — Dec 21 (54 items)
+
+### Batch 1
+
 - [ ] E364: Custom club rivalries
 - [ ] E365: Historical year selector
 - [ ] E366: Historical team selector
 - [ ] E367: One Player One Life academy-to-retirement progression
+
+### Batch 2
+
 - [ ] E368: Referee Mode playable officiating
 - [ ] E369: Referee Mode VAR decisions
-
-## Day 27 — Dec 20 (39 items)
-
 - [ ] M72: Tiebreakers
 - [ ] M73: Best third places
+
+### Batch 3
+
 - [ ] M74: Knockout qualification
 - [ ] M75: Knockout rounds
 - [ ] M76: Extra time/shootouts
 - [ ] M77: Final trophy
+
+### Batch 4
+
 - [ ] E370: Referee Mode card issuance
 - [ ] E371: O-Coach mobile chat layout
 - [ ] E372: O-Coach iPad chat layout
 - [ ] E373: O-Coach emoji buttons
+
+### Batch 5
+
 - [ ] E374: O-Coach conversation history
 - [ ] E375: O-Coach fictional manager personalities
 - [ ] E376: O-Coach squad advice
 - [ ] E377: O-Coach formation advice
+
+### Batch 6
+
 - [ ] E378: O-Coach training advice
 - [ ] E379: O-Coach purchase consultation
 - [ ] E380: O-Coach final owner confirmation for transactions
 - [ ] E381: Transfer market original player card design
+
+### Batch 7
+
 - [ ] E382: Transfer market licensed player photos or approved alternatives
 - [ ] E383: Transfer market card positions
 - [ ] E384: Transfer market card ratings
 - [ ] E385: Transfer market card prices
+
+### Batch 8
+
 - [ ] E386: Transfer market Recommended tab
 - [ ] E387: Transfer market My Players tab
 - [ ] E388: Transfer market Watchlist tab
 - [ ] E389: Transfer market My Orders tab
+
+### Batch 9
+
 - [ ] E390: Transfer market search
 - [ ] E391: Transfer market rating filter
 - [ ] E392: Transfer market position filter
 - [ ] E393: Transfer market league filter
+
+### Batch 10
+
 - [ ] E394: Transfer market price filter
 - [ ] E395: Transfer market sorting
 - [ ] E396: Transfer market buy orders
 - [ ] E397: Transfer market sell orders
+
+### Batch 11
+
 - [ ] E398: Transfer market purchase offers
 - [ ] E399: Transfer market quantities
 - [ ] E400: Transfer market order status
 - [ ] E401: Transfer market market value
+
+### Batch 12
+
 - [ ] E402: Transfer market lowest and highest prices
-
-## Day 28 — Dec 21 (39 items)
-
 - [ ] M78: WC save/load
 - [ ] M79: WC simulation/stats
 - [ ] M80: Cone dribble
+
+### Batch 13
+
 - [ ] M81: Shooting practice
 - [ ] M82: Passing practice
 - [ ] M83: GK practice
 - [ ] E403: Transfer market price history graph
+
+### Batch 14
+
 - [ ] E404: Birthday year range 1950 through current year
 - [ ] E405: Birthday reject future dates
+
+## Day 29 — Dec 22 (54 items)
+
+### Batch 1
+
 - [ ] E406: Birthday annual year range rollover
 - [ ] E407: Recurring New Year event
 - [ ] E408: Card rating cap 99
 - [ ] E409: Card low and premium tiers
+
+### Batch 2
+
 - [ ] E410: Champions League themed card packs proposal review
 - [ ] E411: Earned-only pack upgrades proposal review
 - [ ] E412: Transparent pack odds and no paid random chances
 - [ ] E413: Store guaranteed-item proposal review only; no real-money implementation without approval
+
+### Batch 3
+
 - [ ] E414: Big Five free gameplay token acquisition
 - [ ] E415: Big Five distinct-token collection area
 - [ ] E416: Big Five rarity proposal review without changing approved odds or rewards
 - [ ] E417: Big Five five-token floating cinematic
+
+### Batch 4
+
 - [ ] E418: Big Five crystal fusion cinematic
 - [ ] E419: Big Five golden key cinematic
 - [ ] E420: Big Five treasure chest cinematic
 - [ ] E421: Big Five revised reward proposal review; preserve approved rewards
+
+### Batch 5
+
 - [ ] E422: Ultimate 99 OVR card tier proposal review
 - [ ] E423: Position-aware ratings based on verified performances
 - [ ] E424: Animated seasonal cards
 - [ ] E425: Winter event
+
+### Batch 6
+
 - [ ] E426: Summer event
 - [ ] E427: Lunar New Year event
 - [ ] E428: Ramadan event
 - [ ] E429: Eid event
+
+### Batch 7
+
 - [ ] E430: Christmas event
 - [ ] E431: Easter event
 - [ ] E432: World Cup seasonal event
 - [ ] E433: World Cup event free national player access proposal review
+
+### Batch 8
+
 - [ ] E434: Home soundtrack licensing and owner approval
 - [ ] E435: Home soundtrack start after permitted interaction
-
-## Day 29 — Dec 22 (39 items)
-
 - [ ] M84: Standalone penalties
 - [ ] M85: Stadium
+
+### Batch 9
+
 - [ ] M86: Pitch/camera
 - [ ] M87: Weather/commentary/crowd
 - [ ] M88: Restarts
 - [ ] M89: Referee/discipline
+
+### Batch 10
+
 - [ ] E436: Home soundtrack sequential playback
 - [ ] E437: Home soundtrack loop
 - [ ] E438: Home soundtrack pause during matches
 - [ ] E439: Home soundtrack resume on return home
+
+### Batch 11
+
 - [ ] E440: Home soundtrack volume
 - [ ] E441: Home soundtrack mute
 - [ ] E442: Home soundtrack skip
 - [ ] E443: Verify YouTube playlist shortcut
+
+### Batch 12
+
 - [ ] E444: Team-specific original or licensed goal audio
 - [ ] E445: Verify full-time OK closes overlay permanently
 - [ ] E446: Verify highlights visible in native fullscreen
 - [ ] E447: Verify highlights length scales with goals
+
+### Batch 13
+
 - [ ] E448: Verify goal celebration cannot be interrupted by pause
 - [ ] E449: Verify goal celebration cannot be interrupted by substitution
 - [ ] E450: Verify no duplicate goal scoring
 - [ ] E451: Verify keeper contact excludes ball beyond goal line
+
+### Batch 14
+
 - [ ] E452: Verify emergency goalkeeper after red card
 - [ ] E453: Verify second yellow dismissal
+
+## Day 30 — Dec 23 (54 items)
+
+### Batch 1
+
 - [ ] E454: Verify clean tackles do not trigger fouls
 - [ ] E455: Verify referee whistle and card animations
 - [ ] E456: Verify opponent free-kick AI
 - [ ] E457: Verify dismissed player tunnel walk-off
+
+### Batch 2
+
 - [ ] E458: Verify corner kick restart
 - [ ] E459: Verify ball rolling rather than teleporting on passes
 - [ ] E460: Verify ball flight on shots
 - [ ] E461: Verify player leg animation without glitches
+
+### Batch 3
+
 - [ ] E462: Verify players do not respawn beside controlled player
 - [ ] E463: Verify stadium goal dimensions
 - [ ] E464: Verify penalty area arcs
 - [ ] E465: Verify camera behind goalkeeper on goal kicks
+
+### Batch 4
+
 - [ ] E466: Verify training behind-player camera
 - [ ] E467: Verify training course end net
 - [ ] E468: Verify training finish message
-
-## Day 30 — Dec 23 (39 items)
-
 - [ ] M90: Squad/tactics
+
+### Batch 5
+
 - [ ] M91: Auto-play/local two-player
 - [ ] M92: Historical/international modes
 - [ ] M93: Friends/online/AI coach
 - [ ] M94: Testing
+
+### Batch 6
+
 - [ ] M95: Deployment
 - [ ] E469: Verify juggling controls
 - [ ] E470: Verify stamina recovery
 - [ ] E471: Verify match difficulty selection
+
+### Batch 7
+
 - [ ] E472: Verify match duration selector
 - [ ] E473: Verify national tournament progress survives refresh
 - [ ] E474: Verify World Cup draw seeding
 - [ ] E475: Verify knockout ties resolve without forced replay
+
+### Batch 8
+
 - [ ] E476: Verify match statistics survive player-count changes
 - [ ] E477: Verify 48-country tournament format
 - [ ] E478: Verify Nations League mode
 - [ ] E479: Verify all requested men's leagues including MLS and Canadian Premier League
+
+### Batch 9
+
 - [ ] E480: Verify Champions League competition
 - [ ] E481: Verify Europa League competition
 - [ ] E482: Verify Conference League competition
 - [ ] E483: Verify women's Champions League
+
+### Batch 10
+
 - [ ] E484: Verify club home and away kit selection on pitch
 - [ ] E485: Verify backup and recovery documentation
 - [ ] E486: Verify original O-Football slogan: Your club, your journey
 - [ ] E487: Verify browser cache version and production build match
+
+### Batch 11
+
 - [ ] E488: Verify mobile fullscreen exit control
 - [ ] E489: Verify desktop fullscreen fallback exit control
 - [ ] E490: Verify replay pause restoration
 - [ ] E491: Verify physical device swipe curve input
+
+### Batch 12
+
 - [ ] E492: Verify goal and assist stats across tournament matches
 - [ ] E493: Verify goalkeeper practice difficulty and score
 - [ ] E494: Verify no credentials or personal data in repository
 - [ ] E495: Verify safe chat bypass attempts
+
+### Batch 13
+
 - [ ] E496: Verify safe chat rejection before delivery
 - [ ] E497: Verify safe chat recipient never sees blocked message
 - [ ] E498: Verify safe chat sender notice never echoes secrets
 - [ ] E499: Verify controller mapping and disconnect recovery
+
+### Batch 14
+
 - [ ] E500: Verify full match on lower-end hardware
 - [ ] E501: Verify final owner gameplay acceptance
 
