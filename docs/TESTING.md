@@ -1,2 +1,16 @@
 # Testing
 Run `node --test tests/*.test.mjs` with Node 20+. Serve root with `python -m http.server 8000`. Open browser console, navigate menu, choose league/club/kits/lineup, start match, verify movement, pass, shoot, tackle, pause and restart. Record device/browser and failures. No runtime results recorded yet.
+
+## Day 19 combined regression
+
+Serve the repository with `python -m http.server 8081`. Install Python Playwright and system Chromium. Run these from the repository root.
+
+- `node --test tests/*.test.mjs` covers schedules, standings, economy, input, calendar and messaging policy.
+- `python tests/session1.py` covers classic matches. `python tests/session2.py` requires WebGL and writes the four-style portrait to /tmp/hairstyles.png.
+- `python tests/day19.py` exercises match events, a saved league, simulated controller and accelerated match states. It explicitly opens the deferred birthday preview with `/?birthday-preview`.
+- `python tests/touch.py` starts from a portrait rotation prompt and a small landscape viewport. It taps through Club Hub, Football Universe and kickoff in Chromium emulation.
+- `python tests/full_match.py` plays a three-minute classic match using keyboard actions and the live clock. Allow six minutes for stoppages and celebrations.
+
+### Hardware acceptance still required
+
+On physical iOS Safari and Android Chrome, record device, OS and browser. Check rotation, safe areas and multi-touch stick plus sprint/pass. Play through halftime, resume after backgrounding, and check score retention, touch release, substitutions and final results in classic and 3D. Record observed performance. On a standard gamepad test A/B/X, trigger, D-pad, both stick axes, pause, unplug during a charge and reconnect. Do not use simulated inputs as evidence of physical device acceptance.

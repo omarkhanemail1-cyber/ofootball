@@ -1,0 +1,31 @@
+"""Touch emulation, not physical hardware acceptance. Serve on 8081."""
+from shutil import which
+from playwright.sync_api import sync_playwright
+
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(executable_path=which('chromium'))
+    for width,height in [(390,844),(740,360)]:
+        page=browser.new_page(viewport={'width':width,'height':height},has_touch=True,is_mobile=True)
+        page.set_default_timeout(5000)
+        errors=[]
+        page.on('pageerror',lambda e:errors.append(str(e)))
+        page.goto('http://localhost:8081')
+        page.evaluate("ofWelcome.style.display='none';show('home')")
+        page.get_by_text('Switch 3D / classic',exact=True).evaluate('b=>b.click()')
+        if width<height:
+            assert page.locator("#ofRotateGate").is_visible()
+            page.set_viewport_size({"width":height,"height":width})
+            page.locator("#ofRotateGate").wait_for(state="hidden")
+        page.locator('[data-category="3"]').tap()
+        page.locator('#universe > summary').tap()
+        page.locator('#universe input[value="Barcelona"]').tap()
+        page.locator('#universe input[value="Real Madrid"]').tap()
+        page.get_by_role('button',name='Create league',exact=True).tap()
+        page.get_by_role('button',name='Play next fixture',exact=True).tap()
+        page.wait_for_function('kickoffSide==="home" && performance.now()>=kickoffAt')
+        page.locator('#ofTouchOverlay').get_by_role('button',name='Pass',exact=True).tap()
+        page.wait_for_function('!kickoffSide && !flight && activePlayer!==9')
+        assert not errors,errors
+        print(width,height,'passed',flush=True)
+        page.close()
+    browser.close()
