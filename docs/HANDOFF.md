@@ -65,3 +65,7 @@ Use the [seven-day schedule](SEVEN_DAY_PLAN.md) alongside the existing 30-day ro
 
 ## Day 19 Session 1 — Dec 13
 Code and targeted checks completed for M1–M7, E11, E26, E41 in 561ab92 and 87ad532 (index.html, src/game.js, src/day3.js, tests/session1.py). Final acceptance remains open for those IDs. See STATUS.md for test limits and DEVELOPMENT_PLAN.md for tracking. Next session only on request — E56, E71, E86, E101, E116, E131, E146, E161, E176, E191.
+
+## Day 19 Session 2 — Dec 13
+57087f9 changed index.html, src/{game,day3,stadium3d}.js, assets/vendor/three and tests/session{1,2}.py. Targeted checks completed for E56, E71, E86, E101, E116, E131, E146 and E161. df11099 added src/online/message-policy.mjs, updated its README and added tests/session2.test.mjs. E176/E191 await server enforcement. See STATUS.md for remaining acceptance and DEVELOPMENT_PLAN.md for tracking.
+Next on request — E206, E221, E236, E251, E266, E281, E12, E27, E42, E57.

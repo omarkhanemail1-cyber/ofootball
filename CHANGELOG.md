@@ -95,3 +95,6 @@ E116/E131: imported existing src/systems/economy.mjs into index.html and connect
 
 ## 2026-12-13 — Day 19 Session 1
 Restored goalkeeper tracking and defensive marking in the running match. Reassign defenders on carrier and lineup changes and clear assignments between matches. Added Chromium coverage for all ten session items.
+
+## 2026-12-13 — Day 19 Session 2
+Bundled MIT Three.js locally, added missing buzz and fade meshes, preserved national away colors, and saved starting XIs for the expanded roster editor. Completed matches now credit local O-Coins at existing rates. Added browser regression tests and a private-by-default messaging policy. Online chat remains disabled.
