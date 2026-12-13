@@ -1580,6 +1580,19 @@ supportAI=function(dt){
  const primary=candidates[0],cover=candidates[1];
  if(primary)chase(primary.i,ballPos.x,ballPos.y,dt*.45);
  if(cover)chase(cover.i,pressureClamp(carrier.x+dir*5,3,97),pressureClamp(carrier.y+(cover.p.y<carrier.y?-4:4),4,96),dt*.35);
+ const goalX=side==="home"?0:100;
+ const outlets=players.filter(p=>p.team!==side&&!p.dismissed&&p!==carrier).sort((a,b)=>Math.hypot(a.x-carrier.x,a.y-carrier.y)-Math.hypot(b.x-carrier.x,b.y-carrier.y));
+ candidates.slice(2,5).forEach((o,j)=>{
+  const target=outlets[j];if(!target)return;
+  chase(o.i,pressureClamp(target.x+(goalX-target.x)*.12,3,97),pressureClamp(target.y,4,96),dt*.55);
+ });
+ const ki=side==="home"?0:11,k=players[ki];
+ if(k&&!k.dismissed&&ki!==activePlayer){
+  const depth=Math.abs(carrier.x-goalX),advance=Math.min(7,Math.max(0,(30-depth)*.22));
+  const targetX=goalX-dir*(4+advance);
+  const targetY=pressureClamp(50+(carrier.y-50)*(depth<18?.65:.35),43,57);
+  chase(ki,targetX,targetY,dt*.85);
+ }
 };
 
 /* Day 16 batch 2: protect dead-ball states at action entry points. */
