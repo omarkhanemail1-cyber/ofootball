@@ -1115,7 +1115,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInter
 const batch1SwitchControl=updateControl;
 updateControl=function(now){const previous=activePlayer;const result=batch1SwitchControl(now);if(previous!==activePlayer){vx=vy=0;}return result;};
 const batch1ResetState=resetMatch;
-resetMatch=function(){b3ManualUntil=0;motionUntil.clear();pressureSide='';pressureOrder=[];pressureAt=0;nextSkill=0;skillDirection=1;return batch1ResetState();};
+resetMatch=function(){b3ManualUntil=0;motionUntil.clear();markingState.side=null;markingState.press=-1;markingState.pairs.clear();nextSkill=0;skillDirection=1;return batch1ResetState();};
 
 /* Day 6: directional feints with cooldown and physical ball displacement. */
 function performDay6Skill(){const p=players[activePlayer],now=performance.now();if(!p||activePlayer===0||paused||flight||restartMode||kickoffSide||possession!=='home'||distanceToBall(p)>2.8||now<nextSkill||stamina<8)return;nextSkill=now+850;const dx=Number(aim[0])||0,dy=Number(aim[1])||0,len=Math.hypot(dx,dy)||1;const side=skillDirection;skillDirection=-side;const x=Math.max(2,Math.min(98,p.x+dx/len*1.2-dy/len*side*.9)),y=Math.max(3,Math.min(97,p.y+dy/len*1.2+dx/len*side*1.5));if(players.slice(11).some(q=>Math.hypot(q.x-x,q.y-y)<.8)){say("Skill blocked — try another direction");return;}place(activePlayer,x,y);moveBall(x+dx/len*.65,y+dy/len*.65);stamina=Math.max(0,stamina-5);controlGrace=now+300;animateMove(activePlayer,'ofFeint');say('Quick directional feint!');}
