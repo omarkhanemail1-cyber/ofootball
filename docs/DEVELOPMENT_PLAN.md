@@ -2,7 +2,7 @@
 
 Rescheduled December 12, 2026 at owner request, starting today. Days 16–18 are retired as scheduling slots, not erased. All 596 unique checklist IDs are retained and redistributed over Dec 12–23, keeping the original deadline. Eight days have 50 items and four have 49. Counts are equal within one item, not equal effort. Work in batches of four, with a final smaller batch each day.
 
-All items remain unchecked pending acceptance. STATUS.md records source progress on 15 Day 16 items; verify existing code and complete only missing work, do not redo or count it twice. Preserve all existing rules, approved economy, World Cup priority, safety prerequisites, and final release gate on Day 30. Dependencies override calendar order when necessary; move items explicitly and retain IDs. No gameplay code changed. Original master task wording remains unverified as noted in the previous plan. Proposal reviews do not authorize implementation of unapproved changes.
+Items remain unchecked until the relevant acceptance checks pass. STATUS.md records source progress on 15 Day 16 items; verify existing code and complete only missing work, do not redo or count it twice. Preserve all existing rules, approved economy, World Cup priority, safety prerequisites, and final release gate on Day 30. Dependencies override calendar order when necessary; move items explicitly and retain IDs. No gameplay code changed. Original master task wording remains unverified as noted in the previous plan. Proposal reviews do not authorize implementation of unapproved changes.
 
 | Day | Date | Items |
 |---|---|---:|
@@ -22,6 +22,8 @@ All items remain unchecked pending acceptance. STATUS.md records source progress
 ## Day 19 — Dec 12 (50 items)
 Session 1 (M1–M7, E11, E26, E41) passed targeted classic browser checks on Dec 13. See STATUS.md for scope. Leave acceptance unchecked pending full gameplay verification.
 Session 2 (E56, E71, E86, E101, E116, E131, E146, E161, E176, E191) has targeted tests in STATUS.md. Online safeguards are isolated pending backend integration. Acceptance remains open.
+
+Sessions 3–5 (21–50) ran together Dec 13. Checked items passed the scoped tests in STATUS.md. E206 and E266 need hardware, E177 and E192 need backend integration, and E207 stays in preview until release.
 
 ### Batch 1
 
@@ -61,56 +63,56 @@ Session 2 (E56, E71, E86, E101, E116, E131, E146, E161, E176, E191) has targeted
 ### Batch 6
 
 - [ ] E206: Controller compatibility
-- [ ] E221: Football Universe custom leagues
-- [ ] E236: Dribbling AI
-- [ ] E251: Goals award tracking
+- [x] E221: Football Universe custom leagues
+- [x] E236: Dribbling AI
+- [x] E251: Goals award tracking
 
 ### Batch 7
 
 - [ ] E266: Physical phone testing
-- [ ] E281: Training scoreboard
-- [ ] E12: Quick Barca Madrid match
-- [ ] E27: Session challenges
+- [x] E281: Training scoreboard
+- [x] E12: Quick Barca Madrid match
+- [x] E27: Session challenges
 
 ### Batch 8
 
-- [ ] E42: Captain
-- [ ] E57: Matchday Extras tile
-- [ ] E72: Penalty direction
-- [ ] E87: Kit contrast test
+- [x] E42: Captain
+- [x] E57: Matchday Extras tile
+- [x] E72: Penalty direction
+- [x] E87: Kit contrast test
 
 ### Batch 9
 
-- [ ] E102: Halftime gameplay lock
-- [ ] E117: Standings module integration
-- [ ] E132: Rating 95–99 pricing
-- [ ] E147: Stadium upgrades
+- [x] E102: Halftime gameplay lock
+- [x] E117: Standings module integration
+- [x] E132: Rating 95–99 pricing
+- [x] E147: Stadium upgrades
 
 ### Batch 10
 
-- [ ] E162: Last minute drama
+- [x] E162: Last minute drama
 - [ ] E177: Verification code blocking
 - [ ] E192: Fail closed chat
 - [ ] E207: Birthday selector valid dates
 
 ### Batch 11
 
-- [ ] M8: Hairstyles
-- [ ] M9: Halftime
-- [ ] M10: Second half kickoff
-- [ ] M11: VAR
+- [x] M8: Hairstyles
+- [x] M9: Halftime
+- [x] M10: Second half kickoff
+- [x] M11: VAR
 
 ### Batch 12
 
-- [ ] M12: Match penalties
-- [ ] M13: Offside
-- [ ] M14: Substitutions
-- [ ] E222: Create Your Own Country
+- [x] M12: Match penalties
+- [x] M13: Offside
+- [x] M14: Substitutions
+- [x] E222: Create Your Own Country
 
 ### Batch 13
 
-- [ ] E237: Tiki-Taka triangles
-- [ ] E252: Assists award tracking
+- [x] E237: Tiki-Taka triangles
+- [x] E252: Assists award tracking
 
 ## Day 20 — Dec 13 (50 items)
 

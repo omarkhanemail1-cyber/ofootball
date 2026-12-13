@@ -98,3 +98,6 @@ Restored goalkeeper tracking and defensive marking in the running match. Reassig
 
 ## 2026-12-13 — Day 19 Session 2
 Bundled MIT Three.js locally, added missing buzz and fade meshes, preserved national away colors, and saved starting XIs for the expanded roster editor. Completed matches now credit local O-Coins at existing rates. Added browser regression tests and a private-by-default messaging policy. Online chat remains disabled.
+
+## 2026-12-13 — Day 19 tasks 21–50
+Added local custom leagues and countries, shared standings, controller support, kit contrast selection, stadium options and training scores. Improved short passing, dribbling, assist and substitute attribution, captain display, penalty aim and halftime locks. Added fail-closed preset checks and an opt-in date selector preview. Free text remains disabled. Prices and rewards are unchanged.
