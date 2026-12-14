@@ -1,6 +1,6 @@
 # Optional account service
 
-The static game stays playable as a guest. Local progress, transfers, dates and leaderboards never enter the account service. No multiplayer chat is enabled.
+The static game stays playable as a guest. Local progress, transfers, dates and leaderboards never enter the account service. Live messaging is disabled by default.
 
 ## Hosting
 
@@ -16,6 +16,8 @@ Each configured provider appears under My Profile → Sign in and privacy. Uncon
 
 ## Messaging boundary
 
-The default server omits messaging dependencies and rejects every send. The test harness supplies trusted permissions, a moderator and an in-memory delivery sink to exercise the server route. A future multiplayer integration must authenticate both participants, bind the recipient to the match, enforce blocks and parental controls, and recheck authorization at delivery. No client may choose its own permission level. Only exact preset identifiers are accepted. Free text, addresses, phone numbers, passwords and verification codes have no accepted representation. Errors and moderation timeout deny delivery. Never log a rejected message.
+Without OF_MATCH_ROSTER the server rejects all sends. For private preset delivery, a trusted match server must write a small JSON file outside the public root. Configure OF_MATCH_ROSTER with its absolute path. Do not accept uploaded rosters or store these files in Git. Use a single service instance. Each key is the account HMAC computed by the account service. Each value contains a unique match id in id, the reciprocal account HMAC in opponent, ends as a Unix timestamp in milliseconds, blocked and muted as false, and parentalApproval and presetMessages as true. Only a trusted authority can establish these permissions. Refresh atomically on any change. Keep public delivery off pending live account and safety approval.
+
+The server rechecks both sides at send and receipt. A change of pairing during moderation denies sending. POST /api/preset accepts a single preset ID. POST /api/inbox reads the most recent phrase once, for up to ten seconds. A two-second sender cooldown limits repeated sends. The UI polls only while the profile and phrases panels are open and the document is visible. No match authority is deployed by this repository. No client may choose its own permission level. Only exact preset identifiers are accepted. Free text, addresses, phone numbers, passwords and verification codes have no accepted representation. Errors and moderation timeout deny delivery. Never log a rejected message.
 
 Use `node --test tests/accounts.test.mjs tests/day19.test.mjs tests/session2.test.mjs` to exercise callbacks, privacy defaults and policy failure. Test identity tokens are locally signed with an ephemeral private key. No provider account or messaging service is contacted.

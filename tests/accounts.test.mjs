@@ -2,6 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {generateKeyPairSync,sign} from 'node:crypto';
+import {matchPhrases} from '../src/online/match-phrases.mjs';
+import {createHmac} from 'node:crypto';
 import {accounts} from '../src/online/accounts.mjs';
 
 const origin='https://game.example';
@@ -10,19 +12,26 @@ const encode=v=>Buffer.from(JSON.stringify(v)).toString('base64url');
 for(const provider of ['google','apple'])test(provider+' callback, private session, preset gate and logout',async t=>{
   const apple=provider==='apple',issuer=apple?'https://appleid.apple.com':'https://accounts.google.com';
   let nonce,broken=false,blocked=false;
-  const deliveries=[];
+  let subject='private';
   const fetcher=async(url,{body})=>{
     if(!body)return Response.json({keys:[{...publicKey.export({format:'jwk'}),kid:'test'}]});
     assert.equal(body.get('code'),'fixture');
     const now=Math.floor(Date.now()/1000);
-    const data=encode({alg:'RS256',kid:'test'})+'.'+encode({iss:issuer,sub:'private',aud:'client',
+    const data=encode({alg:'RS256',kid:'test'})+'.'+encode({iss:issuer,sub:subject,aud:'client',
       exp:now+60,iat:now,nonce:broken?'invalid':nonce});
     return Response.json({id_token:data+'.'+sign('RSA-SHA256',Buffer.from(data),privateKey).toString('base64url')});
   };
-  const profile={presetMessages:true};
-  const handler=accounts({origin,secret:'x'.repeat(32),clients:{[provider]:{id:'client',secret:'test'}},fetcher,
-    permissions:async()=>({blocked,sender:profile,recipient:profile}),moderate:async()=>true,
-    deliver:async(_,text)=>deliveries.push(text)});
+  const secret='x'.repeat(32);
+  const uid=id=>createHmac('sha256',secret).update(provider+':'+id).digest('hex');
+  const phrases=matchPhrases({
+    membership(account){
+      const opponent=account===uid('private')?'other':account===uid('other')?'private':null;
+      if(opponent)return {id:'test',opponent:uid(opponent),ends:Date.now()+10000,
+        parentalApproval:true,presetMessages:true,blocked,muted:false};
+    },
+    moderate:async()=>true
+  });
+  const handler=accounts({origin,secret,clients:{[provider]:{id:'client',secret:'test'}},fetcher,phrases});
   const server=createServer(handler);
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   t.after(()=>server.close());
@@ -52,8 +61,62 @@ for(const provider of ['google','apple'])test(provider+' callback, private sessi
     assert.equal((await send(text)).status,403);
   blocked=true;assert.equal((await send('nice-pass')).status,403);
   blocked=false;assert.equal((await send('nice-pass')).status,200);
-  assert.deepEqual(deliveries,['Nice pass!']);
+  async function inbox(cookie){
+    return (await request('inbox',{method:'POST',headers:{origin,cookie}})).json();
+  }
+  subject='outsider';
+  assert.deepEqual(await inbox(cookie(await login())),{});
+  subject='other';
+  const recipient=cookie(await login());
+  assert.deepEqual(await inbox(recipient),{text:'Nice pass!'});
+  assert.deepEqual(await inbox(recipient),{text:null});
+  assert.equal((await request('preset',{method:'POST',headers:{origin,cookie:recipient},body:'good-game'})).status,200);
+  assert.deepEqual(await inbox(headers.cookie),{text:'Good game!'});
   assert.equal((await request('logout',{method:'POST',headers})).status,200);
   assert.equal((await session()).signedIn,null);
   assert.equal((await send('nice-pass')).status,403);
+});
+
+test('recheck consent, opponent and match lifetime at send and receipt',async()=>{
+ let time=1,approval=true,matchId=1;
+ const chat=matchPhrases({now:()=>time,membership:account=>({id:matchId,opponent:account==='a'?'b':'a',
+  ends:30000,blocked:false,muted:false,parentalApproval:approval,presetMessages:true}),moderate:async()=>true});
+ const send=()=>chat.send('a','good-game',()=>true);
+ const pending=send();matchId++;
+ assert.equal(await pending,false);
+ assert.equal(await send(),true);
+ assert.equal(await send(),false);
+ approval=false;
+ assert.equal(chat.read('b'),null);
+ time+=3000;
+ assert.equal(await send(),false);
+ approval=true;
+ assert.equal(await send(),true);
+ time+=11000;
+ assert.equal(chat.read('b'),null);
+ time=30001;
+ assert.equal(await send(),false);
+});
+
+import {rosterPhrases} from '../src/online/roster.mjs';
+import {mkdtempSync,writeFileSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+test('trusted match file enables paired delivery and fails closed on loss of permissions',async t=>{
+ const dir=mkdtempSync(join(tmpdir(),'match-test-'));
+ t.after(()=>rmSync(dir,{recursive:true,force:true}));
+ const path=join(dir,'roster.json'),a='a'.repeat(64),b='b'.repeat(64);
+ const chat=rosterPhrases(path);
+ assert.equal(chat.available(a),false);
+ const member={id:'unit',ends:Date.now()+60000,blocked:false,muted:false,parentalApproval:true,presetMessages:true};
+ const roster={[a]:{...member,opponent:b},[b]:{...member,opponent:a}};
+ writeFileSync(path,JSON.stringify(roster));
+ assert.equal(await chat.send(a,'nice-pass',()=>true),true);
+ assert.equal(chat.read(b),'Nice pass!');
+ assert.equal(await chat.send(b,'good-game',()=>true),true);
+ roster[a].blocked=true;
+ writeFileSync(path,JSON.stringify(roster));
+ assert.equal(chat.read(a),null);
+ writeFileSync(path,'invalid');
+ assert.equal(chat.available(b),false);
 });

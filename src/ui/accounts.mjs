@@ -17,7 +17,7 @@ export async function accountPanel({section,add,button}){
   try{
     const r=await fetch('/api/session',{cache:'no-store'});
     if(!r.ok)throw Error();
-    const {signedIn,providers,presets}=await r.json();
+    const {signedIn,providers}=await r.json();
     if(!providers?.length)throw Error();
     if(signedIn){
       status.textContent='Signed in with '+(signedIn==='apple'?'Apple':'Google');
@@ -27,10 +27,37 @@ export async function accountPanel({section,add,button}){
           location.reload();
         }catch{status.textContent='Sign-out failed. Try again.';}
       });
-      if(presets===true){
-        response.textContent='Choose a preset phrase';
-        for(const b of controls)b.disabled=false;
+      const received=add(phrases,'output');
+      received.setAttribute('aria-live','polite');
+      let timer,version=0;
+      async function receive(epoch){
+        try{
+          const r=await fetch('/api/inbox',{method:'POST'});
+          if(!r.ok)throw Error();
+          const {text}=await r.json();
+          if(epoch!==version)return;
+          if(controls[0].disabled)response.textContent='Choose a preset phrase';
+          for(const b of controls)b.disabled=false;
+          if(presetList.some(p=>p.text===text))received.textContent=text;
+          timer=setTimeout(()=>receive(epoch),1500);
+        }catch{
+          if(epoch!==version)return;
+          for(const b of controls)b.disabled=true;
+          received.textContent='';
+          response.textContent='No permitted match. Reopen to check again.';
+        }
       }
+      function refresh(){
+        clearTimeout(timer);
+        version++;
+        received.textContent='';
+        for(const b of controls)b.disabled=true;
+        if(panel.open&&phrases.open&&!document.hidden)receive(version);
+      }
+      panel.addEventListener('toggle',refresh);
+      phrases.addEventListener('toggle',refresh);
+      document.addEventListener('visibilitychange',refresh);
+      refresh();
     }else for(const provider of ['google','apple']){
       if(providers.includes(provider))button(panel,'Sign in with '+(provider==='apple'?'Apple':'Google'),()=>{
         location.assign('/api/login/'+provider);

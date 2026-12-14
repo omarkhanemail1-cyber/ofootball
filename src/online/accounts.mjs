@@ -1,6 +1,6 @@
 // Node-only companion service. Mount behind HTTPS on the same origin as the game.
 import {randomBytes,createHash,createPublicKey,verify,createHmac} from 'node:crypto';
-import {authorizePreset} from './message-policy.mjs';
+
 
 const providers={
  google:{issuer:'https://accounts.google.com',authorize:'https://accounts.google.com/o/oauth2/v2/auth',
@@ -38,7 +38,7 @@ async function subject(provider,clientId,nonce,token,fetcher){
  return c.sub;
 }
 
-export function accounts({origin,clients,secret,fetcher=fetch,permissions,moderate,deliver}){
+export function accounts({origin,clients,secret,fetcher=fetch,phrases}){
  if(!secret||secret.length<32||new URL(origin).origin!==origin||!origin.startsWith('https://'))
   throw Error('Configure an HTTPS origin and a private session secret of at least 32 characters.');
  const pending=new Map(),sessions=new Map();
@@ -57,7 +57,7 @@ export function accounts({origin,clients,secret,fetcher=fetch,permissions,modera
    const url=new URL(req.url,origin),path=url.pathname;
    const sessionId=readCookie(req,'session'),user=sessions.get(sessionId);
    if(req.method==='GET'&&path==='/api/session')
-    return send(200,{providers:enabled,signedIn:user?.provider||null,presets:!!(user&&permissions&&moderate&&deliver)});
+    return send(200,{providers:enabled,signedIn:user?.provider||null,presets:!!(user&&phrases?.available(user.account))});
    const [,api,action,name]=path.split('/');
    if(api==='api'&&enabled.includes(name)&&['login','callback'].includes(action)){
     const provider=providers[name],client=clients[name],callback=origin+'/api/callback/'+name;
@@ -103,13 +103,17 @@ export function accounts({origin,clients,secret,fetcher=fetch,permissions,modera
     res.setHeader('Set-Cookie',cookie('session','',0));
     return send(200);
    }
-   if(path==='/api/preset'&&permissions&&moderate&&deliver){
+   if(path==='/api/inbox'&&phrases){
+    const text=phrases.read(user.account);
+    if(!phrases.available(user.account))return send(403);
+    return send(200,{text});
+   }
+   if(path==='/api/preset'&&phrases){
     // Reject any payload other than a canonical preset identifier.
     let raw='';
     for await(const chunk of req){raw+=chunk;if(raw.length>32)return send(403);}
-    const message=await authorizePreset(raw,()=>permissions(user.account),moderate);
-    if(!message.ok||sessions.get(sessionId)!==user||user.until<=Date.now())return send(403);
-    await deliver(user.account,message.text);
+    const active=()=>sessions.get(sessionId)===user&&user.until>Date.now();
+    if(!await phrases.send(user.account,raw,active))return send(403);
     return send(200,{sent:true});
    }
    return send(403);
