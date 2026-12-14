@@ -77,3 +77,6 @@ Next scheduled Day 20 IDs on request — E267, E282, E13, E28, E43, E58, E73, E8
 ## Day 20 — Dec 14
 229023f adds scripts/accounts.mjs, src/online/{accounts.mjs,message-policy.mjs,README.md}, src/ui/accounts.mjs and tests/accounts.test.mjs. ddc2fa0 updates index.html, src/{day3,extra-prototypes,game,stadium3d}.js, src/systems/{leaderboard,transfers}.mjs, src/ui/{matchday.mjs,replays.js,stadium-builder.mjs,studio.mjs} and tests/day20*. See STATUS.md for all 48 accepted IDs and TESTING.md for verification. E206, E266, E267, E283, E284, E193 and E207 stay open. Do not enable live messaging or collect birthdays.
 Next scheduled IDs on request — E60, E75, E90, E105, E120, E135, E150, E165, E180, E195.
+
+## Seven-item follow-up
+62dc7b0 added tests/keyboard.py and .github/workflows/windows-keyboard.yml. 00dfd5b changed scripts/accounts.mjs, src/online/{accounts,match-phrases,roster}.mjs, src/online/README.md, src/ui/accounts.mjs and tests/{accounts.test.mjs,phrases.py}. Windows keyboard and local paired phrases passed. Keep public delivery off. Preview 15f929e contains calendar code and tests only on day30-calendar-preview. E206, E266, E207 release, E283 and E284 remain open. The Day 21 queue has not started.

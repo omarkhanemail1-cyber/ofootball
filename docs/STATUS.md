@@ -140,3 +140,11 @@ Code fc56959 and 5ba41fc, tests 1d67b39. 25 items passed the scoped checks below
 ### Stadium design
 
 Club Hub → Stadium builder gives a plan view of the seating bowl, lighting and canopy around the fixed pitch. The preview can be reset without altering the active stadium. Apply saves colours and the existing upgrade choice locally and updates the live meshes. No capacity, cost, match physics or currency changes.
+
+## Seven-item follow-up — Dec 14
+
+E267 passed in [Windows Chrome on GitHub Actions](https://github.com/omarkhanemail1-cyber/ofootball/actions/runs/49201472079), Chrome 158.0.8127.108. Commit 62dc7b0 checked countdown, passing, combined movement, sprint, blur cleanup, fullscreen exit and shooting.
+
+E193 passed scoped local delivery in 00dfd5b. Two authenticated test players exchanged preset phrases over HTTP with locally signed identity fixtures. Browser controls passed against local responses. Tests checked outsider denial, permission revocation, expiry, rate limiting and roster failures. No public service was enabled. Live use still depends on verified accounts and a trusted match host. All 21 Node tests passed.
+
+Five remain open. E207 is implemented on day30-calendar-preview at 15f929e. DD/YYYY/MM options start at 1950, cap at today and clear invalid selections. Calendar unit tests and both Day 19 and Day 20 browser checks passed there. Keep the release separate until Day 30 per the owner decision. E206 and E266 require a physical controller and phone. E283 and E284 need the providers' registered HTTPS callbacks and live credentials. The current Linux workspace has none of those devices or provider configuration. GitHub denied access to repository secret metadata.

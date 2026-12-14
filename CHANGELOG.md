@@ -104,3 +104,6 @@ Added local custom leagues and countries, shared standings, controller support, 
 
 ## 2026-12-14 — Day 20
 Added the 2009 and 2015 Barcelona finals, a local legend market using existing prices, jersey and stadium customization, replay trimming, defensive awards and tactical movement. Fixed fullscreen reports, training controls and five-attempt direction guessing. Added guest-compatible account integration and a server-side preset policy. Provider deployment, multiplayer delivery and physical device acceptance remain pending.
+
+## 2026-12-14 — Seven-item follow-up
+Verified Windows keyboard controls in Chrome and added two-way private preset delivery for trusted matches. No live messaging or account deployment. Calendar changes remain on a separate preview branch.

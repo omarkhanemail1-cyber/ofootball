@@ -116,11 +116,11 @@ Sessions 3–5 (21–50) ran together Dec 13. Checked items passed the scoped te
 
 ## Day 20 — Dec 13 (50 items)
 
-46 of 50 passed scoped tests. Two Day 19 server policy carryovers also passed. See STATUS.md for the seven remaining checks across both sets.
+48 of 50 passed scoped tests including Windows Chrome and local two-player preset delivery. Two Day 19 server policy carryovers also passed. Five checks remain across both sets. Public messaging remains disabled.
 
 ### Batch 1
 
-- [ ] E267: Windows keyboard testing
+- [x] E267: Windows keyboard testing
 - [x] E282: Goalkeeper training saves
 - [x] E13: Keyboard guide
 - [x] E28: Database counts
@@ -143,7 +143,7 @@ Sessions 3–5 (21–50) ran together Dec 13. Checked items passed the scoped te
 
 - [x] E163: Match entrances
 - [x] E178: Phone blocking
-- [ ] E193: Preset football phrases
+- [x] E193: Preset football phrases
 - [x] E208: Birthday privacy
 
 ### Batch 5
