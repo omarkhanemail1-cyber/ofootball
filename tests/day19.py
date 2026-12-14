@@ -16,7 +16,7 @@ with sync_playwright() as pw:
         run("document.getElementById('ofWelcome').style.display='none'")
     page.goto('http://localhost:8081/?birthday-preview')
     classic()
-    assert run("document.querySelector('input[type=date]').max.length===10")
+    assert run("Array.from(document.querySelectorAll('select')).some(s=>s.options[0]?.text==='YYYY' && s.options[s.length-1].value==='1950')")
     run("stadiumUpgrade.value='2';stadiumUpgrade.onchange()")
     run("""[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Matchday Extras')).click()""")
     assert run("ofExtras.open && !ofExtras.hidden")
