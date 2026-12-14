@@ -84,12 +84,23 @@ export function accounts({origin,clients,secret,fetcher=fetch,phrases}){
      params=new URLSearchParams(data);
     }
     const state=params.get('state'),attempt=pending.get(state);
-    if(!attempt||attempt.name!==name||attempt.binding!==readCookie(req,'flow')||!params.get('code'))return send(403);
+    if(!attempt||attempt.name!==name||attempt.binding!==readCookie(req,'flow'))return send(403);
     pending.delete(state);
+    if(params.has('error')||!params.get('code')){
+     res.setHeader('Set-Cookie',cookie('flow','',0,'None'));
+     const cancelled=['access_denied','user_cancelled_authorize'].includes(params.get('error'));
+     return redirect(cancelled?'/?signin=cancelled':'/?signin=failed');
+    }
     const body=new URLSearchParams({grant_type:'authorization_code',client_id:client.id,client_secret:client.secret,
       code:params.get('code'),redirect_uri:callback});
     if(name==='google')body.set('code_verifier',attempt.verifier);
-    const tokens=await json(fetcher,provider.token,{method:'POST',body});
+    let tokens;
+    try{
+     tokens=await json(fetcher,provider.token,{method:'POST',body});
+    }catch{
+     res.setHeader('Set-Cookie',cookie('flow','',0,'None'));
+     return redirect('/?signin=failed');
+    }
     const sub=await subject(provider,client.id,attempt.nonce,tokens.id_token,fetcher);
     const id=random(),account=createHmac('sha256',secret).update(name+':'+sub).digest('hex');
     sessions.delete(sessionId);

@@ -1,7 +1,7 @@
 import {standings} from '../systems/standings.mjs';
 import {seasonState} from '../competitions/universe.mjs';
 import {watchController} from '../input/controller.mjs';
-import {birthdayPreview} from './birthday.mjs';
+import {birthdaySelector} from './birthday.mjs';
 
 const $=id=>document.getElementById(id);
 const groups=$('ofCategoryArea').children;
@@ -31,16 +31,27 @@ function save(key,value){
 }
 const settings=section(5,'Controller guide');
 add(settings,'p','Standard controller · left stick or D-pad to move · A pass / switch · B shoot / tackle · X through ball · RT sprint · Start pause');
+const padReadout=add(settings,'output');
+function inspectPad(){
+  if(!settings.open || settings.parentElement.hidden || document.hidden)return;
+  let pad;
+  try{pad=Array.from(navigator.getGamepads()).find(p=>p?.connected&&p.mapping==='standard');}
+  catch{padReadout.value='Controller access unavailable in this browser.';return;}
+  padReadout.value=pad
+    ? 'Connected · Left stick '+pad.axes.slice(0,2).map(n=>n.toFixed(2)).join(', ')+' · Buttons '+
+      (pad.buttons.flatMap((b,i)=>b.pressed?[i]:[]).join(', ')||'released')
+    : 'Connect a standard controller and press a button.';
+}
+settings.addEventListener('toggle',inspectPad);
+setInterval(inspectPad,250);
 watchController(()=>({
   active:$('match').classList.contains('active') && seconds<matchDuration && !training,
   defending:possession!=='home', paused,
   toggle:pauseMatch, cancel:clearInterruptedInput
 }));
-if(new URLSearchParams(location.search).has('birthday-preview')){
-  const preview=section(5,'Birthday selector preview');
-  add(preview,'p','Use a sample date. Closing this preview clears it.');
-  birthdayPreview(preview);
-}
+const calendar=section(5,'Birthday selector');
+add(calendar,'p','Optional · Check a date on this device. Closing the selector clears it. No date is saved or sent.');
+birthdaySelector(calendar);
 
 const hub=section(3,'Football Universe · custom leagues');
 hub.id='universe';

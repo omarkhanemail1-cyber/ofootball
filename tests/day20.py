@@ -14,7 +14,7 @@ with sync_playwright() as pw:
         assert not errors,errors
     def select_button(label):
         page.get_by_text(label,exact=True).first.evaluate('el=>el.click()')
-    page.goto('http://localhost:8081/?birthday-preview')
+    page.goto('http://localhost:8081/')
     wait("typeof legendMarket!=='undefined'")
     select_button("Switch 3D / classic")
     run("""ofWelcome.style.display='none';show('home');

@@ -37,11 +37,12 @@ for(const provider of ['google','apple'])test(provider+' callback, private sessi
   t.after(()=>server.close());
   const request=(path,opts={})=>fetch('http://127.0.0.1:'+server.address().port+'/api/'+path,{redirect:'manual',...opts});
   const cookie=r=>r.headers.getSetCookie()[0].split(';')[0];
-  async function login(){
+  async function login(error){
     const r=await request('login/'+provider);
     const params=new URL(r.headers.get('location')).searchParams;
     nonce=params.get('nonce');
     const body=new URLSearchParams({code:'fixture',state:params.get('state')});
+    if(error){body.delete('code');body.set('error',error);}
     const callback=c=>request('callback/'+provider+(apple?'':'?'+body),
       {headers:{cookie:c},...(apple?{method:'POST',body}:{})});
     assert.equal((await callback('')).status,403);
@@ -49,6 +50,10 @@ for(const provider of ['google','apple'])test(provider+' callback, private sessi
     assert.equal((await callback(cookie(r))).status,403);
     return result;
   }
+  const cancel=await login(apple?'user_cancelled_authorize':'access_denied');
+  assert.equal(cancel.status,303);
+  assert.equal(cancel.headers.get('location'),'/?signin=cancelled');
+  assert.equal((await login('provider_error')).headers.get('location'),'/?signin=failed');
   broken=true;assert.equal((await login()).status,403);
   broken=false;const r=await login();
   assert.equal(r.status,303);

@@ -14,7 +14,7 @@ with sync_playwright() as pw:
     def classic():
         page.get_by_text("Switch 3D / classic",exact=True).evaluate("b=>b.click()")
         run("document.getElementById('ofWelcome').style.display='none'")
-    page.goto('http://localhost:8081/?birthday-preview')
+    page.goto('http://localhost:8081/')
     classic()
     assert run("Array.from(document.querySelectorAll('select')).some(s=>s.options[0]?.text==='YYYY' && s.options[s.length-1].value==='1950')")
     run("stadiumUpgrade.value='2';stadiumUpgrade.onchange()")
@@ -48,11 +48,14 @@ with sync_playwright() as pw:
     wait("practiceScore.textContent.includes('Gates')")
     run("""show('home');homeClub='Barcelona';awayClub='Real Madrid';ofCaptain.value='4';startMatch();
       Object.defineProperty(navigator,'getGamepads',{value:()=>window.pads||[]});
-      kickoffAt=0;window.pads=[{connected:true,mapping:'standard',buttons:[{pressed:true}],axes:[0,0]}]""")
+      kickoffAt=0;window.pads=[{index:0,connected:true,mapping:'standard',buttons:[{pressed:true}],axes:[0,0]}]""")
     wait("!kickoffSide && possession==='home' && !flight && activePlayer!==9")
     run("window.pads[0].buttons=[];window.pads[0].axes=[0.8,0]")
     wait("heldMovement.size>0")
-    run("window.pads=[]")
+    run("""window.pads[0].axes=[0,0];window.pads[0].buttons=[{pressed:false},{pressed:true}]""")
+    wait("chargeStart>0")
+    run("""window.pads=[];window.dispatchEvent(Object.assign(new Event('gamepaddisconnected'),{gamepad:{index:0}}))""")
+    assert run("!chargeStart && !flight && !heldSprint")
     wait("heldMovement.size===0")
     assert run("ofCaptainDisplay.textContent.includes(bigIdentity(3).name)")
     assert run("awardLastPass?.from===9 && awardLastPass.to===activePlayer")

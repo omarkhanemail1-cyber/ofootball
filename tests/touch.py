@@ -25,6 +25,21 @@ with sync_playwright() as pw:
         page.wait_for_function('kickoffSide==="home" && performance.now()>=kickoffAt')
         page.locator('#ofTouchOverlay').get_by_role('button',name='Pass',exact=True).tap()
         page.wait_for_function('!kickoffSide && !flight && activePlayer!==9')
+        # Hold the stick and sprint with separate fingers, then interrupt play.
+        page.locator("#ofStick").tap(trial=True)
+        page.locator("#ofTouchActions button:last-child").tap(trial=True)
+        cdp=page.context.new_cdp_session(page)
+        def contact(selector,index,offset=0):
+            rect=page.locator(selector).bounding_box()
+            return {'id':index,'x':rect['x']+rect['width']/2+offset,'y':rect['y']+rect['height']/2}
+        stick=contact('#ofStick',1,22)
+        sprint=contact('#ofTouchActions button:last-child',2)
+        for fingers in [[stick],[stick,sprint]]:
+            cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':fingers})
+        page.wait_for_function('heldMovement.size>0 && heldSprint')
+        page.evaluate("window.dispatchEvent(new Event('orientationchange'))")
+        assert page.evaluate('!heldMovement.size && !heldSprint && !chargeStart')
+        cdp.send('Input.dispatchTouchEvent',{'type':'touchCancel','touchPoints':[]})
         assert not errors,errors
         print(width,height,'passed',flush=True)
         page.close()

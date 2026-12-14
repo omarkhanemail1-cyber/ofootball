@@ -1,11 +1,11 @@
-// Calendar preview. Exact dates never leave the controls.
+// Optional calendar. Exact dates never leave the controls.
 export function validBirthday(value,today=new Date()) {
   if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
   const [y,m,d]=value.split('-').map(Number);
   const date=new Date(y,m-1,d);
   return y>=1950 && date<=today && date.getMonth()===m-1 && date.getDate()===d;
 }
-export function birthdayPreview(parent){
+export function birthdaySelector(parent){
   function field(name,hint){
     const label=document.createElement('label'),select=document.createElement('select');
     label.textContent=name+' ';
@@ -42,6 +42,13 @@ export function birthdayPreview(parent){
   }
   parent.onchange=update;
   parent.ontoggle=()=>parent.open?update():clear();
+  const group=parent.parentElement;
+  const home=parent.closest('.screen');
+  const observer=new MutationObserver(()=>{
+    if(group.hidden||!home?.classList.contains('active')){clear();parent.open=false;}
+  });
+  observer.observe(group,{attributes:true,attributeFilter:['hidden']});
+  if(home)observer.observe(home,{attributes:true,attributeFilter:['class']});
   window.addEventListener('pagehide',clear);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();});
   update();

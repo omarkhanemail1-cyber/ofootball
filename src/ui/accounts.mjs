@@ -3,6 +3,16 @@ export async function accountPanel({section,add,button}){
   const panel=section(1,'Sign in and privacy');
   const status=add(panel,'p','Guest mode · progress stays on this device.');
   const info=add(panel,'p','No public profile or free-text chat. Sign-in does not sync local saves.');
+  const url=new URL(location.href);
+  const result=url.searchParams.get('signin');
+  if(result==='cancelled'||result==='failed'){
+    url.searchParams.delete('signin');
+    history.replaceState(history.state,'',url);
+    const notice=add(panel,'p',result==='cancelled'?'Sign-in cancelled. You can continue as a guest.':'Sign-in unavailable. Try again or continue as a guest.');
+    notice.setAttribute('role','status');
+    if(panel.parentElement.hidden)document.querySelector('[data-category="1"]').click();
+    panel.open=true;
+  }
   const phrases=add(panel,'details');
   add(phrases,'summary','Football phrases');
   const response=add(phrases,'output');

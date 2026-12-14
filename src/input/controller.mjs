@@ -21,6 +21,19 @@ export function watchController(state) {
   function emit(type,key) {
     document.dispatchEvent(new KeyboardEvent(type,{key,bubbles:true,cancelable:true}));
   }
+  let activeIndex=null;
+  function release(){
+    if(held.size)state().cancel();
+    for(const key of held)emit('keyup',key);
+    held.clear();
+    previousPause=false;
+    activeIndex=null;
+  }
+  window.addEventListener('gamepaddisconnected',event=>{
+    if(event.gamepad.index===activeIndex)release();
+  });
+  window.addEventListener('blur',release);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)release();});
   function update() {
     requestAnimationFrame(update);
     const {active,paused,defending,toggle,cancel} = state();
@@ -29,10 +42,13 @@ export function watchController(state) {
       try { pad = Array.from(navigator.getGamepads()).find(p=>p?.connected && p.mapping==='standard'); }
       catch { /* A disabled API releases all previous inputs. */ }
     }
+    if(!pad){release();return;}
+    if(activeIndex!==null && activeIndex!==pad.index)release();
+    activeIndex=pad.index;
     const pause = !!pad?.buttons[9]?.pressed;
     if (pause && !previousPause) toggle();
     previousPause = pause;
-    if(held.size && (!pad || paused || pause)) cancel();
+    if(held.size && (paused || pause)) cancel();
     const next = controllerKeys(paused || pause ? null : pad,defending);
     for (const key of held) if (!next.has(key)) emit('keyup',key);
     for (const key of next) if (!held.has(key)) emit('keydown',key);
