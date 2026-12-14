@@ -1,0 +1,23 @@
+name: Windows keyboard
+on:
+  workflow_dispatch:
+  push:
+    branches: [verify-seven]
+    paths:
+      - tests/keyboard.py
+      - .github/workflows/windows-keyboard.yml
+permissions:
+  contents: read
+jobs:
+  keyboard:
+    runs-on: windows-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.56.0
+      - run: python tests/keyboard.py
