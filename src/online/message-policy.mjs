@@ -40,3 +40,5 @@ export async function authorizePreset(id, loadPermissions, moderate, timeoutMs=1
     clearTimeout(timer);
   }
 }
+
+export const presetList=Object.freeze([...phrases].map(([id,text])=>Object.freeze({id,text})));
