@@ -73,3 +73,7 @@ Next on request — E206, E221, E236, E251, E266, E281, E12, E27, E42, E57.
 ## Day 19 combined tasks 21–50
 See STATUS.md for 25 checked IDs and remaining E206, E266, E177, E192 and E207. fc56959 added src/competitions/universe.mjs, src/input/controller.mjs, src/ui/birthday.mjs, tests/day19.test.mjs and updated src/online/message-policy.mjs. 5ba41fc changed index.html, src/{game,day3,stadium3d,extra-prototypes,home-extras}.js, src/ui/matchday.mjs, tests/day19.py and tests/session2.py. 1d67b39 added tests/touch.py and tests/full_match.py with instructions in docs/TESTING.md and src/online/README.md. Keep chat disabled and birthday setup deferred.
 Next scheduled Day 20 IDs on request — E267, E282, E13, E28, E43, E58, E73, E88, E103, E118.
+
+## Day 20 — Dec 14
+229023f adds scripts/accounts.mjs, src/online/{accounts.mjs,message-policy.mjs,README.md}, src/ui/accounts.mjs and tests/accounts.test.mjs. ddc2fa0 updates index.html, src/{day3,extra-prototypes,game,stadium3d}.js, src/systems/{leaderboard,transfers}.mjs, src/ui/{matchday.mjs,replays.js,stadium-builder.mjs,studio.mjs} and tests/day20*. See STATUS.md for all 48 accepted IDs and TESTING.md for verification. E206, E266, E267, E283, E284, E193 and E207 stay open. Do not enable live messaging or collect birthdays.
+Next scheduled IDs on request — E60, E75, E90, E105, E120, E135, E150, E165, E180, E195.

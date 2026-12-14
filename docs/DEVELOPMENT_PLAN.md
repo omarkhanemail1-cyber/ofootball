@@ -23,7 +23,7 @@ Items remain unchecked until the relevant acceptance checks pass. STATUS.md reco
 Session 1 (M1–M7, E11, E26, E41) passed targeted classic browser checks on Dec 13. See STATUS.md for scope. Leave acceptance unchecked pending full gameplay verification.
 Session 2 (E56, E71, E86, E101, E116, E131, E146, E161, E176, E191) has targeted tests in STATUS.md. Online safeguards are isolated pending backend integration. Acceptance remains open.
 
-Sessions 3–5 (21–50) ran together Dec 13. Checked items passed the scoped tests in STATUS.md. E206 and E266 need hardware, E177 and E192 need backend integration, and E207 stays in preview until release.
+Sessions 3–5 (21–50) ran together Dec 13. Checked items passed the scoped tests in STATUS.md. E206 and E266 need hardware. E177 and E192 passed local HTTP policy tests on Day 20. E207 stays in preview until release.
 
 ### Batch 1
 
@@ -91,8 +91,8 @@ Sessions 3–5 (21–50) ran together Dec 13. Checked items passed the scoped te
 ### Batch 10
 
 - [x] E162: Last minute drama
-- [ ] E177: Verification code blocking
-- [ ] E192: Fail closed chat
+- [x] E177: Verification code blocking
+- [x] E192: Fail closed chat
 - [ ] E207: Birthday selector valid dates
 
 ### Batch 11
@@ -116,94 +116,96 @@ Sessions 3–5 (21–50) ran together Dec 13. Checked items passed the scoped te
 
 ## Day 20 — Dec 13 (50 items)
 
+46 of 50 passed scoped tests. Two Day 19 server policy carryovers also passed. See STATUS.md for the seven remaining checks across both sets.
+
 ### Batch 1
 
 - [ ] E267: Windows keyboard testing
-- [ ] E282: Goalkeeper training saves
-- [ ] E13: Keyboard guide
-- [ ] E28: Database counts
+- [x] E282: Goalkeeper training saves
+- [x] E13: Keyboard guide
+- [x] E28: Database counts
 
 ### Batch 2
 
-- [ ] E43: Boot colors
-- [ ] E58: Quick Access tile
-- [ ] E73: Keeper dives
-- [ ] E88: Crowd animation
+- [x] E43: Boot colors
+- [x] E58: Quick Access tile
+- [x] E73: Keeper dives
+- [x] E88: Crowd animation
 
 ### Batch 3
 
-- [ ] E103: Halftime clock preservation
-- [ ] E118: O-Coins balance
-- [ ] E133: Alternative token payment
-- [ ] E148: Custom jerseys
+- [x] E103: Halftime clock preservation
+- [x] E118: O-Coins balance
+- [x] E133: Alternative token payment
+- [x] E148: Custom jerseys
 
 ### Batch 4
 
-- [ ] E163: Match entrances
-- [ ] E178: Phone blocking
+- [x] E163: Match entrances
+- [x] E178: Phone blocking
 - [ ] E193: Preset football phrases
-- [ ] E208: Birthday privacy
+- [x] E208: Birthday privacy
 
 ### Batch 5
 
-- [ ] E223: Football Time Machine
-- [ ] E238: Attacking overloads
-- [ ] E253: Defending award tracking
-- [ ] E268: Net shake
+- [x] E223: Football Time Machine
+- [x] E238: Attacking overloads
+- [x] E253: Defending award tracking
+- [x] E268: Net shake
 
 ### Batch 6
 
 - [ ] E283: Google sign in
-- [ ] E14: Roadmap tracker
-- [ ] E29: Searchable move guide
-- [ ] E44: Session standings
+- [x] E14: Roadmap tracker
+- [x] E29: Searchable move guide
+- [x] E44: Session standings
 
 ### Batch 7
 
-- [ ] E59: True 3D rendering
-- [ ] E74: Cone layout editor
-- [ ] E89: Opt-in ambience
-- [ ] E104: Away kickoff
+- [x] E59: True 3D rendering
+- [x] E74: Cone layout editor
+- [x] E89: Opt-in ambience
+- [x] E104: Away kickoff
 
 ### Batch 8
 
-- [ ] E119: O-Tokens balance
-- [ ] E134: Legendary players
-- [ ] M15: Fulltime screen
-- [ ] M16: Highlights
+- [x] E119: O-Tokens balance
+- [x] E134: Legendary players
+- [x] M15: Fulltime screen
+- [x] M16: Highlights
 
 ### Batch 9
 
-- [ ] M17: Highlight duration
-- [ ] M18: Countdown
-- [ ] M19: Fullscreen
-- [ ] M20: Landscape
+- [x] M17: Highlight duration
+- [x] M18: Countdown
+- [x] M19: Fullscreen
+- [x] M20: Landscape
 
 ### Batch 10
 
-- [ ] M21: OSN broadcast
-- [ ] E149: Custom badges
-- [ ] E164: Replay editor
-- [ ] E179: Address blocking
+- [x] M21: OSN broadcast
+- [x] E149: Custom badges
+- [x] E164: Replay editor
+- [x] E179: Address blocking
 
 ### Batch 11
 
-- [ ] E194: Safe leaderboards
-- [ ] E209: Stadium builder design
-- [ ] E224: Mannequins
-- [ ] E239: Defending compact block
+- [x] E194: Safe leaderboards
+- [x] E209: Stadium builder design
+- [x] E224: Mannequins
+- [x] E239: Defending compact block
 
 ### Batch 12
 
-- [ ] E254: Saves award tracking
-- [ ] E269: Corner flags
+- [x] E254: Saves award tracking
+- [x] E269: Corner flags
 - [ ] E284: Apple sign in
-- [ ] E15: Midnight theme
+- [x] E15: Midnight theme
 
 ### Batch 13
 
-- [ ] E30: Pitch colors
-- [ ] E45: Direction guessing drill
+- [x] E30: Pitch colors
+- [x] E45: Direction guessing drill
 
 ## Day 21 — Dec 14 (50 items)
 

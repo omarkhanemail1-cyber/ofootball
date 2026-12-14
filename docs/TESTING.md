@@ -14,3 +14,14 @@ Serve the repository with `python -m http.server 8081`. Install Python Playwrigh
 ### Hardware acceptance still required
 
 On physical iOS Safari and Android Chrome, record device, OS and browser. Check rotation, safe areas and multi-touch stick plus sprint/pass. Play through halftime, resume after backgrounding, and check score retention, touch release, substitutions and final results in classic and 3D. Record observed performance. On a standard gamepad test A/B/X, trigger, D-pad, both stick axes, pause, unplug during a charge and reconnect. Do not use simulated inputs as evidence of physical device acceptance.
+
+## Day 20 checks
+
+Serve the repository root on 8081. Use system Chromium and Python Playwright, with WebGL available. Run the Day 19 suites above and the following checks.
+
+- `node --test tests/*.test.mjs` covers purchases, privacy, controls, scheduling, mock provider callbacks and HTTP policy enforcement.
+- `python tests/day20.py` covers the guides, roadmap, settings, sample balance, lineup, keyboard events, fullscreen interval, final report, standings and replay trim. Test-only currency is isolated in the browser context.
+- `python tests/day20_render.py` inspects WebGL models, stadium and shirt customization, pitch and boot colours, flags, audio toggle, walkout, net reaction and training. Browser-only instrumentation makes internal meshes accessible for assertions.
+- `python tests/day20_match.py` sets up defenders and deterministic shot outcomes, then checks support runs, block shape, dives, saves, awards and recorded results.
+
+Run real-device checks from the previous section and repeat keyboard tests on Windows with focus loss, multiple movement keys, shooting and fullscreen exit. Live account verification requires registered HTTPS origins and provider credentials as described in src/online/README.md. Do not put credentials in Git. Multiplayer testing requires an approved pairing and delivery service. Keep chat off until moderation, consent, parental controls, block and report checks have passed.

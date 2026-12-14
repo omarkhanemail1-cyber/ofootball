@@ -101,3 +101,6 @@ Bundled MIT Three.js locally, added missing buzz and fade meshes, preserved nati
 
 ## 2026-12-13 — Day 19 tasks 21–50
 Added local custom leagues and countries, shared standings, controller support, kit contrast selection, stadium options and training scores. Improved short passing, dribbling, assist and substitute attribution, captain display, penalty aim and halftime locks. Added fail-closed preset checks and an opt-in date selector preview. Free text remains disabled. Prices and rewards are unchanged.
+
+## 2026-12-14 — Day 20
+Added the 2009 and 2015 Barcelona finals, a local legend market using existing prices, jersey and stadium customization, replay trimming, defensive awards and tactical movement. Fixed fullscreen reports, training controls and five-attempt direction guessing. Added guest-compatible account integration and a server-side preset policy. Provider deployment, multiplayer delivery and physical device acceptance remain pending.

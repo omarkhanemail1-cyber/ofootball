@@ -114,3 +114,29 @@ Code fc56959 and 5ba41fc, tests 1d67b39. 25 items passed the scoped checks below
 - E266 no physical phone attached. Emulated touchscreen taps passed at 844×390 after rotation and 740×360.
 - E177/E192 deny verification codes, unknown phrases, timeouts, missing dependencies and service failures in isolated tests. Messaging remains disabled. No multiplayer backend exists to enforce or test delivery.
 - E207 date validity passed leap-year and future-date tests. Birthday selector remains optional under Settings & Support at /?birthday-preview per release deferral. No dates saved.
+
+## Day 20 and five Day 19 carryovers — Dec 14
+
+48 of 55 passed their scoped checks. 46 are Day 20 items. E177 and E192 carried over and passed at the HTTP service boundary. Prior Session 1 and 2 acceptance was outside this set. Code commits 229023f and ddc2fa0. All 19 Node tests passed. Eight Chromium suites passed, including a live-clock classic 0–1 match at 180 seconds. See TESTING.md for coverage and limitations.
+
+| Items | What was checked |
+|---|---|
+| E13, E28, E58, E14, E29, E15, E45 | Keyboard guide, dynamic team counts, Quick Access controls, 596-item roadmap, move search, Midnight theme and five attempts independent of the full shootout |
+| E282, E73, E74, E224, E253, E254 | Practice save counter, match dive, editable cone layout, mannequin meshes, shot blocks and save awards |
+| E43, E88, E148, E163, E268, E59, E89, E149, E209, E269, E30 | WebGL boots, crowd, home strips, walkout, nets, 3D scene, audio opt-in, shield initials, stadium plan, flags and pitch tones |
+| E103, E104, E238, E239, E44 | Interval clock preservation, away restart, overload targets, compact block and session standings |
+| E118, E119, E133, E134, E223 | Local coin and token balances, single-currency purchases, playable Legends XI and historical Barcelona matches. Historical starters use estimated ratings and positional shirt numbers. No new rewards or token grants. |
+| M15, M16, M17, M18, M19, M20, M21, E164 | Full-time report, sampled match highlights, visible playback duration, countdown, fullscreen, rotation gate in emulation, OSN match presentation and per-clip trim. Edits last for the viewing session. |
+| E177, E192, E178, E179 | Actual local HTTP route rejects verification codes, phone numbers, addresses and all non-preset input. Policy tests deny errors, timeouts and missing permissions. Test provider keys and delivery sink only. |
+| E194, E208 | Top ten on-device results contain numbers only. Closing the date preview clears it and no date is stored in either browser storage area. |
+
+### Seven open items
+
+- E206 physical controller, E266 physical phone and E267 Windows keyboard. Linux simulation, Chromium touch and keyboard tests passed. No physical devices or Windows session were attached.
+- E283 Google and E284 Apple. The server and guest-compatible UI are implemented. Local signed fixtures passed. Live sign-in requires owner-managed provider credentials and HTTPS callbacks. No service deployed.
+- E193 preset phrases. UI and route tested with a local delivery fixture. No live authorized multiplayer pairing or transport exists. Sending stays disabled by default.
+- E207 valid dates. Calendar tests passed. Birthday selection remains behind /?birthday-preview in Settings & Support under the original release deferral.
+
+### Stadium design
+
+Club Hub → Stadium builder gives a plan view of the seating bowl, lighting and canopy around the fixed pitch. The preview can be reset without altering the active stadium. Apply saves colours and the existing upgrade choice locally and updates the live meshes. No capacity, cost, match physics or currency changes.
