@@ -107,3 +107,8 @@ Added the 2009 and 2015 Barcelona finals, a local legend market using existing p
 
 ## 2026-12-14 — Seven-item follow-up
 Verified Windows keyboard controls in Chrome and added two-way private preset delivery for trusted matches. No live messaging or account deployment. Calendar changes remain on a separate preview branch.
+
+## 2026-12-14
+- Added optional birthday selection in Settings & Support without saving the date.
+- Added controller connection status and cleared held inputs on disconnect or phone rotation.
+- Added cancellation and failure feedback for Google and Apple sign-in on configured account servers.

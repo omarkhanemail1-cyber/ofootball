@@ -7,8 +7,8 @@ Serve the repository with `python -m http.server 8081`. Install Python Playwrigh
 
 - `node --test tests/*.test.mjs` covers schedules, standings, economy, input, calendar and messaging policy.
 - `python tests/session1.py` covers classic matches. `python tests/session2.py` requires WebGL and writes the four-style portrait to /tmp/hairstyles.png.
-- `python tests/day19.py` exercises match events, a saved league, simulated controller and accelerated match states. It explicitly opens the deferred birthday preview with `/?birthday-preview`.
-- `python tests/touch.py` starts from a portrait rotation prompt and a small landscape viewport. It taps through Club Hub, Football Universe and kickoff in Chromium emulation.
+- `python tests/day19.py` exercises match events, a saved league, simulated controller and accelerated match states. It checks controller disconnect and the optional birthday selector on the default page.
+- `python tests/touch.py` starts from a portrait rotation prompt and a small landscape viewport. It taps through Club Hub, Football Universe and kickoff in Chromium emulation, then checks simultaneous movement and sprint followed by orientation interruption.
 - `python tests/full_match.py` plays a three-minute classic match using keyboard actions and the live clock. Allow six minutes for stoppages and celebrations.
 
 ### Hardware acceptance still required

@@ -23,7 +23,7 @@ Items remain unchecked until the relevant acceptance checks pass. STATUS.md reco
 Session 1 (M1–M7, E11, E26, E41) passed targeted classic browser checks on Dec 13. See STATUS.md for scope. Leave acceptance unchecked pending full gameplay verification.
 Session 2 (E56, E71, E86, E101, E116, E131, E146, E161, E176, E191) has targeted tests in STATUS.md. Online safeguards are isolated pending backend integration. Acceptance remains open.
 
-Sessions 3–5 (21–50) ran together Dec 13. Checked items passed the scoped tests in STATUS.md. E206 and E266 need hardware. E177 and E192 passed local HTTP policy tests on Day 20. E207 stays in preview until release.
+Sessions 3–5 (21–50) ran together Dec 13. Checked items passed the scoped tests in STATUS.md. E206 and E266 need hardware. E177 and E192 passed local HTTP policy tests on Day 20. E207 moved into Settings & Support on Dec 14.
 
 ### Batch 1
 
@@ -93,7 +93,7 @@ Sessions 3–5 (21–50) ran together Dec 13. Checked items passed the scoped te
 - [x] E162: Last minute drama
 - [x] E177: Verification code blocking
 - [x] E192: Fail closed chat
-- [ ] E207: Birthday selector valid dates
+- [x] E207: Birthday selector valid dates
 
 ### Batch 11
 
@@ -116,7 +116,7 @@ Sessions 3–5 (21–50) ran together Dec 13. Checked items passed the scoped te
 
 ## Day 20 — Dec 13 (50 items)
 
-48 of 50 passed scoped tests including Windows Chrome and local two-player preset delivery. Two Day 19 server policy carryovers also passed. Five checks remain across both sets. Public messaging remains disabled.
+48 of 50 passed scoped tests including Windows Chrome and local two-player preset delivery. Two Day 19 server policy carryovers also passed. Four checks remain across both sets after E207 passed. Public messaging remains disabled.
 
 ### Batch 1
 
@@ -1135,7 +1135,7 @@ December 9–23, 2026. Days 1–15 are retired from the active schedule; all out
 | 27 | Dec 20 | 72–77 (6) | Football Time Machine, historic matches and player chemistry; Team Plan selector and in-match tactics; Two commentators, original music, chants and dynamic crowds |
 | 28 | Dec 21 | 78–83 (6) | Mannequins, free-kick walls, targets and custom training layouts; Last-minute drama, match entrances and celebration creator; Golden Ball ceremony and replay editor |
 | 29 | Dec 22 | 84–89 (6) | Notifications, reminders, Goal of the Week and football news; Parental controls, privacy, screen time and safe chat; Global leaderboards only with safe infrastructure |
-| 30 | Dec 23 | 90–95 (6) | Career, sponsors, achievements, Street to Superstar, One Player One Life, AI coach, Player of Year, manager/player career and press conferences; Friends' World Cup, Division Rivals, Pro Clubs, controllers and device compatibility; Birthday selector deferred to release; final regression, performance and deployment |
+| 30 | Dec 23 | 90–95 (6) | Career, sponsors, achievements, Street to Superstar, One Player One Life, AI coach, Player of Year, manager/player career and press conferences; Friends' World Cup, Division Rivals, Pro Clubs, controllers and device compatibility; Birthday selector regression; final regression, performance and deployment |
 
 Perform code checks throughout; full gameplay acceptance and release verification on Day 30. Review existing implementation and preview branches before coding. No fake completion. Keep blockers and task status in STATUS.md. Dependencies may require coordination; no unsafe online features or unapproved real-money purchases. The owner requested equal distribution; master-task counts differ by at most one because 95 is not divisible by 15. Work packages are grouped by dependency and cannot guarantee equal effort.
 
@@ -1255,7 +1255,7 @@ Day 27 prerequisite for Day 29 multiplayer: server-side pre-delivery filtering o
 Owner reports penalty practice is random button guessing and cone dribbling is not playable. Prioritize fixing both alongside Day 3 stadium foundation: controllable aim/power/direction, goalkeeper saves/dives, playable cone course with movement, collision/checkpoints, timer and completion score. Begin with working gameplay and initial animations; full physics/AI integration remains Days 5–7. Test keyboard and touch; preserve existing modes until replacements work. Owner requested tomorrow, not implementation today. Bonus clubhouse preview remains unmerged and browser/deployment unverified.
 
 
-Nov 25 owner decision: defer birthday selector (DD/YYYY/MM, 1950 through current year, valid dates only, no exact birthday storage) to Day 30 (Dec 23) release testing/integration. Existing implementation is on day2-page-navigation preview, not main; do not merge birthday change early. Preserve existing Day 30 release checks. Navigation preview remains pending separate approval.
+Dec 14 update — The request to add all five supersedes the Nov 25 birthday deferral. Keep Day 30 release checks for DD/YYYY/MM, 1950 through today and no exact birthday storage. Navigation preview remains pending separate approval.
 
 
 ## Day 3 owner clarification — Nov 26

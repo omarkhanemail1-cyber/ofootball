@@ -80,3 +80,6 @@ Next scheduled IDs on request — E60, E75, E90, E105, E120, E135, E150, E165, E
 
 ## Seven-item follow-up
 62dc7b0 added tests/keyboard.py and .github/workflows/windows-keyboard.yml. 00dfd5b changed scripts/accounts.mjs, src/online/{accounts,match-phrases,roster}.mjs, src/online/README.md, src/ui/accounts.mjs and tests/{accounts.test.mjs,phrases.py}. Windows keyboard and local paired phrases passed. Keep public delivery off. Preview 15f929e contains calendar code and tests only on day30-calendar-preview. E206, E266, E207 release, E283 and E284 remain open. The Day 21 queue has not started.
+
+## Dec 14 follow-up
+f5c1094 and 2dbe243 integrate E207 in src/ui/{birthday,matchday}.mjs, update input in index.html and src/input/controller.mjs and handle provider failures in src/{online,ui}/accounts.mjs. Tests in tests/{day19.py,day20.py,touch.py,accounts.test.mjs} passed. Keep E206, E266, E283 and E284 open for hardware and live provider checks. Day 21 queue unchanged.
