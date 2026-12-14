@@ -22,8 +22,8 @@ test('all allowed league sizes play every pair once and finish',()=>{
 });
 test('calendar checks include leap centuries and future dates',()=>{
   const today=new Date(2026,11,13);
-  for(const d of ['2000-02-29','2026-12-13'])assert.ok(validBirthday(d,today));
-  for(const d of ['1900-02-29','2025-02-29','2026-12-14','2026-04-31',''])assert.ok(!validBirthday(d,today));
+  for(const d of ['1950-01-01','2000-02-29','2026-12-13'])assert.ok(validBirthday(d,today));
+  for(const d of ['1949-12-31','1900-02-29','2025-02-29','2026-12-14','2026-04-31',''])assert.ok(!validBirthday(d,today));
 });
 test('standard pad attack, defence, dead zone and disconnect',()=>{
   const pad={mapping:'standard',axes:[.1,-.6],buttons:[{pressed:true}]};

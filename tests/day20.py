@@ -27,10 +27,16 @@ with sync_playwright() as pw:
     assert run("moveGrid.children.length>0 && moveGrid.children.length<moveData.length")
     run("show('home');ofTheme.value='dark';ofTheme.dispatchEvent(new Event('change'))")
     assert run("document.body.classList.contains('of-dark-home')")
-    run("""window.dob=document.querySelector('input[type=date]');dob.parentElement.open=true;
-      dob.value='2004-02-29';dob.oninput()""")
-    run("dob.parentElement.open=false")
-    wait("dob.value===''")
+    run("""window.calendarPanel=panelFor('Birthday selector');calendarPanel.open=true;
+      window.dateParts=[...calendarPanel.querySelectorAll('select')];""")
+    wait("calendarPanel.open")
+    run("""dateParts[1].value='2004';dateParts[2].value='02';calendarPanel.onchange();
+      dateParts[0].value='29';calendarPanel.onchange()""")
+    assert run("calendarPanel.querySelector('output').value==='Valid date'")
+    run("dateParts[1].value='2003';calendarPanel.onchange()")
+    assert run("dateParts[0].length===29 && !dateParts[0].value")
+    run("calendarPanel.open=false")
+    wait("dateParts.every(d=>!d.value)")
     assert run("!JSON.stringify(localStorage).includes('2004-02-29') && !JSON.stringify(sessionStorage).includes('2004-02-29')")
     run("ofDrillStart.click();for(let i=0;i<6;i++)ofDrillTry.click()")
     assert run("ofDrillResult.textContent.includes('/5')")
