@@ -156,3 +156,31 @@ window.addEventListener('of-result',({detail:r})=>{
   if(!save('ofUniverse',season))message.textContent='Storage unavailable · session only';
   render();
 });
+
+import {classicHub} from './studio.mjs';
+classicHub({section,button,add,read,save,names});
+
+import {accountPanel} from './accounts.mjs';
+accountPanel({section,add,button});
+
+import {leaderboard} from '../systems/leaderboard.mjs';
+const leaders=section(1,'Match leaderboard');
+add(leaders,'p','Top ten results on this device by goal difference. No names or scores are shared.');
+const ranks=add(leaders,'ol');
+const rankingKey='ofTopResults';
+let bestResults=read(rankingKey,[]);
+bestResults=leaderboard(Array.isArray(bestResults)?bestResults:[]);
+function displayRanks(){
+  ranks.replaceChildren();
+  if(!bestResults.length)add(ranks,'li','Finish a match to record a result.');
+  for(const row of bestResults)add(ranks,'li','Match '+row.match+' · '+row.scored+' – '+row.conceded);
+}
+displayRanks();
+window.addEventListener('of-result',({detail:r})=>{
+  bestResults=leaderboard([...bestResults,{match:day16Records.played+1,scored:r.homeGoals,conceded:r.awayGoals}]);
+  save(rankingKey,bestResults);
+  displayRanks();
+});
+
+import {stadiumBuilder} from './stadium-builder.mjs';
+stadiumBuilder({section,add,button,read,save});
