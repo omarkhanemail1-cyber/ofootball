@@ -26,6 +26,7 @@ export async function accountPanel({section,add,button}){
   for(const b of controls)b.disabled=true;
   response.textContent='Sending is off until a permitted match is connected.';
   try{
+    if(location.hostname==='omarkhanemail1-cyber.github.io')throw Error();
     const r=await fetch('/api/session',{cache:'no-store'});
     if(!r.ok)throw Error();
     const {signedIn,providers}=await r.json();
@@ -74,5 +75,13 @@ export async function accountPanel({section,add,button}){
         location.assign('/api/login/'+provider);
       });
     }
-  }catch{info.append(' Account service unavailable.');}
+  }catch{
+    try{
+      const {cloudAccount}=await import('./cloud-account.mjs');
+      await cloudAccount({panel,status,add,button});
+    }catch{
+      const note=panel.querySelector('#ofCloudLogin p')||info;
+      note.textContent='Account service unavailable. Guest play is still available.';
+    }
+  }
 }

@@ -1,0 +1,59 @@
+"""Browser fixtures only. No email or form submission reaches a provider."""
+from shutil import which
+from playwright.sync_api import sync_playwright
+
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(executable_path=which('chromium'))
+    page=browser.new_page(viewport={'width':840,'height':420},has_touch=True)
+    page.set_default_timeout(14000)
+    errors=[]
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    page.route('**/api/session',lambda r:r.fulfill(status=404))
+    def backend(r):
+        url=r.request.url
+        if url.endswith('/settings'):
+            r.fulfill(json={'external':{'email':True,'google':True,'facebook':False,'apple':False}})
+        elif url.endswith('/of-instagram'):
+            r.fulfill(json={'enabled':False})
+        elif '/token?' in url:
+            r.fulfill(json={'access_token':'fixture','refresh_token':'refresh','token_type':'bearer','expires_in':3600,'user':{'id':'fixture','app_metadata':{'provider':'email'}}})
+        elif '/logout' in url:
+            r.fulfill(status=204)
+        else:
+            r.fulfill(status=400,json={'error':'invalid_request'})
+    page.route('https://*.supabase.co/**',backend)
+    page.goto('http://localhost:8081')
+    run=page.evaluate
+    run("ofWelcome.style.display='none';show('home')")
+    page.locator('[data-category="1"]').click()
+    page.get_by_text('Sign in and privacy',exact=True).click()
+    page.wait_for_function("document.querySelector('#ofCloudLogin')?.textContent.includes('Setup pending')")
+    assert page.get_by_text('Sign in with Google',exact=True).is_enabled()
+    assert page.get_by_text('Apple · Setup pending',exact=True).is_disabled()
+    page.locator('#ofCloudLogin input[type=email]').fill('fixture@example.invalid')
+    page.locator('#ofCloudLogin input[type=password]').fill('only-a-fixture')
+    page.get_by_text('Sign in with email',exact=True).click()
+    page.get_by_text('Signed in with email',exact=True).wait_for()
+    assert run("!localStorage.getItem('of.auth.session')")
+    page.locator('[data-category="5"]').click()
+    page.locator('#deviceTest summary').click()
+    run("Object.defineProperty(navigator,'getGamepads',{value:()=>[{mapping:'standard',connected:true,axes:[1,0],buttons:[{pressed:true}]}]})")
+    page.wait_for_function("deviceTest.textContent.includes('Tested 2/9')")
+    pad=page.locator('#deviceTest div')
+    pad.scroll_into_view_if_needed()
+    box=pad.bounding_box()
+    cdp=page.context.new_cdp_session(page)
+    contacts=[{'x':box['x']+30+i*70,'y':box['y']+60,'id':i} for i in (1,2)]
+    for n in [1,2]:
+        cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':contacts[:n]})
+    page.wait_for_function("deviceTest.textContent.includes('Multi-touch detected')")
+    cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+    page.set_viewport_size({'width':420,'height':840})
+    page.wait_for_function("deviceTest.textContent.includes('Rotation detected')&&deviceTest.textContent.includes('Fingers now 0')")
+    page.set_viewport_size({'width':840,'height':420})
+    page.locator('[data-category="1"]').click()
+    with page.expect_navigation():
+        page.get_by_text('Sign out',exact=True).click()
+    page.wait_for_function("!sessionStorage.getItem('of.auth.session')")
+    assert not errors,errors
+    browser.close()

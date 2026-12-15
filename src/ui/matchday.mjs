@@ -171,7 +171,7 @@ window.addEventListener('of-result',({detail:r})=>{
 import {classicHub} from './studio.mjs';
 classicHub({section,button,add,read,save,names});
 
-import {accountPanel} from './accounts.mjs';
+import {accountPanel} from './accounts.mjs?v=cloud1';
 accountPanel({section,add,button});
 
 import {leaderboard} from '../systems/leaderboard.mjs';
@@ -195,3 +195,6 @@ window.addEventListener('of-result',({detail:r})=>{
 
 import {stadiumBuilder} from './stadium-builder.mjs';
 stadiumBuilder({section,add,button,read,save});
+
+import {deviceCheck} from './device-check.mjs';
+deviceCheck({section,add,button});

@@ -24,3 +24,12 @@ Use `node --test tests/accounts.test.mjs tests/day19.test.mjs tests/session2.tes
 
 ## Optional Meta providers
 Configure FACEBOOK_APP_ID and FACEBOOK_APP_SECRET with /api/callback/facebook or INSTAGRAM_APP_ID and INSTAGRAM_APP_SECRET with /api/callback/instagram on the registered HTTPS origin. Instagram Login requires an eligible professional account and instagram_business_basic. Facebook uses public_profile. Verify Graph version availability, app approval, callback URLs, consent, cancellation and logout in provider test apps before public use. Local tests use synthetic provider responses only. The service requests an ID, discards access tokens after lookup and uses provider-specific pseudonymous session identities.
+
+## GitHub Pages and Supabase
+The published game uses src/ui/cloud-account.mjs. On other hosts the existing same-origin account service takes precedence when available. The public Supabase key is intended for browsers. No database tables or game saves are involved. The app uses tab-scoped storage, PKCE for Supabase callbacks and a separate professional Instagram identity session. Neither grants access to preset messaging.
+
+In Supabase Authentication, set the Site URL and allow the exact redirect https://omarkhanemail1-cyber.github.io/ofootball/ before testing confirmation links and OAuth. Enable Google, Apple and Facebook with credentials from their respective developer apps. Register https://aargjpbariyrboeqalrm.supabase.co/auth/v1/callback with those three providers. Store secrets only in the provider configuration.
+
+Instagram uses a separate OAuth flow. Register https://omarkhanemail1-cyber.github.io/ofootball/ as the Instagram redirect URI. Configure instagram_business_basic, eligible professional testers and required Meta approvals. Set INSTAGRAM_APP_ID and INSTAGRAM_APP_SECRET in Supabase Edge Function secrets. The deployed of-instagram function exchanges the one-use code and validates the user ID with Meta. It signs a one-hour session independent of Supabase Auth users. Signing out removes the token from this tab. It expires server-side after one hour. The function uses OAuth code or signed session validation instead of a pre-existing Supabase JWT. Keep the origin and redirect fixed to the published game.
+
+Rebuild the vendored SDK with npm ci and npm run build inside scripts/auth-build. The license is assets/vendor/auth.LICENSE. Run node --test tests/*.test.mjs with Node 24 for the TypeScript function fixture. Serve the root on port 8081 and run python tests/cloud_account.py for browser fixtures.
