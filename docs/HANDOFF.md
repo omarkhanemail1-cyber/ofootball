@@ -86,3 +86,6 @@ f5c1094 and 2dbe243 integrate E207 in src/ui/{birthday,matchday}.mjs, update inp
 
 ## Day 21
 4a6c4ff changes field scale and camera tracking in src/game.js, src/day3.js and src/stadium3d.js. eb59c10 adds src/ui/day21.mjs and street.mjs. 5e208cc adds server-side Meta callbacks. d8bd4f5 integrates preview features and regression coverage. See docs/TESTING.md. Use the default site and Explore the game. Keep E206, E266 and E283–E286 pending hardware and provider acceptance. No user credentials belong in Git. Day 22 starts with E107, E122, E137 and E152.
+
+## Account and device follow-up
+31f7539 and bfff7cc add the bundled SDK, Supabase of-instagram function, src/ui/cloud-account.mjs and device-check.mjs. See src/online/README.md for provider and redirect configuration. No changes to progression, rewards or messaging permissions. The owner will run the hardware and live provider checks in docs/TESTING.md.

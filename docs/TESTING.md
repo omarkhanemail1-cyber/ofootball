@@ -28,3 +28,8 @@ Run real-device checks from the previous section and repeat keyboard tests on Wi
 
 ## Day 21
 Use a fresh browser context and the Day 19 server setup. Run python tests/day21.py for the directory, street court, CPU draw, match HUD, pause, end switch and comeback clock. An optional URL argument runs this suite against Pages. Run python tests/day21_extra.py for collection persistence, jackpot, sponsor goals, touch pause, free kick wall, cards, slide tackle, keeper spacing and laboratory. Run python tests/day21_hud.py for tutorial expiry, keyboard hints, tournament awards and opt-in score preparation. The extended tests/day20_render.py inspects the actual 3D cameras, weather, ball return, labels, zoom, nets, tunnel entrance and cone course. Accelerated fixtures and emulated touch do not cover a physical phone or gamepad. Account tests use provider fixtures.
+
+## Phone, controller and sign-in acceptance
+Open Settings & Support → Phone & controller test. Hold two fingers inside the test area, rotate, release and confirm the count returns to zero. Connect a standard gamepad, activate it, move in four directions and use A, B, X, RT and Start. Check the nine actions, release, unplug and reconnect. Play a fixture with each device, including kickoff, a sprint while steering, a shot, pause and resume. Confirm rotation or disconnection clears held inputs.
+
+Open My Profile → Sign in and privacy. Check each enabled provider for successful return, cancellation, reload and sign-out. Use a professional Instagram account for Instagram. A setup-pending label is not a successful login. Report browser, device and action that failed, omitting credentials, account details and callback URLs.

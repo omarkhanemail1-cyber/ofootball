@@ -119,3 +119,7 @@ Verified Windows keyboard controls in Chrome and added two-way private preset de
 - Added local sponsor goals, Mystery Match collection, the one-time Big Five reward, celebration controls and session awards. Restored Australia, Austria and Belgium squads with estimated ratings.
 - Integrated earlier stadium and keeper features, charged tackles, switchable weather, full-time awards and a Comeback Challenge timing fix.
 - Added optional Facebook and professional Instagram account integrations for configured HTTPS hosts.
+
+## Account and device follow-up
+- Connected the Pages account panel to Supabase Auth and added email sign-in, registration, provider availability and tab-scoped logout.
+- Added a professional Instagram Edge Function, a two-finger touch check, orientation feedback and nine controller actions.
