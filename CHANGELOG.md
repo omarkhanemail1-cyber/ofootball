@@ -112,3 +112,10 @@ Verified Windows keyboard controls in Chrome and added two-way private preset de
 - Added optional birthday selection in Settings & Support without saving the date.
 - Added controller connection status and cleared held inputs on disconnect or phone rotation.
 - Added cancellation and failure feedback for Google and Apple sign-in on configured account servers.
+
+## Day 21
+- Extended the match pitch to 120 m with proportional width, ball tracking, adjustable zoom and a second-half direction change.
+- Added Explore the game, dedicated activity pages, a five-attempt street court, shooting targets, tactical plans, closest-rated CPU fixtures and a three-match tutorial.
+- Added local sponsor goals, Mystery Match collection, the one-time Big Five reward, celebration controls and session awards. Restored Australia, Austria and Belgium squads with estimated ratings.
+- Integrated earlier stadium and keeper features, charged tackles, switchable weather, full-time awards and a Comeback Challenge timing fix.
+- Added optional Facebook and professional Instagram account integrations for configured HTTPS hosts.

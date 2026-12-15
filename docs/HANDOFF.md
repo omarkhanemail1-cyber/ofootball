@@ -83,3 +83,6 @@ Next scheduled IDs on request — E60, E75, E90, E105, E120, E135, E150, E165, E
 
 ## Dec 14 follow-up
 f5c1094 and 2dbe243 integrate E207 in src/ui/{birthday,matchday}.mjs, update input in index.html and src/input/controller.mjs and handle provider failures in src/{online,ui}/accounts.mjs. Tests in tests/{day19.py,day20.py,touch.py,accounts.test.mjs} passed. Keep E206, E266, E283 and E284 open for hardware and live provider checks. Day 21 queue unchanged.
+
+## Day 21
+4a6c4ff changes field scale and camera tracking in src/game.js, src/day3.js and src/stadium3d.js. eb59c10 adds src/ui/day21.mjs and street.mjs. 5e208cc adds server-side Meta callbacks. d8bd4f5 integrates preview features and regression coverage. See docs/TESTING.md. Use the default site and Explore the game. Keep E206, E266 and E283–E286 pending hardware and provider acceptance. No user credentials belong in Git. Day 22 starts with E107, E122, E137 and E152.

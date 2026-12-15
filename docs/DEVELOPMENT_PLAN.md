@@ -209,94 +209,96 @@ Sessions 3–5 (21–50) ran together Dec 13. Checked items passed the scoped te
 
 ## Day 21 — Dec 14 (50 items)
 
+48 of 50 passed the scoped checks in STATUS.md. E255 covers local CPU matching. E285 and E286 require live provider tests. The 120 m pitch is an additional owner request.
+
 ### Batch 1
 
-- [ ] E60: Regulation pitch proportions
-- [ ] E75: Cone checkpoints
-- [ ] E90: Penalty camera
-- [ ] E105: Attacking direction switch
+- [x] E60: Regulation pitch proportions
+- [x] E75: Cone checkpoints
+- [x] E90: Penalty camera
+- [x] E105: Attacking direction switch
 
 ### Batch 2
 
-- [ ] E120: Red Gems balance
-- [ ] E135: Mystery Barcelona
-- [ ] E150: Store earned rewards
-- [ ] E165: Celebration creator
+- [x] E120: Red Gems balance
+- [x] E135: Mystery Barcelona
+- [x] E150: Store earned rewards
+- [x] E165: Celebration creator
 
 ### Batch 3
 
-- [ ] E180: Private info request blocking
-- [ ] E195: Career sponsors
-- [ ] E210: Football academy
-- [ ] E225: Free kick walls
+- [x] E180: Private info request blocking
+- [x] E195: Career sponsors
+- [x] E210: Football academy
+- [x] E225: Free kick walls
 
 ### Batch 4
 
-- [ ] E240: Two advanced outlets
-- [ ] E255: Fair matchmaking
-- [ ] E270: Benches
+- [x] E240: Two advanced outlets
+- [x] E255: Fair matchmaking
+- [x] E270: Benches
 - [ ] E285: Facebook sign in
 
 ### Batch 5
 
-- [ ] E1: Hosting verification
-- [ ] E16: Session achievements
-- [ ] E31: Weather overlays
-- [ ] E46: Tournament draw
+- [x] E1: Hosting verification
+- [x] E16: Session achievements
+- [x] E31: Weather overlays
+- [x] E46: Tournament draw
 
 ### Batch 6
 
-- [ ] M22: Exit fullscreen
-- [ ] M23: Keyboard indicators
-- [ ] M24: P pause
-- [ ] M25: Touch pause
+- [x] M22: Exit fullscreen
+- [x] M23: Keyboard indicators
+- [x] M24: P pause
+- [x] M25: Touch pause
 
 ### Batch 7
 
-- [ ] M26: First three match tutorial
-- [ ] M27: Scoreboard
-- [ ] M28: Team abbreviations
-- [ ] E61: Camera zoom acceptance
+- [x] M26: First three match tutorial
+- [x] M27: Scoreboard
+- [x] M28: Team abbreviations
+- [x] E61: Camera zoom acceptance
 
 ### Batch 8
 
-- [ ] E76: Cone collision
-- [ ] E91: Corner camera
-- [ ] E106: Disciplinary incident coverage
-- [ ] E121: Currency icons
+- [x] E76: Cone collision
+- [x] E91: Corner camera
+- [x] E106: Disciplinary incident coverage
+- [x] E121: Currency icons
 
 ### Batch 9
 
-- [ ] E136: Mystery Madrid
-- [ ] E151: Opening cinematic
-- [ ] E166: Notifications
-- [ ] E181: Scam link blocking
+- [x] E136: Mystery Madrid
+- [x] E151: Opening cinematic
+- [x] E166: Notifications
+- [x] E181: Scam link blocking
 
 ### Batch 10
 
-- [ ] E196: Career achievements
-- [ ] E211: Street football prototype
-- [ ] E226: Shooting targets
-- [ ] E241: Team Plan selector
+- [x] E196: Career achievements
+- [x] E211: Street football prototype
+- [x] E226: Shooting targets
+- [x] E241: Team Plan selector
 
 ### Batch 11
 
-- [ ] E256: Opt-in sharing
-- [ ] E271: Ball boy
+- [x] E256: Opt-in sharing
+- [x] E271: Ball boy
 - [ ] E286: Instagram sign in
-- [ ] E2: Backup restore test
+- [x] E2: Backup restore test
 
 ### Batch 12
 
-- [ ] E17: Goals statistics
-- [ ] E32: Arena styles
-- [ ] E47: Team award
-- [ ] E62: Ball follow camera
+- [x] E17: Goals statistics
+- [x] E32: Arena styles
+- [x] E47: Team award
+- [x] E62: Ball follow camera
 
 ### Batch 13
 
-- [ ] E77: Cone timer
-- [ ] E92: Player labels
+- [x] E77: Cone timer
+- [x] E92: Player labels
 
 ## Day 22 — Dec 15 (50 items)
 
