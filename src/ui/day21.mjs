@@ -1,0 +1,180 @@
+import {street} from './street.mjs';
+const $=id=>document.getElementById(id);
+function add(p,tag,text=''){
+ const el=document.createElement(tag);
+ el.textContent=text;
+ p.append(el);
+ return el;
+}
+function panel(i,title,id){
+ const group=$('ofCategoryArea').children[i],p=add(group,'details');
+ group.prepend(p);
+ p.className='card';p.id=id;
+ add(p,'summary',title);
+ return p;
+}
+function button(p,label,action){
+ const b=add(p,'button',label);b.type='button';b.onclick=action;return b;
+}
+function choose(p,label,options,onchange){
+ const select=add(add(p,'label',label+' '),'select');
+ options.forEach(x=>select.add(new Option(x,x)));
+ select.onchange=()=>onchange(select.value);
+ return select;
+}
+const academy=panel(0,'Street football & shooting targets','street');
+street(academy,add,button);
+const tactics=panel(4,'Team Plan & fair friendly','gamePlan');
+choose(tactics,'Team Plan',['Balanced','Press','Contain'],value=>teamPlan=value);
+add(tactics,'p','Press pushes support forward. Contain keeps support deeper. Two runners stay available in the final third.');
+const clubs=[...new Set(Object.values(LEAGUES).flat())];
+const club=choose(tactics,'Your team',clubs,draw);
+club.value='Barcelona';
+const fixture=add(tactics,'p');
+let opponent;
+function draw(){
+ const strength=clubStrength(club.value);
+ const ranked=clubs.filter(c=>c!==club.value).map(c=>({c,gap:Math.abs(clubStrength(c)-strength)}));
+ const best=Math.min(...ranked.map(x=>x.gap));
+ const pool=ranked.filter(x=>x.gap===best);
+ opponent=pool[Math.floor(Math.random()*pool.length)].c;
+ fixture.textContent=club.value+' '+strength+'  vs  '+opponent+' '+clubStrength(opponent)+' · closest CPU opponent';
+}
+draw();
+button(tactics,'Draw again',draw);
+button(tactics,'Play friendly',()=>{
+ homeClub=club.value;awayClub=opponent;setupKits();show('kits');
+});
+const key='ofCareer21';
+let saved={};
+try{saved=JSON.parse(localStorage.getItem(key))||{};}catch{}
+const sponsors=['Independent','Harbour Sports','Orbit Athletics','Northline'];
+const five=['Barcelona','Real Madrid','Bayern Munich','Manchester City','Arsenal'];
+const data={
+ sponsor:sponsors.includes(saved.sponsor)?saved.sponsor:sponsors[0],
+ badges:five.filter(c=>saved.badges?.includes?.(c)),
+ titles:Number.isSafeInteger(saved.titles)?saved.titles:0,
+ notices:saved.notices!==false
+};
+const career=panel(1,'Career, sponsors & Mystery Match','career21');
+const wallet=add(career,'p'),stats=add(career,'p'),achievements=add(career,'p');
+const warning=add(career,'small');
+function persist(){
+ try{localStorage.setItem(key,JSON.stringify(data));}catch{warning.textContent='Career available this session only.';}
+}
+const offers=choose(career,'Sponsor',sponsors,s=>{data.sponsor=s;persist();render()});
+offers.value=data.sponsor;
+const notice=add(career,'input');notice.type='checkbox';notice.id='careerNotice';notice.checked=data.notices;
+add(career,'label','Show in-game achievement notifications').htmlFor=notice.id;
+notice.onchange=()=>{data.notices=notice.checked;persist()};
+const contract=add(career,'p');
+add(career,'h3','Mystery Match · The Big Five');
+add(career,'p','Win a mystery fixture to collect its opponent. Collect all five for the one-time jackpot.');
+const badges=add(career,'p');
+let mystery=null;
+const session=new Set();
+const reward=button(career,'Play mystery fixture',()=>{
+ const available=five.filter(x=>!data.badges.includes(x));
+ if(!available.length)return;
+ const rival=available[Math.floor(Math.random()*available.length)];
+ awayClub=rival;homeClub=club.value===rival?'Liverpool':club.value;
+ setupKits();startMatch();mystery=rival;
+});
+function render(){
+ const r=day16Records;
+ wallet.textContent='🪙 '+r.coins.toLocaleString()+' O-Coins   ◉ '+r.tokens.toLocaleString()+' O-Tokens   🔴 '+r.gems.toLocaleString()+' Red Gems';
+ stats.textContent=r.played+' games · '+r.goals+' goals · '+r.wins+' wins · '+data.titles+' tournament titles';
+ const earned=[r.played&&'Debut',r.wins&&'First win',r.cleanSheets&&'Clean sheet',r.mostGoals>=3&&'Three in one match',data.titles&&'Champions'].filter(Boolean);
+ achievements.textContent='Career · '+(earned.join(' / ')||'Play your first match')+'   |   Session · '+([...session].join(' / ')||'No awards yet');
+ const goal=[null,['goals',10],['wins',5],['cleanSheets',3]][offers.selectedIndex];
+ contract.textContent=goal?data.sponsor+' · '+goal[0]+' '+r[goal[0]]+'/'+goal[1]+(r[goal[0]]>=goal[1]?' · Sponsor trophy earned':''):'Select a sponsor for a career target.';
+ badges.textContent=five.map(c=>data.badges.includes(c)?'✓ '+c:'?').join('  ·  ');
+ reward.disabled=data.badges.length===5;
+}
+window.addEventListener('of-wallet',render);
+window.addEventListener('of-cup-win',()=>{data.titles++;persist();render()});
+window.addEventListener('of-reset',()=>{mystery=null});
+window.addEventListener('of-result',({detail:r})=>{
+ const win=r.homeGoals>r.awayGoals;
+ session.add('Full time');
+ if(win)session.add('Winner');
+ if(!r.awayGoals)session.add('Clean sheet');
+ if(r.homeGoals>=3)session.add('Three goals');
+ if(win&&r.away===mystery&&!data.badges.includes(mystery)){
+  data.badges.push(mystery);
+  if(data.badges.length===5){
+   day16Records.coins+=2000000;day16Records.tokens+=1000000;day16Records.gems+=30000;
+   session.add('Jackpot');
+  }
+  persist();
+ }
+ mystery=null;
+ if(data.notices)toast([...session].join(' · '));
+ render();
+});
+render();
+const flash=add($('field'),'output');
+flash.style.cssText='position:absolute;inset:auto 10% 16%;text-align:center;z-index:110;background:#081c30ed;color:white;border-radius:12px;padding:8px;pointer-events:none';
+flash.hidden=true;flash.setAttribute('aria-live','polite');
+let timer;
+function toast(text){
+ clearTimeout(timer);flash.textContent=text;flash.hidden=false;
+ timer=setTimeout(()=>flash.hidden=true,4500);
+}
+const create=panel(2,'Celebration creator','celebrate21');
+const preview=add(create,'p');
+function refresh(){preview.textContent=pose.value+' · '+chant.value+' '+colour.value;}
+const pose=choose(create,'Move',['Backflip','Knee slide','Team huddle','Dance'],refresh);
+const chant=choose(create,'Chant',['Vamos!','What a goal!','For the fans!'],refresh);
+const colour=choose(create,'Confetti',['🔵🔴','🟡⚫','🟢⚪'],refresh);
+refresh();
+let last=0;
+new MutationObserver(()=>{
+ if(score[0]>last&&!training)toast(preview.textContent);
+ last=score[0];
+}).observe($('score'),{childList:true,subtree:true,characterData:true});
+function code(team){
+ return ({'Real Madrid':'RMA','Manchester City':'MCI','Manchester United':'MUN'})[team]||team.replace(/[^\p{Letter}]/gu,'').slice(0,3).toUpperCase();
+}
+const reset=resetMatch;
+resetMatch=function(...args){
+ const result=reset(...args);
+ last=0;flash.hidden=true;
+ const a=code(homeClub),b=code(awayClub);
+ $('scoreHome').textContent=a;$('scoreAway').textContent=a===b?b.slice(0,2)+'2':b;
+ $('scoreHome').title=homeClub;$('scoreAway').title=awayClub;
+ if(!training&&day16Records.played<3)toast([
+ 'Move with WASD or the stick · Pass with J or Pass',
+ 'Hold Shoot or K to build power, release to shoot',
+ 'Sprint with Shift · Pause with P or Ⅱ'
+ ][day16Records.played]);
+ return result;
+};
+document.addEventListener('keydown',e=>{
+ if(e.key.toLowerCase()==='p'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&
+  $('match').classList.contains('active')&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&!keys.p&&!Object.values(actionBindings).includes('p')){
+  e.preventDefault();pauseMatch();
+ }
+});
+// Let players browse features without searching through nested menus.
+const directory=document.createElement('details');
+directory.className='card';directory.id='playDirectory';
+$('ofCategoryArea').before(directory);
+add(directory,'summary','Explore the game · all activities');
+const list=add(directory,'div');list.className='toolbar';
+directory.ontoggle=()=>{
+ if(!directory.open)return;
+ list.replaceChildren();
+ for(const node of $('home').querySelectorAll('details')){
+  if(node===directory||!node.querySelector('summary'))continue;
+  button(list,node.querySelector('summary').textContent,()=>{
+   directory.open=false;
+   const groups=[...$('ofCategoryArea').children],i=groups.findIndex(g=>g.contains(node));
+   if(i>=0&&groups[i].hidden)document.querySelector('[data-category="'+i+'"]').click();
+   for(let p=node;p&&p!==$('home');p=p.parentElement){
+    if(p.tagName==='DETAILS'){p.hidden=false;p.open=true;}
+   }
+   node.scrollIntoView({block:'start'});
+  });
+ }
+};
