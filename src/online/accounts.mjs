@@ -3,6 +3,10 @@ import {randomBytes,createHash,createPublicKey,verify,createHmac} from 'node:cry
 
 
 const providers={
+ facebook:{authorize:'https://www.facebook.com/v23.0/dialog/oauth',scope:'public_profile',
+  token:'https://graph.facebook.com/v23.0/oauth/access_token',profile:'https://graph.facebook.com/v23.0/me?fields=id'},
+ instagram:{authorize:'https://www.instagram.com/oauth/authorize',scope:'instagram_business_basic',
+  token:'https://api.instagram.com/oauth/access_token',profile:'https://graph.instagram.com/v23.0/me?fields=user_id'},
  google:{issuer:'https://accounts.google.com',authorize:'https://accounts.google.com/o/oauth2/v2/auth',
   token:'https://oauth2.googleapis.com/token',keys:'https://www.googleapis.com/oauth2/v3/certs'},
  apple:{issuer:'https://appleid.apple.com',authorize:'https://appleid.apple.com/auth/authorize',
@@ -67,7 +71,10 @@ export function accounts({origin,clients,secret,fetcher=fetch,phrases}){
      pending.set(state,{nonce,binding,verifier,name,until:Date.now()+300000});
      res.setHeader('Set-Cookie',cookie('flow',binding,300,'None'));
      const params=new URLSearchParams({client_id:client.id,redirect_uri:callback,response_type:'code',scope:'openid',state,nonce});
-     if(name==='apple'){
+     if(provider.profile){
+      params.delete('nonce');
+      params.set('scope',provider.scope);
+     }else if(name==='apple'){
       params.delete('scope');
       params.set('response_mode','form_post');
      }else{
@@ -96,12 +103,24 @@ export function accounts({origin,clients,secret,fetcher=fetch,phrases}){
     if(name==='google')body.set('code_verifier',attempt.verifier);
     let tokens;
     try{
-     tokens=await json(fetcher,provider.token,{method:'POST',body});
+     let payload=body;
+     if(name==='instagram'){
+      payload=new FormData();
+      for(const [k,v] of body)payload.set(k,v);
+     }
+     tokens=await json(fetcher,provider.token,{method:'POST',body:payload});
     }catch{
      res.setHeader('Set-Cookie',cookie('flow','',0,'None'));
      return redirect('/?signin=failed');
     }
-    const sub=await subject(provider,client.id,attempt.nonce,tokens.id_token,fetcher);
+    let sub;
+    if(provider.profile){
+     const access=tokens?.access_token;
+     if(typeof access!=='string'||!access)return send(403);
+     const profile=await json(fetcher,provider.profile,{headers:{Authorization:'Bearer '+access}});
+     sub=name==='facebook'?profile.id:profile.user_id;
+     if(typeof sub!=='string'||!/^\d{1,32}$/.test(sub))return send(403);
+    }else sub=await subject(provider,client.id,attempt.nonce,tokens.id_token,fetcher);
     const id=random(),account=createHmac('sha256',secret).update(name+':'+sub).digest('hex');
     sessions.delete(sessionId);
     sessions.set(id,{account,provider:name,until:Date.now()+3600000});

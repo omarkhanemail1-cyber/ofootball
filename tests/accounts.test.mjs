@@ -9,11 +9,22 @@ import {accounts} from '../src/online/accounts.mjs';
 const origin='https://game.example';
 const {privateKey,publicKey}=generateKeyPairSync('rsa',{modulusLength:2048});
 const encode=v=>Buffer.from(JSON.stringify(v)).toString('base64url');
-for(const provider of ['google','apple'])test(provider+' callback, private session, preset gate and logout',async t=>{
+for(const provider of ['google','apple','facebook','instagram'])test(provider+' callback, private session, preset gate and logout',async t=>{
   const apple=provider==='apple',issuer=apple?'https://appleid.apple.com':'https://accounts.google.com';
   let nonce,broken=false,blocked=false;
   let subject='private';
-  const fetcher=async(url,{body})=>{
+  const meta=['facebook','instagram'].includes(provider);
+  const fetcher=async(url,{body,headers})=>{
+    if(meta){
+      if(body){
+        assert.equal(body.get('code'),'fixture');
+        assert.equal(body.get('redirect_uri'),origin+'/api/callback/'+provider);
+        return Response.json({access_token:'fixture-token'});
+      }
+      assert.equal(headers.Authorization,'Bearer fixture-token');
+      const id=broken?'':subject==='private'?'101':subject==='other'?'202':'303';
+      return Response.json({id,user_id:id});
+    }
     if(!body)return Response.json({keys:[{...publicKey.export({format:'jwk'}),kid:'test'}]});
     assert.equal(body.get('code'),'fixture');
     const now=Math.floor(Date.now()/1000);
@@ -22,7 +33,7 @@ for(const provider of ['google','apple'])test(provider+' callback, private sessi
     return Response.json({id_token:data+'.'+sign('RSA-SHA256',Buffer.from(data),privateKey).toString('base64url')});
   };
   const secret='x'.repeat(32);
-  const uid=id=>createHmac('sha256',secret).update(provider+':'+id).digest('hex');
+  const uid=id=>createHmac('sha256',secret).update(provider+':'+(meta?(id==='private'?'101':'202'):id)).digest('hex');
   const phrases=matchPhrases({
     membership(account){
       const opponent=account===uid('private')?'other':account===uid('other')?'private':null;
@@ -124,4 +135,14 @@ test('trusted match file enables paired delivery and fails closed on loss of per
  assert.equal(chat.read(a),null);
  writeFileSync(path,'invalid');
  assert.equal(chat.available(b),false);
+});
+
+test('reject private information requests and scam links even with consent',async()=>{
+ const {authorizePreset}=await import('../src/online/message-policy.mjs');
+ const allow={presetMessages:true};
+ for(const text of ['Where do you live?', 'nice-pass https://example.invalid', 'Send your phone number', 'free coins at example.invalid']){
+  const result=await authorizePreset(text,async()=>({sender:allow,recipient:allow,blocked:false}),async()=>true);
+  assert.equal(result.ok,false);
+  assert.equal(JSON.stringify(result).includes(text),false);
+ }
 });

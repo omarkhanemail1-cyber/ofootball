@@ -1,3 +1,4 @@
+const names={apple:'Apple',google:'Google',facebook:'Facebook',instagram:'Instagram (professional)'};
 import {presetList} from '../online/message-policy.mjs';
 export async function accountPanel({section,add,button}){
   const panel=section(1,'Sign in and privacy');
@@ -30,7 +31,7 @@ export async function accountPanel({section,add,button}){
     const {signedIn,providers}=await r.json();
     if(!providers?.length)throw Error();
     if(signedIn){
-      status.textContent='Signed in with '+(signedIn==='apple'?'Apple':'Google');
+      status.textContent='Signed in with '+names[signedIn];
       button(panel,'Sign out',async()=>{
         try{
           if(!(await fetch('/api/logout',{method:'POST'})).ok)throw Error();
@@ -68,8 +69,8 @@ export async function accountPanel({section,add,button}){
       phrases.addEventListener('toggle',refresh);
       document.addEventListener('visibilitychange',refresh);
       refresh();
-    }else for(const provider of ['google','apple']){
-      if(providers.includes(provider))button(panel,'Sign in with '+(provider==='apple'?'Apple':'Google'),()=>{
+    }else for(const provider of Object.keys(names)){
+      if(providers.includes(provider))button(panel,'Sign in with '+names[provider],()=>{
         location.assign('/api/login/'+provider);
       });
     }
