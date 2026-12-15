@@ -109,7 +109,15 @@ window.addEventListener('of-result',({detail:r})=>{
   persist();
  }
  mystery=null;
- if(data.notices)toast([...session].join(' · '));
+ if(data.notices){
+  const awards=add(finalScoreCard,'p',[...session].join(' · '));
+  awards.setAttribute('role','status');
+  finalScoreCard.prepend(awards);
+ }
+ if(!awardPanel.hidden){
+  const highlight=awardPanel.cloneNode(true);
+  highlight.removeAttribute('id');finalScoreCard.prepend(highlight);
+ }
  render();
 });
 render();
@@ -123,8 +131,8 @@ function toast(text){
 }
 const create=panel(2,'Celebration creator','celebrate21');
 const preview=add(create,'p');
-function refresh(){preview.textContent=pose.value+' · '+chant.value+' '+colour.value;}
-const pose=choose(create,'Move',['Backflip','Knee slide','Team huddle','Dance'],refresh);
+function refresh(){window.ofGoalMove=pose.value;preview.textContent=pose.value+' · '+chant.value+' '+colour.value;}
+const pose=choose(create,'Move',['Victory jump','Arms wide','Team wave','Dance'],refresh);
 const chant=choose(create,'Chant',['Vamos!','What a goal!','For the fans!'],refresh);
 const colour=choose(create,'Confetti',['🔵🔴','🟡⚫','🟢⚪'],refresh);
 refresh();
@@ -161,6 +169,24 @@ const directory=document.createElement('details');
 directory.className='card';directory.id='playDirectory';
 $('ofCategoryArea').before(directory);
 add(directory,'summary','Explore the game · all activities');
+// Dedicated activity pages from the navigation preview, launched from the index.
+const page=add(document.querySelector('main'),'section');
+page.id='ofFeaturePage';page.className='screen';
+button(page,'← Home',()=>show('home'));
+let restore=null;
+function openPage(node){
+ const marker=document.createComment('activity'),hidden=node.hidden,open=node.open;
+ node.before(marker);page.append(node);node.hidden=false;node.open=true;
+ restore=()=>{marker.replaceWith(node);node.hidden=hidden;node.open=open;restore=null};
+ show(page.id);
+}
+new MutationObserver(()=>{
+ if(restore&&!page.classList.contains('active'))restore();
+}).observe(page,{attributes:true,attributeFilter:['class']});
+const logo=document.querySelector('header .logo');
+logo.tabIndex=0;logo.setAttribute('role','link');logo.title='Home';
+logo.onclick=()=>show('home');
+logo.onkeydown=e=>{if(e.key==='Enter')logo.click()};
 const list=add(directory,'div');list.className='toolbar';
 directory.ontoggle=()=>{
  if(!directory.open)return;
@@ -169,12 +195,7 @@ directory.ontoggle=()=>{
   if(node===directory||!node.querySelector('summary'))continue;
   button(list,node.querySelector('summary').textContent,()=>{
    directory.open=false;
-   const groups=[...$('ofCategoryArea').children],i=groups.findIndex(g=>g.contains(node));
-   if(i>=0&&groups[i].hidden)document.querySelector('[data-category="'+i+'"]').click();
-   for(let p=node;p&&p!==$('home');p=p.parentElement){
-    if(p.tagName==='DETAILS'){p.hidden=false;p.open=true;}
-   }
-   node.scrollIntoView({block:'start'});
+   openPage(node);
   });
  }
 };

@@ -73,7 +73,7 @@ function renderMoves(){
  if(!matches.length)moveGrid.textContent="No matching moves.";
  matches.forEach(m=>{let d=document.createElement("div");d.className="card";d.innerHTML=`<span class="pill">MOVE GUIDE</span><h3>${m[0]}</h3><p>${m[1]}</p>`;moveGrid.append(d)})}
 const keys={arrowup:[0,-2.2],arrowdown:[0,2.2],arrowleft:[-2.2,0],arrowright:[2.2,0],w:[0,-2.2],s:[0,2.2],a:[-2.2,0],d:[2.2,0]};
-document.addEventListener("keydown",e=>{if(!document.getElementById("match").classList.contains("active")||paused||seconds>=matchDuration||/INPUT|SELECT|TEXTAREA/.test(e.target?.tagName||"")||(e.repeat&&!keys[e.key.toLowerCase()]))return;let k=actionKey(e);if(keys[k]){e.preventDefault();heldMovement.add(k)}else if(k==="j")pass();else if(k==="l")pass(true);else if(k==="k"){shoot();}else if(k==="q"){switchNearest()}else if(k==="e"){performDay6Skill();}else if(k===" "){e.preventDefault();tackle()}});
+document.addEventListener("keydown",e=>{if(!document.getElementById("match").classList.contains("active")||paused||seconds>=matchDuration||/INPUT|SELECT|TEXTAREA/.test(e.target?.tagName||"")||(e.repeat&&!keys[e.key.toLowerCase()]))return;let k=actionKey(e);if(keys[k]){e.preventDefault();heldMovement.add(k)}else if(k==="j")pass();else if(k==="l")pass(true);else if(k==="k"){shoot();}else if(k==="q"){switchNearest()}else if(k==="e"){performDay6Skill();}else if(k===" "){e.preventDefault();beginChallenge()}});
 renderLeagues();renderMoves();renderLesson();
 
 // Day 1: visibly identify the controlled player.
@@ -500,7 +500,7 @@ for(const dir of aims)btn(pen,dir,()=>{if(phase==="Shoot"){const power=Number(pe
 const tour=panel("Custom knockout tournament"),clubs=Object.values(LEAGUES).flat(),picks=Array.from({length:4},(_,i)=>{const n=select(tour,clubs);n.selectedIndex=i;return n;}),tmsg=el("p",tour);let bracket=null;
 btn(tour,"Create tournament",()=>{const c=picks.map(n=>n.value);if(new Set(c).size!==4){tmsg.textContent="Select four different clubs.";return;}bracket={home:c[0],opponent:c[1],other:c.slice(2),round:1,playing:false};tmsg.textContent="Semifinal: "+c[0]+" vs "+c[1]+"; "+c[2]+" vs "+c[3];});
 btn(tour,"Play next round",()=>{if(!bracket||bracket.playing||bracket.round>2)return;homeClub=bracket.home;awayClub=bracket.opponent;setupKits();startMatch();bracket.playing=true;});
-const oldTick=tick;tick=function(){oldTick();if(!bracket||!bracket.playing||seconds<matchDuration)return;bracket.playing=false;if(homeClub!==bracket.home||awayClub!==bracket.opponent)return;if(score[0]===score[1]){tmsg.textContent="Draw: replay this round to decide the winner.";return;}if(score[0]<score[1]){bracket.round=3;tmsg.textContent="Eliminated by "+awayClub;return;}if(bracket.round===1){bracket.round=2;bracket.opponent=bracket.other[Math.floor(Math.random()*2)];tmsg.textContent="Final: "+bracket.home+" vs "+bracket.opponent+" (other semifinal simulated).";}else{bracket.round=3;tmsg.textContent="🏆 Champion: "+bracket.home;}};
+const oldTick=tick;tick=function(){oldTick();if(!bracket||!bracket.playing||seconds<matchDuration)return;bracket.playing=false;if(homeClub!==bracket.home||awayClub!==bracket.opponent)return;if(score[0]===score[1]){tmsg.textContent="Draw: replay this round to decide the winner.";return;}if(score[0]<score[1]){bracket.round=3;tmsg.textContent="Eliminated by "+awayClub;return;}if(bracket.round===1){bracket.round=2;bracket.opponent=bracket.other[Math.floor(Math.random()*2)];tmsg.textContent="Final: "+bracket.home+" vs "+bracket.opponent+" (other semifinal simulated).";}else{bracket.round=3;tmsg.textContent="🏆 Champion: "+bracket.home;window.dispatchEvent(new Event("of-cup-win"));}};
 const drill=panel("Playable skill drills"),mode=select(drill,["Shooting","Passing","Dribbling"]),canvas=el("canvas",drill);canvas.width=300;canvas.height=180;canvas.style.cssText="width:100%;max-width:300px;touch-action:none";const c=canvas.getContext("2d"),dm=el("p",drill);let points=0,attempts=0,target={x:240,y:90},ball={x:40,y:90},running=false;
 function draw(){c.fillStyle="#176b42";c.fillRect(0,0,300,180);c.strokeStyle="white";c.strokeRect(5,5,290,170);c.fillStyle="#ffae38";c.beginPath();c.arc(target.x,target.y,15,0,Math.PI*2);c.fill();c.fillStyle="white";c.beginPath();c.arc(ball.x,ball.y,7,0,Math.PI*2);c.fill();dm.textContent=points+" points / "+attempts+" attempts. "+(running?"Tap the orange target.":"Start a drill.");}
 btn(drill,"Start drill",()=>{points=attempts=0;running=true;ball={x:40,y:90};target={x:240,y:90};draw();});
@@ -1194,7 +1194,7 @@ const remainingTeamAudit=()=>Array.from(d5Teams,club=>{const rows=ofRoster(club)
 window.ofTeamAudit=remainingTeamAudit;
 
 /* Day 5 integration: release input on interrupted touch and reset match-local state. */
-function clearInterruptedInput(){heldMovement.clear();heldSprint=false;vx=vy=0;chargeStart=0;finesseStart=0;distributionCharge=null;}
+function clearInterruptedInput(){cancelChallenge();heldMovement.clear();heldSprint=false;vx=vy=0;chargeStart=0;finesseStart=0;distributionCharge=null;}
 window.addEventListener('pointercancel',clearInterruptedInput);
 window.addEventListener('pagehide',clearInterruptedInput);
 const batchOneReset=resetMatch;
@@ -1411,7 +1411,7 @@ function matchChallengeFoul(defender,victim){
  const late=ballDist>dist+.45;
  // A close, ball-first challenge from the front or side is clean.
  if(ballFirst&&!behind&&ballDist<=1.6)return false;
- const risk=Math.max(.015,Math.min(.85,.06+(behind?.28:0)+(100-d5Attr(defender,'DEF'))/300+(late?.28:0)+(dist>1.5?.08:0)-(ballFirst?.28:0)));
+ const risk=Math.max(.015,Math.min(.85,.06+(challengePower>.85?.4:0)+(behind?.28:0)+(100-d5Attr(defender,'DEF'))/300+(late?.28:0)+(dist>1.5?.08:0)-(ballFirst?.28:0)));
  if(Math.random()>=risk)return false;
  refereeWhistle();
  matchFoul={defender,victim,side:v.team,x:v.x,y:v.y,behind,late,ballFirst,contactDistance:dist,severity:risk,at:now};
@@ -1431,7 +1431,7 @@ restartFrame=function(now,dt){
  const f=freeKickState,dir=f.side==='home'?1:-1,defenders=players.map((p,i)=>({p,i})).filter(o=>o.p.team!==f.side&&!o.p.dismissed&&o.i%11!==0).sort((a,b)=>Math.hypot(a.p.x-f.x,a.p.y-f.y)-Math.hypot(b.p.x-f.x,b.p.y-f.y));
  const wall=Math.abs((dir>0?100:0)-f.x)<35?3:1;
  defenders.slice(0,wall).forEach((o,j)=>chase(o.i,Math.max(2,Math.min(98,f.x+dir*(9.15/1.2))),Math.max(3,Math.min(97,f.y+(j-(wall-1)/2)*3)),dt));
- for(let i=0;i<22;i++){if(players[i].dismissed||i===f.victim||defenders.slice(0,wall).some(o=>o.i===i))continue;const p=players[i];if(p.team!==f.side&&Math.hypot((p.x-f.x)*1.05,(p.y-f.y)*.68)<9.15){const dx=p.x-f.x,dy=p.y-f.y,len=Math.hypot(dx*1.05,dy*.68)||1;chase(i,Math.max(0,Math.min(100,f.x+(dx||dir)*10/len)),Math.max(0,Math.min(100,f.y+dy*10/len)),dt);}}
+ for(let i=0;i<22;i++){if(players[i].dismissed||i===f.victim||defenders.slice(0,wall).some(o=>o.i===i))continue;const p=players[i];if(p.team!==f.side&&Math.hypot((p.x-f.x)*1.2,(p.y-f.y)*.68*pitchRatio)<9.15){const dx=p.x-f.x,dy=p.y-f.y,len=Math.hypot(dx*1.2,dy*.68*pitchRatio)||1;chase(i,Math.max(0,Math.min(100,f.x+(dx||dir)*10/len)),Math.max(0,Math.min(100,f.y+dy*10/len)),dt);}}
  if(f.side==='away'&&now>=restartTime)distributeRestart();
 };
 const foulDistribution=distributeRestart;
@@ -1771,3 +1771,59 @@ function selectBestKits(){
  kits={home,away};
  setupKits();
 }
+/* Stable keeper possession: outlets, selective marking and zonal cover. */
+const keeperShapeRestart=restartFrame;
+restartFrame=function(now,dt){
+ if(restartMode!=='keeper'||training||players.length!==22)return keeperShapeRestart(now,dt);
+ const home=possession==='home',dir=home?1:-1,base=home?0:11,opp=home?11:0;
+ const outlets=[];
+ for(let j=1;j<=10;j++){const i=base+j,p=players[i],depth=j<=4?20:j<=7?40:65,y=j<=4?12+(j-1)*25:j<=7?22+(j-5)*28:18+(j-8)*32;const x=home?depth:100-depth;chase(i,x,y,dt*.65);if(j<=4&&!p.dismissed)outlets.push(i);}
+ const available=new Set(outlets);
+ for(let j=1;j<=10;j++){const i=opp+j,p=players[i];if(i===activePlayer&& !home)continue;let x=home?64:36,y=10+(j-1)*8.8;if(j>=7&&available.size){const target=[...available].sort((a,b)=>Math.hypot(players[a].x-p.x,players[a].y-p.y)-Math.hypot(players[b].x-p.x,players[b].y-p.y))[0];available.delete(target);x=players[target].x+dir*3.5;y=players[target].y;}else{x=home?(j<=4?76:55):(j<=4?24:45);}chase(i,Math.max(3,Math.min(97,x)),y,dt*.55);}
+ if(keeperDeadBall){
+  for(let j=0;j<11;j++){
+   const i=opp+j,p=players[i];
+   if(!p.dismissed&&(home?p.x<16:p.x>84)&&Math.abs(p.y-50)<30)place(i,home?16.5:83.5,p.y);
+  }
+ }
+ if(!home&&now>restartTime)b5KeeperOutlet(true);
+};
+
+// Use the existing referee and dismissal rules for preview slide tackles.
+let challengeStart=null,slideVisual=null,challengePower=0;
+const challengeBar=document.createElement('progress');
+challengeBar.max=1;challengeBar.hidden=true;
+challengeBar.setAttribute('aria-label','Tackle power');
+challengeBar.style.cssText='position:absolute;bottom:14%;left:40%;width:20%;z-index:99;pointer-events:none';
+document.getElementById('field').append(challengeBar);
+function cancelChallenge(){
+ challengeStart=null;challengeBar.hidden=true;
+}
+function beginChallenge(){
+ if(challengeStart!==null||day16ActionLocked()||restartMode||possession!=='away'||training)return tackle();
+ challengeStart=performance.now();
+ function update(){
+  if(challengeStart===null)return;
+  if(paused||possession!=='away'||restartMode||!document.getElementById('match').classList.contains('active'))return cancelChallenge();
+  challengeBar.hidden=false;
+  challengeBar.value=Math.min(1,(performance.now()-challengeStart)/900);
+  requestAnimationFrame(update);
+ }
+ update();
+}
+window.addEventListener('of-reset',()=>{cancelChallenge();slideVisual=null});
+document.addEventListener('keyup',e=>{
+ if(actionKey(e)!==' '||challengeStart===null)return;
+ const power=Math.min(1,(performance.now()-challengeStart)/900);
+ cancelChallenge();
+ if(day16ActionLocked()||flight||restartMode||possession!=='away'||seconds>=matchDuration)return;
+ const p=players[activePlayer],q=players[awayCarrier];
+ if(!p||!q||p.dismissed)return;
+ const d=Math.hypot(p.x-q.x,p.y-q.y);
+ if(power>.48&&d<=5){
+  slideVisual={i:activePlayer,until:performance.now()+500};
+  place(activePlayer,p.x+(q.x-p.x)*.5,p.y+(q.y-p.y)*.5);
+ }
+ challengePower=power;
+ try{tackle()}finally{challengePower=0}
+});

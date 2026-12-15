@@ -18,6 +18,8 @@ with sync_playwright() as pw:
     page.get_by_text('Start street game',exact=True).click()
     page.keyboard.press('Space')
     page.wait_for_function("street.querySelector('output').textContent.includes('1/5')")
+    page.locator('#ofFeaturePage button').first.click()
+    page.wait_for_function("document.querySelector('#home #street')")
     assert run("['Belgium','Australia','Austria'].every(c=>nationalSquad(c).length>20)")
     run("gamePlan.querySelector('select').selectedIndex=1;gamePlan.querySelector('select').onchange()")
     assert run("teamPlan==='Press' && gamePlan.innerText.includes('CPU')")
@@ -37,6 +39,6 @@ with sync_playwright() as pw:
     page.wait_for_function("attackSign===-1")
     run("show('home')")
     page.get_by_text('Comeback challenge',exact=True).evaluate('b=>b.click()')
-    assert run("score[1]===3 && seconds>matchDuration/2")
+    assert run("score[1]===3 && seconds>matchDuration/2 && ofHalfPlayed")
     assert not errors,errors
     browser.close()

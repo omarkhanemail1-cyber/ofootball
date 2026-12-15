@@ -13,13 +13,16 @@ with sync_playwright() as pw:
         page.wait_for_function(expr,timeout=20000)
         assert not errors,errors
     stadium=Path('src/stadium3d.js').read_text().replace('function frame(now){','''
-      window.inspectGame={bowlMat,extension,scene,models,grass,nets,netBase,crowdToggle,audio:()=>crowdOn,
+      window.inspectGame={boy,camera,particles,zoomInput,nameTags,teamShelters,bowlMat,extension,scene,models,grass,nets,netBase,crowdToggle,audio:()=>crowdOn,
        draw(t){const orig=window.requestAnimationFrame;window.requestAnimationFrame=()=>0;
          try{frame(t)}finally{window.requestAnimationFrame=orig}
        }};
       function frame(now){''')
     academy=Path('src/day3.js').read_text().replace('function render3(now){','''
-      window.academyTest={open,cones3,canvas,save,launch,phase:()=>phase,layout:()=>cones,
+      window.academyTest={gate(){
+        const q=cones[0];player.x=q.x;player.y=q.y+45;
+      },hit(){const q=cones[0];player.x=q.x;player.y=q.y;held.add('d')},
+      progress:()=>[checkpoint,elapsed,collisions],open,cones3,canvas,save,launch,phase:()=>phase,layout:()=>cones,
         obstacle:()=>obstacleType,edit:()=>editing};
       function render3(now){''')
     page.route('**/stadium3d.js*',lambda r:r.fulfill(body=stadium,content_type='text/javascript'))
@@ -55,6 +58,26 @@ with sync_playwright() as pw:
       const settled=nets.every((n,i)=>n.position.x===netBase[i]);
       show('home');return shook&&settled;
     }""")
+    assert run("""() => {
+      const {camera,scene,particles,boy,draw,zoomInput,nameTags,teamShelters}=inspectGame;
+      startMatch();kickoffSide=null;
+      const t=performance.now();
+      ofWeather.value='rain';ofStadium.value='night';ofStadium.dispatchEvent(new Event('change'));
+      draw(t);
+      if(!particles.visible||scene.background.getHex()!==0||scene.scale.x*105!==120||teamShelters.length!==2)return false;
+      ofWeather.value='clear';ofStadium.value='classic';ofStadium.dispatchEvent(new Event('change'));
+      zoomInput.value=1;zoomInput.oninput();draw(t+60);const high=camera.position.y;
+      zoomInput.value=40;zoomInput.oninput();moveBall(85,52);draw(t+120);
+      if(camera.position.y>=high||camera.position.x<=0||particles.visible||!nameTags.some(n=>n.textContent.includes('#')))return false;
+      restartMode='corner';draw(t+180);if(Math.abs(camera.position.y-3.6*pitchRatio)>.01)return false;
+      restartMode='penalty';draw(t+210);if(Math.abs(camera.position.y-2.1*pitchRatio)>.01)return false;
+      restartMode=null;startThrow('home',50,97);draw(restartSupply.startedAt+1);
+      const visible=boy.visible;show('home');return visible;
+    }""")
+    run("academyTest.open('dribble');academyTest.gate()")
+    wait("academyTest.progress()[0]===1 && academyTest.progress()[1]>0")
+    run("academyTest.hit()")
+    wait("academyTest.progress()[2]>0")
     run("academyTest.open('dribble')")
     run("""const mode=[...ofDay3Practice.querySelectorAll('select')].find(s=>s.textContent.includes('Mannequins'));
       mode.selectedIndex=1;mode.onchange()""")
