@@ -140,3 +140,5 @@ Keep normal pitch proportions; target five times the previous playable world sca
 Nov 26 owner feedback: 20x rendered pitch area in classic view, adjustable 1–10 tracking zoom in WebGL view (area-style zoom, not literal 10x focal length); regulation 105:68 world retained. Day 4: expand club home/away jersey colors and patterns, using original or licensed assets. Preview only; browser testing pending.
 
 Day 21 — Owner requested a very large, longer pitch and public access to earlier work. Use 120 metres at the existing 105:68 ratio. Keep the playable directory and guest experience available on Pages.
+
+Day 22 implementation choices — invitation-only asynchronous fixture comparison ahead of real-time multiplayer, personal Goal of the Week replays and scenario-based referee career. Keep in-game sponsor and XP targets independent of currency prices.

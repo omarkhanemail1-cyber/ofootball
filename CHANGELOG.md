@@ -123,3 +123,9 @@ Verified Windows keyboard controls in Chrome and added two-way private preset de
 ## Account and device follow-up
 - Connected the Pages account panel to Supabase Auth and added email sign-in, registration, provider availability and tab-scoped logout.
 - Added a professional Instagram Edge Function, a two-finger touch check, orientation feedback and nine controller actions.
+
+## Day 22
+- Added player progression, five-match manager seasons, referee decision training, a weekly replay, reminders, XP levels, saved stats and a custom 48-team draw.
+- Added opt-in Supabase backups and private friend fixture challenges. Invitations expire after 15 minutes. Players complete separate matches against the CPU.
+- Added 13 Turkish clubs and squads for Canada, Croatia and Mexico. Source links are in src/rosters22.js. Ratings and kit colors are game estimates.
+- Improved passing choices, goalkeeper distribution, the match clock, tactics switching, touch skills, low effects and full-time celebrations. Retained the approved reward and transfer prices.

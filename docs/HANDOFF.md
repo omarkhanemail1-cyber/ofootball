@@ -89,3 +89,6 @@ f5c1094 and 2dbe243 integrate E207 in src/ui/{birthday,matchday}.mjs, update inp
 
 ## Account and device follow-up
 31f7539 and bfff7cc add the bundled SDK, Supabase of-instagram function, src/ui/cloud-account.mjs and device-check.mjs. See src/online/README.md for provider and redirect configuration. No changes to progression, rewards or messaging permissions. The owner will run the hardware and live provider checks in docs/TESTING.md.
+
+## Day 22
+7831324 added supabase/migrations/20261215000000_day22.sql and a PGlite test. The migration is already deployed. acc7baa and f5bad33 wire up and test privatePlay. 1a5c756 adds season.mjs, the roster snapshots, match improvements and Day 22 browser coverage. See TESTING.md for two-account and hardware acceptance. Keep friends invitation-only and unranked. Day 23 starts with M36–M39. Verify existing player data before changing the persistence format.

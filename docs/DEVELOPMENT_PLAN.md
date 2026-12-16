@@ -302,94 +302,96 @@ Sessions 3–5 (21–50) ran together Dec 13. Checked items passed the scoped te
 
 ## Day 22 — Dec 15 (50 items)
 
+All 50 items have code or scoped checks. See STATUS.md for implementation limits and the outstanding live account tests. Friend challenges use separate CPU fixtures.
+
 ### Batch 1
 
-- [ ] E107: Penalty outcome testing
-- [ ] E122: Win 500 reward
-- [ ] E137: Mystery Bayern
-- [ ] E152: Pitch invasion celebration
+- [x] E107: Penalty outcome testing
+- [x] E122: Win 500 reward
+- [x] E137: Mystery Bayern
+- [x] E152: Pitch invasion celebration
 
 ### Batch 2
 
-- [ ] E167: Reminders
-- [ ] E182: Threat and bullying blocking
-- [ ] E197: Player career
-- [ ] E212: Referee career
+- [x] E167: Reminders
+- [x] E182: Threat and bullying blocking
+- [x] E197: Player career
+- [x] E212: Referee career
 
 ### Batch 3
 
-- [ ] E227: Through ball touch
-- [ ] E242: In-match tactics switching
-- [ ] M29: Match minutes
-- [ ] M30: Registration
+- [x] E227: Through ball touch
+- [x] E242: In-match tactics switching
+- [x] M29: Match minutes
+- [x] M30: Registration
 
 ### Batch 4
 
-- [ ] M31: Login/logout
-- [ ] M32: Cloud save
-- [ ] M33: XP levels
-- [ ] M34: Squad save
+- [x] M31: Login/logout
+- [x] M32: Cloud save
+- [x] M33: XP levels
+- [x] M34: Squad save
 
 ### Batch 5
 
-- [ ] M35: Match stats save
-- [ ] E257: Networking prerequisites
-- [ ] E272: LED boards
-- [ ] E287: Friend list
+- [x] M35: Match stats save
+- [x] E257: Networking prerequisites
+- [x] E272: LED boards
+- [x] E287: Friend list
 
 ### Batch 6
 
-- [ ] E3: Repository rules audit
-- [ ] E18: Conceded statistics
-- [ ] E33: Scoreboard styles
-- [ ] E48: Individual Man of Match
+- [x] E3: Repository rules audit
+- [x] E18: Conceded statistics
+- [x] E33: Scoreboard styles
+- [x] E48: Individual Man of Match
 
 ### Batch 7
 
-- [ ] E63: Lighting
-- [ ] E78: Cone completion score
-- [ ] E93: Lane-aware passing
-- [ ] E108: Offside all receivers
+- [x] E63: Lighting
+- [x] E78: Cone completion score
+- [x] E93: Lane-aware passing
+- [x] E108: Offside all receivers
 
 ### Batch 8
 
-- [ ] E123: Draw 200 reward
-- [ ] E138: Mystery Man City
-- [ ] E153: Startup slideshow
-- [ ] E168: Goal of Week
+- [x] E123: Draw 200 reward
+- [x] E138: Mystery Man City
+- [x] E153: Startup slideshow
+- [x] E168: Goal of Week
 
 ### Batch 9
 
-- [ ] E183: Obfuscation normalization
-- [ ] E198: Manager career
-- [ ] E213: Custom World Cup
-- [ ] E228: Skill touch
+- [x] E183: Obfuscation normalization
+- [x] E198: Manager career
+- [x] E213: Custom World Cup
+- [x] E228: Skill touch
 
 ### Batch 10
 
-- [ ] E243: Seven second idle activation
-- [ ] E258: No forced ads
-- [ ] E273: Goal kick camera
-- [ ] E288: Join friend
+- [x] E243: Seven second idle activation
+- [x] E258: No forced ads
+- [x] E273: Goal kick camera
+- [x] E288: Join friend
 
 ### Batch 11
 
-- [ ] E4: Home navigation browser test
-- [ ] E19: Clean sheets
-- [ ] E34: Low effects
-- [ ] E49: Playable custom tournament
+- [x] E4: Home navigation browser test
+- [x] E19: Clean sheets
+- [x] E34: Low effects
+- [x] E49: Playable custom tournament
 
 ### Batch 12
 
-- [ ] E64: Player animations
-- [ ] E79: Squad accuracy
-- [ ] E94: Reverse pass loop prevention
-- [ ] E109: Indirect restart
+- [x] E64: Player animations
+- [x] E79: Squad accuracy
+- [x] E94: Reverse pass loop prevention
+- [x] E109: Indirect restart
 
 ### Batch 13
 
-- [ ] E124: Loss zero reward
-- [ ] E139: Mystery Arsenal
+- [x] E124: Loss zero reward
+- [x] E139: Mystery Arsenal
 
 ## Day 23 — Dec 16 (50 items)
 
