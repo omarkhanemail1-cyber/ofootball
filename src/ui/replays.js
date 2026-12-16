@@ -1,10 +1,10 @@
 // Sampled match positions. Edits affect this viewing session only.
-function ofAddHighlights(parent){
+function ofAddHighlights(parent,events=ofMatchEvents){
  const button=document.createElement('button');
  button.textContent='▶ Watch highlights';
  parent.append(button);
  button.onclick=()=>{
-  const clips=ofMatchEvents.filter(e=>e.clip?.length&&['goal','shot','skill','play'].includes(e.type));
+  const clips=events.filter(e=>e.clip?.length&&['goal','shot','skill','play'].includes(e.type));
   const panel=document.createElement('dialog');
   panel.id='replayEditor';
   panel.style.cssText='background:#101827;color:white;border:none;border-radius:12px;max-width:94vw;text-align:center';

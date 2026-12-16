@@ -1,6 +1,6 @@
 // 48-team tournament with simulated parallel fixtures and a complete knockout bracket.
 (()=>{
-const groups=[["Mexico","South Africa","Korea Republic","Czechia"],["Canada","Switzerland","Qatar","Bosnia and Herzegovina"],["Brazil","Morocco","Scotland","Haiti"],["USA","Australia","Paraguay","Türkiye"],["Germany","Ecuador","Côte d'Ivoire","Curaçao"],["Netherlands","Japan","Sweden","Tunisia"],["Belgium","IR Iran","Egypt","New Zealand"],["Spain","Uruguay","Saudi Arabia","Cabo Verde"],["France","Senegal","Norway","Iraq"],["Argentina","Austria","Algeria","Jordan"],["Portugal","Colombia","Uzbekistan","Congo DR"],["England","Croatia","Ghana","Panama"]];const countries=groups.flat();
+const groups=[["Mexico","South Africa","Korea Republic","Czechia"],["Canada","Switzerland","Qatar","Bosnia and Herzegovina"],["Brazil","Morocco","Scotland","Haiti"],["USA","Australia","Paraguay","Türkiye"],["Germany","Ecuador","Côte d'Ivoire","Curaçao"],["Netherlands","Japan","Sweden","Tunisia"],["Belgium","IR Iran","Egypt","New Zealand"],["Spain","Uruguay","Saudi Arabia","Cabo Verde"],["France","Senegal","Norway","Iraq"],["Argentina","Austria","Algeria","Jordan"],["Portugal","Colombia","Uzbekistan","Congo DR"],["England","Croatia","Ghana","Panama"]];const countries=groups.flat(),originalDraw=groups.map(g=>g.slice());
 
 let cup=null;
 const panel=document.createElement('section');panel.id='cup';panel.className='screen';panel.innerHTML='<div class="eyebrow">INTERNATIONAL FOOTBALL</div><h1>World Cup</h1><div id="cupContent" class="card"></div>';document.querySelector('main').append(panel);
@@ -16,7 +16,29 @@ function begin(c){cup={team:c,day:0,stage:-1,table:Object.fromEntries(countries.
 function fixture(){if(cup.stage<0){const g=groups.find(g=>g.includes(cup.team));return schedule[cup.day].map(([a,b])=>[g[a],g[b]]).find(p=>p.includes(cup.team));}return cup.brackets[cup.stage].find(p=>p.teams.includes(cup.team))?.teams;}
 function qualify(){const ranked=groups.map(g=>g.slice().sort(rank)),thirds=ranked.map(g=>g[2]).sort(rank).slice(0,8),seeds=[...ranked.map(g=>g[0]),...ranked.map(g=>g[1]),...thirds];const pairs=[];for(let i=0;i<16;i++){let j=31-i;const same=(a,b)=>groups.some(g=>g.includes(a)&&g.includes(b));if(same(seeds[i],seeds[j])){for(let k=16;k<j;k++)if(!same(seeds[i],seeds[k])){[seeds[j],seeds[k]]=[seeds[k],seeds[j]];break;}}pairs.push({teams:[seeds[i],seeds[j]]});}cup.brackets.push(pairs);cup.stage=0;if(!seeds.includes(cup.team)){cup.done=true;cup.history.push('Eliminated in group stage.');}}
 function resolve(p,g){p.score=g;p.winner=g[0]>g[1]?p.teams[0]:g[1]>g[0]?p.teams[1]:p.teams[Math.random()<.5?0:1];if(g[0]===g[1])p.tie='Simulated penalty shootout';}
-function render(){const el=document.getElementById('cupContent');el.replaceChildren();const add=(tag,t,parent=el)=>{const n=document.createElement(tag);n.textContent=t;parent.append(n);return n};const btn=(t,fn)=>{const b=add('button',t);b.onclick=fn;return b};if(!cup){add('p','Choose one of 48 countries. Top two in each group and eight best third-place teams qualify.');groups.forEach((g,i)=>{const d=add('details','');d.open=true;add('summary','Group '+String.fromCharCode(65+i),d);g.forEach(c=>{const b=add('button',c,d);b.onclick=()=>begin(c);});});return;}
+function render(){const el=document.getElementById('cupContent');el.replaceChildren();const add=(tag,t,parent=el)=>{const n=document.createElement(tag);n.textContent=t;parent.append(n);return n};const btn=(t,fn)=>{const b=add('button',t);b.onclick=fn;return b};if(!cup){
+ const draw=add('details','');add('summary','Custom World Cup draw',draw);
+ add('p','Swap two countries or shuffle all 48. Select your team below to begin.',draw);
+ const picks=[0,1].map(i=>{
+  const field=add('select','',draw);field.setAttribute('aria-label','Draw team '+(i+1));
+  countries.forEach(c=>field.add(new Option(c,c)));field.selectedIndex=i;return field;
+ });
+ function arrange(order){
+  groups.forEach((g,i)=>g.splice(0,4,...order.slice(i*4,i*4+4)));
+  render();el.querySelector('details').open=true;
+ }
+ function control(text,fn){const b=add('button',text,draw);b.onclick=fn}
+ control('Swap countries',()=>{
+  const order=groups.flat(),[i,j]=picks.map(p=>order.indexOf(p.value));
+  [order[i],order[j]]=[order[j],order[i]];arrange(order);
+ });
+ control('Shuffle draw',()=>{
+  const order=countries.slice();
+  for(let i=47;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+  arrange(order);
+ });
+ control('Restore original draw',()=>arrange(originalDraw.flat()));
+ add('p','Choose one of 48 countries. Top two in each group and eight best third-place teams qualify.');groups.forEach((g,i)=>{const d=add('details','');d.open=true;add('summary','Group '+String.fromCharCode(65+i),d);g.forEach(c=>{const b=add('button',c,d);b.onclick=()=>begin(c);});});return;}
 add('h2',cup.team+' · '+(cup.done?'Tournament complete':cup.stage<0?'Group match '+(cup.day+1):rounds[cup.stage]));
 for(const [i,g] of groups.entries()){const d=add('details','');d.open=g.includes(cup.team);add('summary','Group '+String.fromCharCode(65+i),d);const table=add('table','',d);const row=vals=>{const tr=add('tr','',table);vals.forEach(v=>add('td',String(v),tr));};row(['Team','P','GD','Pts']);g.slice().sort(rank).forEach(t=>{const x=cup.table[t];row([t,x.p,x.gf-x.ga,x.pts]);});}
 cup.brackets.forEach((pairs,i)=>{const d=add('details','');d.open=i===cup.stage;add('summary',rounds[i],d);pairs.forEach(p=>add('p',p.teams[0]+' '+(p.score?p.score.join(' – '):'vs')+' '+p.teams[1]+(p.winner?' · '+p.winner+' advances':'')+(p.tie?' · '+p.tie:''),d));});

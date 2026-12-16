@@ -123,7 +123,7 @@ body:has(#home.active){background:radial-gradient(ellipse at 40% 35%,#ef4238,#a0
 #field.of-night{filter:brightness(.72) saturate(.85);box-shadow:0 0 30px #c7dcff66,inset 0 0 45px #0008}
 #ofDerby{color:#ffe169;font-weight:900}
 </style>
-<script src="src/ui/replays.js"></script><script src="src/game.js?v=21-1"></script>
+<script src="src/ui/replays.js?v=22"></script><script src="src/rosters22.js"></script><script src="src/game.js?v=22"></script>
 <script>
 (()=>{const match=document.getElementById('match'),field=document.getElementById('field'),hud=match.querySelector('.hud'),home=document.getElementById('scoreHome'),away=document.getElementById('scoreAway');
 const live=document.createElement('span');live.id='ofLive';live.textContent='OSN · ● LIVE';hud.prepend(live);
@@ -141,7 +141,7 @@ new MutationObserver(update).observe(home,{childList:true,subtree:true,character
 <div id="ofWelcome" hidden><article><div id="ofArt"></div><div class="progress" id="ofProgress"></div><h1 id="ofTitle"></h1><p id="ofText"></p><div id="ofExtra"></div><div class="actions"><button id="ofBack">Back</button><button class="primary" id="ofNext">Next</button><button id="ofSkip">Skip</button></div></article></div>
 <script src="src/intro.js?v=20261203-16"></script>
 
-<script src="src/world-cup.js?v=21-1"></script>
+<script src="src/world-cup.js?v=22"></script>
 <script src="src/home-extras.js?v=20261214-1"></script>
 <script src="src/match-tools.js?v=20261203-16"></script><script src="src/extra-prototypes.js?v=20261214-1"></script><script>
 (()=>{const match=document.getElementById('match'),field=document.getElementById('field');let mode='auto';try{mode=localStorage.getItem('ofTouchMode')||'auto'}catch(e){}
@@ -152,6 +152,11 @@ const radarNode=document.getElementById('ofRadar'),radarParent=radarNode.parentN
 const emit=(type,key)=>document.dispatchEvent(new KeyboardEvent(type,{key,bubbles:true,cancelable:true}));let pointer=null,held=new Set();function release(){for(const k of held)emit('keyup',k);held.clear();knob.style.transform='';pointer=null}
 function move(e){const r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,d=Math.hypot(x,y),f=Math.min(1,30/Math.max(1,d));knob.style.transform='translate('+x*f+'px,'+y*f+'px)';const next=new Set();if(x>12)next.add('ArrowRight');if(x< -12)next.add('ArrowLeft');if(y>12)next.add('ArrowDown');if(y< -12)next.add('ArrowUp');for(const k of held)if(!next.has(k))emit('keyup',k);for(const k of next)if(!held.has(k))emit('keydown',k);held=next}
 pad.onpointerdown=e=>{if(pointer!==null||paused||!match.classList.contains('active'))return;pointer=e.pointerId;pad.setPointerCapture(pointer);move(e)};pad.onpointermove=e=>{if(e.pointerId===pointer)move(e)};pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{if(e.pointerId===pointer)release()};
+const skill=document.createElement('button');
+skill.textContent='Skill';skill.id='ofSkill22';
+skill.style.cssText='position:absolute;right:calc(3% + 2 * var(--control) + 12px);bottom:5%;pointer-events:auto;touch-action:none;border:2px solid #f9ce65;border-radius:50%;width:var(--control);height:var(--control);background:#102d43bf;color:white;padding:0';
+skill.onclick=()=>{if(!paused&&possession==='home'){emit('keydown','e');emit('keyup','e')}};
+panel.append(skill);
 const buttons=[['Pass','Switch','j','q'],['Through','Tackle','l',' '],['Shoot','Tackle','k',' '],['SPRINT & SKILL','SPRINT','Shift','Shift']].map(([a,d,k,l])=>{const b=document.createElement('button');b.textContent=a;b.style.touchAction='none';let down=null,pid=null;b.onpointerdown=e=>{if(down!==null||paused||!match.classList.contains('active'))return;pid=e.pointerId;b.setPointerCapture(pid);down=possession==='home'?k:l;emit('keydown',down);if(down==='Shift'&&possession==='home'){emit('keydown','e');emit('keyup','e')}};const up=()=>{if(down!==null)emit('keyup',down);down=null;pid=null};b.onpointerup=e=>{if(e.pointerId===pid)up()};
 b.onpointercancel=b.onlostpointercapture=e=>{
  if(e.pointerId!==pid)return;
@@ -170,7 +175,7 @@ window.addEventListener('orientationchange',cancelTouch);
 window.screen.orientation?.addEventListener('change',cancelTouch);
 new MutationObserver(()=>{buttons.forEach(x=>x.b.textContent=possession==='home'?x.a:x.d);if(!match.classList.contains('active')||paused){release();buttons.forEach(x=>x.up())}}).observe(match,{attributes:true,attributeFilter:['class']});document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelTouch()});setInterval(()=>{if(!match.classList.contains('active')||paused){if(pointer!==null||held.size)release();buttons.forEach(x=>x.up());return}buttons.forEach(x=>x.b.textContent=possession==='home'?x.a:x.d)},100);refresh();
 })();
-</script><script src="src/day2-modes.js?v=21-1"></script><script src="src/bonus-hub.js?v=20261203-16"></script><script src="src/clean-hub.js?v=21-1"></script><script src="src/day3.js?v=21-1"></script><script src="src/stadium3d.js?v=21-1"></script><style>
+</script><script src="src/day2-modes.js?v=22"></script><script src="src/bonus-hub.js?v=20261203-16"></script><script src="src/clean-hub.js?v=22"></script><script src="src/day3.js?v=22"></script><script src="src/stadium3d.js?v=22"></script><style>
 #match:fullscreen{display:block!important;width:100%;height:100%;padding:0;margin:0;background:#101722;overflow:hidden;position:relative;gap:0}
 #match:fullscreen > :not(.hud):not(#field):not(#ofPauseTools):not(#matchExitFull):not(.ofTouchControls):not(#ofGoal):not(#ofHalf):not(#ofResult):not(#ofBigCountdown):not(#ofMajorKeys):not(#ofMiniPause):not(#ofFinalReport):not(#ofHalfInterval):not(#replayEditor){display:none!important}
 #match:fullscreen > #field{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0;max-height:none!important;aspect-ratio:auto!important;margin:0!important}
@@ -195,4 +200,4 @@ function renderPrice(){const p=transferPrice(Number(select.value));output.textCo
 select.addEventListener('change',renderPrice);renderPrice();panel.lastElementChild.textContent='Match reward schedule: win '+matchReward('win')+', draw '+matchReward('draw')+', loss '+matchReward('loss')+' O-Coins. Completed matches earn local O-Coins in Personal records.';
 document.getElementById('home').append(panel);
 </script>
-<script type="module" src="src/ui/matchday.mjs?v=cloud1"></script><script type="module" src="src/ui/day21.mjs"></script></body></html>
+<script type="module" src="src/ui/matchday.mjs?v=22"></script><script type="module" src="src/ui/day21.mjs"></script><script type="module" src="src/ui/season.mjs"></script></body></html>
