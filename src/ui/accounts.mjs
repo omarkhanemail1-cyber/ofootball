@@ -3,7 +3,7 @@ import {presetList} from '../online/message-policy.mjs';
 export async function accountPanel({section,add,button}){
   const panel=section(1,'Sign in and privacy');
   const status=add(panel,'p','Guest mode · progress stays on this device.');
-  const info=add(panel,'p','No public profile or free-text chat. Sign-in does not sync local saves.');
+  const info=add(panel,'p','No public profile or free-text chat. Cloud backups are manual.');
   const url=new URL(location.href);
   const result=url.searchParams.get('signin');
   if(result==='cancelled'||result==='failed'){
@@ -77,7 +77,7 @@ export async function accountPanel({section,add,button}){
     }
   }catch{
     try{
-      const {cloudAccount}=await import('./cloud-account.mjs');
+      const {cloudAccount}=await import('./cloud-account.mjs?v=22');
       await cloudAccount({panel,status,add,button});
     }catch{
       const note=panel.querySelector('#ofCloudLogin p')||info;

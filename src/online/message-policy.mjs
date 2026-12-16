@@ -11,16 +11,27 @@ export const defaultPrivacy = Object.freeze({
 });
 const denied = Object.freeze({ok:false, notice:'Message unavailable for privacy reasons.'});
 
+// Normalize for rejection only. A transformed string never becomes an accepted ID.
+export function normalizeMessage(raw){
+  return typeof raw==='string'&&raw.length<=128
+    ?raw.normalize('NFKC').toLowerCase().replace(/[\p{Cf}\p{M}]/gu,'').replace(/[@43015]/g,c=>({'@':'a',4:'a',3:'e',0:'o',1:'i',5:'s'})[c]).replace(/[^a-z]/g,'')
+    :'';
+}
+function allowed(id){
+ const value=normalizeMessage(id);
+ return !/(kill|hurt|idiot|loser|stupid|hateyou|bully)/.test(value)&&phrases.has(id);
+}
+
 export function prepareMessage(id, sender = defaultPrivacy, recipient = defaultPrivacy) {
   if (sender?.presetMessages !== true || recipient?.presetMessages !== true ||
-      !phrases.has(id)) return denied;
+      !allowed(id)) return denied;
   return {ok:true, text:phrases.get(id)};
 }
 
 // The only outward payload is a server-owned phrase. Never serialize the
 // original request or expose dependency failures to either participant.
 export async function authorizePreset(id, loadPermissions, moderate, timeoutMs=1000) {
-  if (!phrases.has(id) || typeof loadPermissions !== 'function' ||
+  if (!allowed(id) || typeof loadPermissions !== 'function' ||
       typeof moderate !== 'function') return denied;
   let timer;
   try {

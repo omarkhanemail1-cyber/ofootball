@@ -1,3 +1,4 @@
+import {privatePlay} from './friends.mjs';
 import {GoTrueClient} from '../../assets/vendor/auth.mjs';
 
 const base='https://aargjpbariyrboeqalrm.supabase.co';
@@ -49,7 +50,7 @@ export async function cloudAccount({panel,status,add,button}){
  function signed(name,ig=false){
   controls.replaceChildren();
   status.textContent='Signed in with '+name;
-  note.textContent='This session stays in this tab. Match progress stays on this device.';
+  note.textContent='This session stays in this tab. Cloud backup is optional for Supabase accounts.';
   button(controls,'Sign out',async()=>{
    if(ig)sessionStorage.removeItem(igKey);
    else{
@@ -63,6 +64,7 @@ export async function cloudAccount({panel,status,add,button}){
    note.textContent='Reload after your match to sign in again.';
    controls.replaceChildren();
   }
+  if(!ig)privatePlay({auth,base,apikey,controls,add,button});
   if(ig)setTimeout(()=>{
    sessionStorage.removeItem(igKey);
    expired();

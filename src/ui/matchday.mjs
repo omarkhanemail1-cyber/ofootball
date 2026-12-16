@@ -171,7 +171,7 @@ window.addEventListener('of-result',({detail:r})=>{
 import {classicHub} from './studio.mjs';
 classicHub({section,button,add,read,save,names});
 
-import {accountPanel} from './accounts.mjs?v=cloud1';
+import {accountPanel} from './accounts.mjs?v=22';
 accountPanel({section,add,button});
 
 import {leaderboard} from '../systems/leaderboard.mjs';
