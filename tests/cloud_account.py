@@ -9,9 +9,22 @@ with sync_playwright() as pw:
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.route('**/api/session',lambda r:r.fulfill(status=404))
+    backups=[]
     def backend(r):
         url=r.request.url
-        if url.endswith('/settings'):
+        if '/signup' in url:
+            r.fulfill(json={'id':'fixture','identities':[]})
+        elif url.endswith('/rpc/of_game22'):
+            req=r.request.post_data_json
+            assert r.request.headers['authorization']=='Bearer fixture'
+            if req['op']=='save':
+                backups.append(req['payload'])
+                r.fulfill(json={'revision':1})
+            elif req['op']=='friends':
+                r.fulfill(json=[{'id':'abcdef123456','challenge':'test','seed':2,'joined':False,'host':False}])
+            else:
+                r.fulfill(json={'revision':0})
+        elif url.endswith('/settings'):
             r.fulfill(json={'external':{'email':True,'google':True,'facebook':False,'apple':False}})
         elif url.endswith('/of-instagram'):
             r.fulfill(json={'enabled':False})
@@ -32,9 +45,18 @@ with sync_playwright() as pw:
     assert page.get_by_text('Apple · Setup pending',exact=True).is_disabled()
     page.locator('#ofCloudLogin input[type=email]').fill('fixture@example.invalid')
     page.locator('#ofCloudLogin input[type=password]').fill('only-a-fixture')
+    page.get_by_text('Create account',exact=True).click()
+    page.wait_for_function("ofCloudLogin.textContent.includes('Check your email to confirm')")
+    page.locator('#ofCloudLogin input[type=password]').fill('only-a-fixture')
     page.get_by_text('Sign in with email',exact=True).click()
     page.get_by_text('Signed in with email',exact=True).wait_for()
     assert run("!localStorage.getItem('of.auth.session')")
+    page.get_by_text('Back up now',exact=True).click()
+    page.get_by_text('Backup complete.',exact=True).wait_for()
+    assert len(backups)==1 and 'ofPersonalRecordsV1' in backups[0]['snapshot']
+    assert 'fixture' not in str(backups)
+    page.get_by_text('Refresh friends',exact=True).click()
+    page.get_by_text('Join friend',exact=True).wait_for()
     page.locator('[data-category="5"]').click()
     page.locator('#deviceTest summary').click()
     run("Object.defineProperty(navigator,'getGamepads',{value:()=>[{mapping:'standard',connected:true,axes:[1,0],buttons:[{pressed:true}]}]})")
