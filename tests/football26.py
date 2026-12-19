@@ -14,7 +14,7 @@ with sync_playwright() as pw:
     assert not errors,errors
     issues=run("""()=>{
       const all=Object.values(groups26).flat(),bad=[];
-      if(new Set(all).size!==94)bad.push('count');
+      if(new Set(all).size!==98)bad.push('count');
       for(const club of all){
         const pool=nationalSquad(club),r=roster22[club];
         if(pool.length!==r.players.length||new Set(pool.map(p=>p.number)).size!==pool.length||
@@ -28,10 +28,32 @@ with sync_playwright() as pw:
       return bad;
     }""")
     assert not issues,issues
-    print('94 rosters and 188 starting lineups passed',flush=True)
+    print('98 rosters and 196 starting lineups passed',flush=True)
     assert run("""()=>{
       heldSprint=true;stamina=100;
       const speeds=Array.from({length:102},()=>sprintSpeed(.05,true));
       heldSprint=false;
       return speeds.slice(0,60).every(s=>s===18)&&speeds.slice(60,100).every(s=>s===11)&&speeds[100]===18;
     }""")
+    run("""window.btn26=t=>[...document.querySelectorAll('button')].find(b=>b.textContent===t).click();
+    window.finish26=(h,a)=>{kickoffSide=null;score=[h,a];awardRows[9].goals=h;seconds=matchDuration-1;tick();show('home')};
+    window.read26=()=>JSON.parse(localStorage.ofCircuit26);
+    btn26('Begin competition');btn26('Play circuit fixture')""")
+    assert run("homeClub.endsWith(' Women')&&nationalXI.home.length===11")
+    run('finish26(2,0)')
+    assert not errors,errors
+    assert run("read26().run.results.length===7")
+    run("""btn26('We’ll press higher.');btn26('Division Rivals');finish26(1,0);
+    btn26('One Player One Life');finish26(1,0);btn26('One Player One Life');finish26(0,1);
+    btn26('Play circuit fixture');finish26(2,1)""")
+    assert not errors,errors
+    assert run("read26().life===0&&read26().best===1&&read26().medals.length===3&&read26().points===3")
+    page.reload()
+    assert run("document.querySelector('#awards26').textContent.includes('Golden Boot')")
+    run("""ofWelcome.style.display='none';show('home');
+    const kind26=document.querySelector('[aria-label="Team type"]');kind26.value='club';kind26.onchange();
+    document.querySelector('[placeholder="Fictional club name"]').value='Test Club';
+    [...document.querySelectorAll('button')].find(b=>b.textContent==='Create club').click()""")
+    assert run("nationalSquad('Test Club').length===18&&LEAGUES['Custom clubs'].includes('Test Club')")
+    assert not errors,errors
+    print('Season, survival, rivals, awards, persistence and custom club passed')

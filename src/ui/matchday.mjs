@@ -64,6 +64,14 @@ country.maxLength=30;
 country.setAttribute('aria-label',country.placeholder);
 const color=add(countries,'input');
 color.type='color';color.value='#2867bd';color.setAttribute('aria-label','National shirt color');
+const kind=add(countries,'select');
+kind.setAttribute('aria-label','Team type');
+kind.add(new Option('Country','country'));kind.add(new Option('Club','club'));
+kind.onchange=()=>{
+ country.placeholder='Fictional '+kind.value+' name';
+ country.setAttribute('aria-label',country.placeholder);
+ createTeam.textContent='Create '+kind.value;
+};
 const notice=add(countries,'p');
 const validName=n=>typeof n==='string' && /^[\p{L}][\p{L} .'-]{1,29}$/u.test(n)
   && !(n in Object.prototype) && !Array.from(names).some(name=>name.toLowerCase()===n.toLowerCase());
@@ -79,7 +87,8 @@ function register(team){
   nationalRatings[name]=roles.map(()=>80);
   names.add(name);
   custom.push(team);
-  LEAGUES['Custom countries']=custom.map(c=>c.name);
+  const club=team.kind==='club';
+  LEAGUES[club?'Custom clubs':'Custom countries']=custom.filter(c=>(c.kind==='club')===club).map(c=>c.name);
 }
 const stored=read('ofCountries',[]);
 if(Array.isArray(stored))stored.forEach(register);
@@ -94,10 +103,10 @@ function choice(name,selected=false){
   label.append(' '+name);
 }
 Array.from(names).sort().forEach(n=>choice(n));
-button(countries,'Create country',()=>{
+const createTeam=button(countries,'Create country',()=>{
   const name=country.value.trim();
   if(!validName(name)){notice.textContent='Choose a unique name of 2–30 letters.';return;}
-  register({name,color:color.value});
+  register({name,color:color.value,kind:kind.value});
   choice(name,true);
   country.value='';
   notice.textContent=name+' selected · '+(save('ofCountries',custom)?'Saved locally':'Session only');

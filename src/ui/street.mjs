@@ -59,6 +59,7 @@ export function street(panel,add,button){
   }
   draw();running=attempts<5;
   if(running)frame=requestAnimationFrame(step);
+  else window.dispatchEvent(new CustomEvent("of-street-result",{detail:{goals,bonus}}));
  }
  board.onkeydown=e=>{
   const k=e.key.toLowerCase();

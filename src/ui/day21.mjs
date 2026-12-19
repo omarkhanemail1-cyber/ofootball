@@ -1,4 +1,4 @@
-import {street} from './street.mjs';
+import {street} from './street.mjs?v=26';
 const $=id=>document.getElementById(id);
 function add(p,tag,text=''){
  const el=document.createElement(tag);
