@@ -111,14 +111,38 @@ const music=choice(audioPanel,'Audio',['Off','Original theme','Goal chant','Them
 add(audioPanel,'p','Original instrumental theme and a two-part stadium refrain. Captions work with audio muted.');
 const label=add($('match'),'p');label.hidden=true;label.setAttribute('aria-live','polite');
 let audio,loop;
+// A small synthetic choir. Resonant filters shape the harmonics into "oh" and "ah".
+function chantVoices(tones){
+ const start=audio.currentTime;
+ const mix=audio.createGain();mix.gain.value=.046;mix.connect(audio.destination);
+ for(const detune of [-37,-12,9,32]){
+  const voice=audio.createOscillator(),gain=audio.createGain();
+  voice.type='sawtooth';voice.detune.value=detune;
+  voice.connect(gain);
+  const formants=[500,900,2500].map(hz=>{
+   const f=audio.createBiquadFilter();f.type='bandpass';f.frequency.value=hz;f.Q.value=6;
+   gain.connect(f).connect(mix);return f;
+  });
+  tones.forEach((pitch,i)=>{
+   const t=start+i*.24+(detune+37)*.0006;
+   const vowel=i%4===3?[750,1150,2500]:[500,900,2500];
+   formants.forEach((f,j)=>f.frequency.setTargetAtTime(vowel[j],t,.025));
+   voice.frequency.setValueAtTime((pitch||196)*(detune<0?.6:.8),t);
+   gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(pitch?1:0,t+.04);
+   gain.gain.linearRampToValueAtTime(0,t+.23);
+  });
+  voice.start(start);voice.stop(start+tones.length*.24+.06);
+ }
+}
 function notes(sequence,chant=false){
  if(!audio||audio.state!=='running')return;
+ if(chant)return chantVoices(sequence);
  sequence.forEach((n,i)=>{
   if(!n)return;
-  const t=audio.currentTime+i*(chant?.22:.25);
-  for(const voice of chant?[.99,1.01,1.5]:[1,.5]){
+  const t=audio.currentTime+i*.25;
+  for(const voice of [1,.5]){
    const osc=audio.createOscillator(),gain=audio.createGain();
-   osc.type=chant?'sine':'triangle';osc.frequency.value=n*voice;
+   osc.type='triangle';osc.frequency.value=n*voice;
    gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.028,t+.02);
    gain.gain.exponentialRampToValueAtTime(.0001,t+.32);
    osc.connect(gain).connect(audio.destination);osc.start(t);osc.stop(t+.34);
@@ -151,19 +175,55 @@ setInterval(()=>{
  if(prior&&prior!==key&&music.selectedIndex>=2)notes([196,196,247,294,0,294,247,196],true);
  prior=key;
 },66);
-const subs=add($('field'),'div');subs.hidden=true;
-subs.style.cssText='position:absolute;z-index:27;top:16%;left:25%;width:50%;background:#0a1425eb;text-align:center;overflow:hidden;color:white;pointer-events:none';
-let fade;
-window.addEventListener('of-reset',()=>{clearTimeout(fade);subs.hidden=true});
+const subs=add($('field'),'div');subs.id='bench26';subs.hidden=true;
+subs.style.cssText='position:absolute;z-index:27;top:10%;left:50%;transform:translateX(-50%);width:min(52%,320px);background:#0a1425ef;border-radius:12px;text-align:center;overflow:hidden;color:white;pointer-events:none';
+let fade,swapFrame;
+function hideSubs(){clearTimeout(fade);cancelAnimationFrame(swapFrame);subs.hidden=true}
+window.addEventListener('of-reset',hideSubs);
 window.addEventListener('of-substitution',({detail:{off,on}})=>{
- subs.replaceChildren();subs.hidden=false;clearTimeout(fade);
- for(const [text,color,from,to] of [['OFF  '+off,'#ff887c',0,-100],['ON  '+on,'#79efb2',100,0]]){
-  const line=add(subs,'strong',text);line.style.cssText='display:block;padding:5px;color:'+color;
-  if(!document.body.classList.contains('of-reduced'))line.animate([{transform:'translateX('+from+'%)'},{transform:'translateX('+to+'%)'}],{duration:1200,fill:'forwards',delay:600});
+ hideSubs();subs.replaceChildren();subs.hidden=false;
+ const text=add(subs,'div');text.style.cssText='display:flex;justify-content:space-evenly;padding:5px';
+ add(text,'strong','OFF  '+off).style.color='#ff887c';
+ add(text,'strong','ON  '+on).style.color='#79efb2';
+ if(!document.body.classList.contains('of-reduced')){
+  const canvas=add(subs,'canvas');canvas.width=640;canvas.height=136;
+  canvas.style.cssText='display:block;width:100%;height:auto;margin:0';
+  const c=canvas.getContext('2d'),start=performance.now();
+  const [shirt,trim]=palette(homeClub,kits.home);
+  function walk(x,n,dir,phase){
+   c.save();c.translate(x,84-3*Math.abs(Math.sin(phase)));c.scale(dir,1);
+   c.lineCap='round';
+   function limb(x,y,length,angle,color,width){
+    const a=x+Math.sin(angle)*length,b=y+Math.cos(angle)*length;
+    c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.strokeStyle=color;c.lineWidth=width;c.stroke();return [a,b];
+   }
+   for(const foot of [-1,1]){
+    const swing=.62*Math.sin(phase)*foot;
+    const knee=limb(0,0,18,swing,trim,11);
+    const ankle=limb(...knee,18,swing-.55*Math.max(0,foot*Math.cos(phase)),shirt,8);
+    limb(...ankle,8,1.65,'#141721',6);
+    const elbow=limb(foot*10,-29,17,-swing,shirt,9);
+    limb(...elbow,13,.64-swing,'#c18154',6);
+   }
+   c.fillStyle=shirt;c.fillRect(-13,-37,26,35);
+   c.fillStyle='#bc8053';c.beginPath();c.arc(0,-47,11,0,Math.PI*2);c.fill();
+   c.fillStyle='#231915';c.beginPath();c.arc(-1,-49,11,Math.PI,Math.PI*2);c.fill();
+   c.scale(dir,1);c.textAlign='center';c.font='bold 17px sans-serif';c.fillStyle='#fff';c.strokeStyle='#101421';c.lineWidth=3;
+   c.strokeText(n,0,-14);c.fillText(n,0,-14);c.restore();
+  }
+  function frame(now){
+   const t=Math.min(1,(now-start)/2900);
+   c.fillStyle='#1a784d';c.fillRect(0,0,640,136);
+   c.fillStyle='#263445';c.fillRect(320,0,320,136);
+   c.fillStyle='white';c.fillRect(317,0,6,136);
+   const a=Math.min(1,t*1.55),b=Math.max(0,(t-.35)/.65);
+   walk(80+590*a,off,1,a*25);walk(560-590*b,on,-1,b*25);
+   if(t<1)swapFrame=requestAnimationFrame(frame);
+  }
+  frame(start);
  }
- fade=setTimeout(()=>subs.hidden=true,3200);
+ fade=setTimeout(hideSubs,3200);
 });
-
 const family=panel(5,'Family settings & screen time','family26');
 add(family,'p','Local controls for this browser. Guest-only mode hides sign-in and private play after reload. Anyone with access to the browser can change these settings. Sign out first on a shared device.');
 const guest=choice(family,'Account access',['Standard','Guest only']);

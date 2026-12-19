@@ -57,3 +57,15 @@ with sync_playwright() as pw:
     assert r('flight?.to===8')
     assert not errors,errors
     print('Local second runner and call for pass passed')
+    r("""window.choir26=0;const make26=AudioContext.prototype.createBiquadFilter;
+       AudioContext.prototype.createBiquadFilter=function(){choir26++;return make26.call(this)};
+       score=[1,0];window.dispatchEvent(new CustomEvent('of-substitution',{detail:{off:7,on:15,slot:4,side:0}}))""")
+    page.wait_for_function('choir26>=12')
+    assert r("bench26.textContent.includes('ON  15')&&!bench26.hidden")
+    page.wait_for_timeout(300)
+    first=r("bench26.querySelector('canvas').toDataURL()")
+    page.wait_for_timeout(800)
+    assert first!=r("bench26.querySelector('canvas').toDataURL()")
+    page.wait_for_function("bench26.hidden")
+    assert not errors,errors
+    print('Goal chant, animated handover and dismissal passed')
