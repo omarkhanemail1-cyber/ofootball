@@ -78,6 +78,16 @@ export function privatePlay({auth,base,apikey,controls,add,button}){
  action(area,'Accept invite',async()=>{
   await rpc('accept',{code:code.value.trim()});code.value='';await refresh();
  });
+ add(area,'p','World Cup challenge · each friend plays the same three group fixtures. Compare aggregate goals. Finish in this tab. Mute hides fixture updates. Blocking ends a friendship. Reports store only the two account IDs and time for manual review.');
+ const blocked=add(area,'div');
+ action(area,'Manage blocks',async()=>{
+  const rows=await rpc('blocked');blocked.replaceChildren();
+  if(!rows.length)add(blocked,'p','No blocks.');
+  for(const {id} of rows)action(blocked,'Unblock '+id.slice(0,8),async()=>{
+   await rpc('unblock',{id});blocked.replaceChildren();note.textContent='Unblocked. A new invitation is required.';
+  });
+ });
+ const progress=new Map();
  const list=add(area,'div');
  action(area,'Refresh friends',refresh);
  const retry=action(area,'Retry score',submit);
@@ -95,9 +105,23 @@ export function privatePlay({auth,base,apikey,controls,add,button}){
    const card=add(list,'article');card.className='card';
    add(card,'h4','Friend '+id.slice(0,8));
    const command=op=>async()=>{await rpc(op,{id,challenge});await refresh()};
-   if(!challenge||row.mine&&row.theirs)action(card,'Host fixture',command('host'));
+   action(card,'Report friend',async()=>{
+    if(confirm('Send the account pair and time for manual review?')){
+     await rpc('report',{id});note.textContent='Report recorded.';
+    }
+   });
+   action(card,'Block friend',async()=>{if(confirm('End this friendship and block new invitations?'))await command('block')()});
+   action(card,row.muted?'Unmute friend':'Mute friend',command(row.muted?'unmute':'mute'));
+   if(row.muted)continue;
+   if(!challenge||row.mine&&row.theirs){
+    action(card,'Host fixture',command('host'));
+    action(card,'Host World Cup group',command('cup'));
+   }
    if(challenge){
-    const [home,away]=fixtures[row.seed%fixtures.length];
+    const games=progress.get(challenge)||[];
+    const group=['France','Spain','Brazil','Mexico'];
+    const [home,away]=row.cup?[group[row.seed%4],group[(row.seed+games.length+1)%4]]:fixtures[row.seed%fixtures.length];
+    if(row.cup)add(card,'p',row.mine?'Group complete':'Group match '+(games.length+1)+'/3');
     add(card,'p',home+' vs '+away+' · You '+(row.mine?.join('–')||'—')+' · Friend '+(row.theirs?.join('–')||'—'));
     if(!row.joined){
      if(row.host)add(card,'p','Waiting for your friend. Refresh after they join.');
@@ -105,7 +129,7 @@ export function privatePlay({auth,base,apikey,controls,add,button}){
     }else if(!row.mine)action(card,'Play challenge',()=>{
      if(pending){note.textContent='Retry your previous score first.';return}
      homeClub=home;awayClub=away;setupKits();startMatch();
-     active={id,challenge,home,away};
+     active={id,challenge,home,away,cup:row.cup};
     });
    }
    action(card,'Remove friend',async()=>{if(confirm('Remove this friend and fixture?'))await command('remove')()});
@@ -113,8 +137,18 @@ export function privatePlay({auth,base,apikey,controls,add,button}){
  }
  window.addEventListener('of-reset',()=>{active=null});
  window.addEventListener('of-result',async({detail:r})=>{
-  if(!active||active.home!==r.home||active.away!==r.away)return;
-  pending={id:active.id,challenge:active.challenge,score:[r.homeGoals,r.awayGoals]};active=null;
+  if(!area.isConnected||!active||active.home!==r.home||active.away!==r.away)return;
+  const {id,challenge,cup}=active;active=null;
+  const games=progress.get(challenge)||[];
+  games.push([r.homeGoals,r.awayGoals]);
+  if(cup&&games.length<3){
+   progress.set(challenge,games);
+   note.textContent='Group result saved in this tab. Refresh friends for the next match.';
+   try{await refresh()}catch{}
+   return;
+  }
+  progress.delete(challenge);
+  pending={id,challenge,score:games.reduce(([a,b],[x,y])=>[a+x,b+y],[0,0])};
   try{await submit()}catch{retry.hidden=false;note.textContent='Score pending. Retry before leaving this tab.'}
  });
 }
