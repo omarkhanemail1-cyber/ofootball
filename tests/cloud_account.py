@@ -10,6 +10,8 @@ with sync_playwright() as pw:
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.route('**/api/session',lambda r:r.fulfill(status=404))
     backups=[]
+    submitted=[]
+    group=[]
     def backend(r):
         url=r.request.url
         if '/signup' in url:
@@ -20,6 +22,11 @@ with sync_playwright() as pw:
             if req['op']=='save':
                 backups.append(req['payload'])
                 r.fulfill(json={'revision':1})
+            elif req['op']=='finish':
+                submitted.append(req['payload'])
+                r.fulfill(json={'ok':True})
+            elif req['op']=='friends' and group:
+                r.fulfill(json=[{'id':'abcdef123456','challenge':'test','seed':2,'joined':True,'host':False,'cup':True,'mine':[6,0] if submitted else None}])
             elif req['op']=='friends':
                 r.fulfill(json=[{'id':'abcdef123456','challenge':'test','seed':2,'joined':False,'host':False}])
             else:
@@ -57,6 +64,18 @@ with sync_playwright() as pw:
     assert 'fixture' not in str(backups)
     page.get_by_text('Refresh friends',exact=True).click()
     page.get_by_text('Join friend',exact=True).wait_for()
+    assert page.get_by_text('Mute friend',exact=True).count()==1
+    group.append(True)
+    page.get_by_text('Refresh friends',exact=True).click()
+    rivals=set()
+    page.get_by_text('Switch 3D / classic',exact=True).evaluate('b=>b.click()')
+    for i in [1,2,3]:
+        page.get_by_text('Group match '+str(i)+'/3',exact=True).wait_for(state='attached')
+        page.get_by_text('Play challenge',exact=True).evaluate('b=>b.click()')
+        rivals.add(run('awayClub'))
+        run("kickoffSide=null;score=[2,0];seconds=matchDuration-1;tick();show('home')")
+    page.get_by_text('Group complete',exact=True).wait_for(state='attached')
+    assert len(rivals)==3 and len(submitted)==1 and submitted[0]['score']==[6,0]
     page.locator('[data-category="5"]').click()
     page.locator('#deviceTest summary').click()
     run("Object.defineProperty(navigator,'getGamepads',{value:()=>[{mapping:'standard',connected:true,axes:[1,0],buttons:[{pressed:true}]}]})")

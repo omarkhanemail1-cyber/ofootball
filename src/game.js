@@ -29,6 +29,7 @@ for(const [id,title] of Object.entries({
  'uefa.wchampions':'Women · European selection','eng.w.1':'Women · England','usa.nwsl':'Women · USA','uefa.weuro':'Women · European nations',
  'mex.1':'Mexico · Liga MX','bel.1':'Belgium · Pro League','sco.1':'Scotland · Premiership'
 }))LEAGUES[title]=groups26[id];
+for(const [id,region] of Object.entries({'uefa.euro':'Europe','caf.nations':'Africa','concacaf.gold':'North & Central America'}))LEAGUES['International · '+region].push(...groups26[id]);
 for(const [name,row] of Object.entries(roster22))COLORS[name]=row.kit.map(c=>'#'+c);
 let matchDuration=300;
 let league="",homeClub="Barcelona",awayClub="Real Madrid",kits={home:"home",away:"away"},players=[],score=[0,0],seconds=0,clockTimer=null,paused=false,stamina=100,lesson=0,activePlayer=0,ballPos={x:50,y:50},possession="home";
@@ -1014,7 +1015,7 @@ const d5Lookup=nationalSquad;nationalSquad=function(club){if(!d5Teams.has(club))
 function d5Slots(){return ({"4-4-2":["GK","RB","CB","CB","LB","RM","CM","CM","LM","ST","ST"],"3-5-2":["GK","CB","CB","CB","RM","CM","CM","CM","LM","ST","ST"],"4-2-3-1":["GK","RB","CB","CB","LB","CDM","CDM","RW","CAM","LW","ST"],"3-4-3":["GK","CB","CB","CB","RM","CM","CM","LM","RW","ST","LW"]})[formation.value]||["GK","RB","CB","CB","LB","CM","CM","CM","RW","ST","LW"];}
 const d5Group=p=>p==="GK"?"GK":["RB","CB","LB"].includes(p)?"DF":["ST","RW","LW"].includes(p)?"FW":"MF";
 const d5Picks={...myClubPrefs.xi},d5OldXI=chooseNationalXI;chooseNationalXI=function(club){if(!d5Teams.has(club))return d5OldXI(club);const pool=nationalSquad(club),used=new Set();return d5Slots().map((slot,i)=>{const options=pool.filter(p=>!used.has(p.number)&&p.position===d5Group(slot));const p=options.find(p=>p.number===d5Picks[club]?.[i])||options.sort((a,b)=>b.rating-a.rating)[0]||pool.find(p=>!used.has(p.number)&&p.position!=="GK");if(p)used.add(p.number);return p;}).filter(Boolean);};
-const d5Render=renderLineup;renderLineup=function(){if(!d5Teams.has(homeClub))return d5Render();lineupGrid.replaceChildren();const xi=chooseNationalXI(homeClub),pool=nationalSquad(homeClub);const header=document.createElement("div");header.className="card";header.textContent=homeClub+" · "+formation.value+" · Estimated ratings / roster snapshot";const save=document.createElement("button");
+const d5Render=renderLineup;renderLineup=function(){if(!d5Teams.has(homeClub))return d5Render();lineupGrid.replaceChildren();const xi=chooseNationalXI(homeClub),pool=nationalSquad(homeClub);const header=document.createElement("div");header.className="card";header.textContent=homeClub+" · "+formation.value+" · Estimated ratings / roster snapshot"+(roster22[homeClub]?" · "+roster22[homeClub].season+" · Approximate colors":"");const save=document.createElement("button");
  save.textContent="Save club and starting XI";
  save.onclick=()=>{
   const numbers=xi.map(p=>p.number);

@@ -14,10 +14,10 @@ with sync_playwright() as pw:
     assert not errors,errors
     issues=run("""()=>{
       const all=Object.values(groups26).flat(),bad=[];
-      if(new Set(all).size!==98)bad.push('count');
+      if(new Set(all).size!==110)bad.push('count');
       for(const club of all){
         const pool=nationalSquad(club),r=roster22[club];
-        if(pool.length!==r.players.length||new Set(pool.map(p=>p.number)).size!==pool.length||
+        if(!Object.values(LEAGUES).flat().includes(club)||pool.length!==r.players.length||new Set(pool.map(p=>p.number)).size!==pool.length||
            new Set(r.kit).size!==2||pool.some(p=>!p.name||!p.rating||!p.attributes))bad.push(club);
         for(const f of ['4-3-3','4-4-2']){
           formation.value=f;
@@ -28,7 +28,7 @@ with sync_playwright() as pw:
       return bad;
     }""")
     assert not issues,issues
-    print('98 rosters and 196 starting lineups passed',flush=True)
+    print('110 rosters and 220 starting lineups passed',flush=True)
     assert run("""()=>{
       heldSprint=true;stamina=100;
       const speeds=Array.from({length:102},()=>sprintSpeed(.05,true));

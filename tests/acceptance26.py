@@ -73,3 +73,29 @@ with sync_playwright() as pw:
     }""")
     print(result,flush=True)
     assert not errors,errors
+    r("""show('home');homeClub='Arsenal Women';awayClub='Celtic';formation.value='4-4-2';show('lineup');renderLineup()""")
+    assert r("""chooseNationalXI(homeClub).every((p,i)=>lineupGrid.textContent.includes(p.name)&&
+      lineupGrid.textContent.includes(d5Slots()[i]+' · OVR '+p.rating))""")
+    r("setupKits();startMatch();kickoffSide=null")
+    assert r("""()=>{
+      const raf=requestAnimationFrame;
+      window.requestAnimationFrame=()=>0;
+      try{
+       place(4,47,70);place(15,47,70);
+       players[4].attributes={PHY:95};players[15].attributes={PHY:35};
+       bodySeparationFrame();
+       const d=i=>Math.hypot(players[i].x-47,players[i].y-70);
+       if(d(15)<=d(4)||d(4)===0)return false;
+       for(let i=0;i<5;i++){
+        subToggle.click();
+        const [out,bench]=subPanel.querySelectorAll('select');
+        out.value=String(1+i);out.onchange();
+        if(!bench.options.length||[...bench.options].some(o=>usedSubNumbers.has(Number(o.value))))return false;
+        subPanel.querySelector('button').click();
+       }
+       subToggle.click();
+       return nationalSubs===5&&subPanel.querySelector('button').disabled&&retiredAwards.length===5;
+      }finally{window.requestAnimationFrame=raf}
+    }""")
+    assert not errors,errors
+    print('Lineup cards, body separation and five-player substitution limit passed')
