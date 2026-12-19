@@ -49,7 +49,7 @@ function play(id,team,rival){
 }
 const start=button(box,'Begin competition',()=>{
  const label=mode.value;
- state.run={...create(modes[label],club.value,label.endsWith('cup')),label};
+ state.run={stars:{},...create(modes[label],club.value,label.endsWith('cup')),label};
  save();
 });
 const next=button(box,'Play circuit fixture',()=>play('run',...fixtures(state.run)[0]));
@@ -84,13 +84,13 @@ const podium=add(awards,'section');
 podium.setAttribute('aria-live','polite');
 function headline(text){state.news.unshift(text);state.news.length=Math.min(state.news.length,12)}
 function rank(){return Object.values(state.leaders).sort((a,b)=>b.points-a.points||b.goals-a.goals)}
-function record(i,a,identity){
+function record(i,a,identity,leaders=state.leaders){
  const team=i<11?homeClub:awayClub;
  const name=identity.name+' · '+team;
- const row=state.leaders[name]??={name,goals:0,points:0,saves:0,keeper:i%11===0,clean:0};
+ const row=leaders[name]??={name,goals:0,points:0,saves:0,keeper:i%11===0,clean:0};
  row.goals+=a.goals;row.saves+=a.saves;
  row.points+=a.goals*5+a.assists*3+a.saves*2+a.blocks+a.tackles;
- if(row.keeper&&score[i<11?1:0]===0)row.clean++;
+ if(awardRows[i]===a&&row.keeper&&score[i<11?1:0]===0)row.clean++;
 }
 function medal(text){state.medals.unshift(text);state.medals.length=Math.min(60,state.medals.length)}
 function ceremony(){
@@ -108,12 +108,35 @@ function ceremony(){
  state.season++;state.leaders={};
 }
 const warning=add(box,'p');
+const activities=panel(3,'Squad chemistry & seasonal fixtures','chem26');
+const teams=Object.values(LEAGUES).flat();
+const selection=choice(activities,'Club',teams);
+selection.value='Barcelona';
+const report=add(activities,'p'),coach=add(activities,'p');
+state.links??={};
+function chemistry(){
+ const xi=chooseNationalXI(selection.value);
+ const shared=xi.map(p=>state.links[selection.value+' · '+p.name]||0);
+ const rating=Math.round(shared.reduce((sum,n)=>sum+Math.min(5,n),0)*100/(5*xi.length));
+ report.textContent='Starting XI familiarity · '+rating+'% · Five starts per player fills the meter. No attribute bonus.';
+ coach.textContent=rating===100?'Coach · Try a new formation in training.':'Coach · Keep a regular XI to build familiarity. Least experienced · '+xi[shared.indexOf(Math.min(...shared))].name;
+}
+selection.onchange=chemistry;
+activities.ontoggle=()=>{if(activities.open)chemistry()};
+const date=new Date(),quarter=Math.floor(date.getMonth()/3);
+const seasonName=date.getFullYear()+' · '+['Opening','Spring','Summer','Final'][quarter]+' showcase';
+const opponents=['Liverpool','Arsenal','Barcelona','Real Madrid'];
+add(activities,'p',seasonName+' · Beat the featured club to collect a commemorative trophy.');
+button(activities,'Play seasonal event',()=>play('showcase',selection.value,opponents[quarter]===selection.value?opponents[(quarter+1)%4]:opponents[quarter]));
+const lastCup=add(awards,'p');
+
 function save(){
  try{localStorage.setItem(key,JSON.stringify(state))}catch{warning.textContent='Session only · storage unavailable'}
  render();
 }
 function render(){
  const s=state.run;
+ lastCup.textContent=state.lastCup||'';
  start.hidden=!!s&&!s.done;retire.hidden=next.hidden=!s||s.done;
  board.replaceChildren();
  status.textContent='';
@@ -132,18 +155,36 @@ function render(){
  museum.replaceChildren();state.medals.forEach(t=>add(museum,'li',t));
  podium.textContent=state.podium?'🏆 '+state.podium:'';
 }
+window.addEventListener('of-reset',()=>queueMicrotask(()=>{
+ state.starters=nationalXI.home.map(p=>homeClub+' · '+p.name);
+}));
 window.addEventListener('of-result',({detail:r})=>{
  const p=pending;pending=null;
  const h=r.homeGoals,a=r.awayGoals;
  headline(r.home+' '+h+'–'+a+' '+r.away);state.interview=true;
  awardRows.forEach((row,i)=>record(i,row,bigIdentity(i)));
  retiredAwards.forEach(row=>record(row.i,row.a,row.identity));
+ for(const name of state.starters||[])state.links[name]=(state.links[name]||0)+1;
+ state.starters=[];
+ if(activities.open)chemistry();
  state.played=(state.played||0)+1;
  if(state.played%5===0)ceremony();
  if(p&&p.team===r.home&&p.rival===r.away){
   if(p.id==='run'){
    const s=state.run=advance(state.run,h,a,(x,y)=>Math.max(0,Math.floor(Math.random()*4+(clubStrength(x)-clubStrength(y))/15)));
+   s.stars??={};
+   awardRows.forEach((row,i)=>record(i,row,bigIdentity(i),s.stars));
+   retiredAwards.forEach(row=>record(row.i,row.a,row.identity,s.stars));
+   if(s.done){
+    const star=Object.values(s.stars).sort((a,b)=>b.points-a.points)[0];
+    if(star?.points){
+     state.lastCup=s.label+' · Player of the Tournament · '+star.name+' · '+star.points+' pts in played games';
+     headline(state.lastCup);
+    }
+   }
    if(s.winner===s.club)medal(s.label+' · '+s.club);
+  }else if(p.id==='showcase'){
+   if(h>a&&!state.medals.includes(seasonName))medal(seasonName);
   }else if(p.id==='division'){
    state.points+=h>a?3:h===a?1:0;
    if(++state.games===5){

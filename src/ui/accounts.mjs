@@ -3,6 +3,7 @@ import {presetList} from '../online/message-policy.mjs';
 export async function accountPanel({section,add,button}){
   const panel=section(1,'Sign in and privacy');
   const status=add(panel,'p','Guest mode · progress stays on this device.');
+  try{if(localStorage.getItem('ofFamilyGuest')==='yes'){status.textContent='Guest only · change account access in Family settings.';return}}catch{}
   const info=add(panel,'p','No public profile or free-text chat. Cloud backups are manual.');
   const url=new URL(location.href);
   const result=url.searchParams.get('signin');

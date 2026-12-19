@@ -25,7 +25,7 @@ with sync_playwright() as pw:
       },finish(){checkpoint=cones.length;held.clear();player.x=770;},gate(){
         const q=cones[0];player.x=q.x;player.y=q.y+45;
       },hit(){const q=cones[0];player.x=q.x;player.y=q.y;held.add('d')},
-      progress:()=>[checkpoint,elapsed,collisions],open,cones3,canvas,save,launch,phase:()=>phase,layout:()=>cones,
+      aim:()=>[aimX,aimY],path:()=>shot,progress:()=>[checkpoint,elapsed,collisions],open,cones3,canvas,save,launch,phase:()=>phase,layout:()=>cones,
         obstacle:()=>obstacleType,edit:()=>editing};
       function render3(now){''')
     page.route('**/stadium3d.js*',lambda r:r.fulfill(body=stadium,content_type='text/javascript'))
@@ -107,5 +107,25 @@ with sync_playwright() as pw:
     wait("academyTest.phase()==='save'")
     run('academyTest.save(400)')
     wait("practiceScore.textContent.includes('Saves 1')")
+    run("academyTest.open('penalty');document.activeElement.blur()")
+    page.keyboard.press('ArrowLeft')
+    page.keyboard.press('ArrowUp')
+    assert run("academyTest.aim().join(',')==='380,115'")
+    for direction in [1,-1]:
+        result=page.evaluate("""dir=>{
+          academyTest.open('penalty');
+          const canvas=academyTest.canvas,r=canvas.getBoundingClientRect();
+          const capture=canvas.setPointerCapture;
+          try{
+           canvas.setPointerCapture=()=>{};
+           const event=(x,y)=>({pointerId:7,clientX:r.left+r.width*x,clientY:r.top+r.height*y,preventDefault(){}});
+           canvas.onpointerdown(event(.5,.8));
+           canvas.onpointermove(event(.5+dir*.12,.5));
+           canvas.onpointermove(event(.5+dir*.08,.4));
+           canvas.onpointerup(event(.5,.3));
+           return Math.sign(academyTest.path().bend);
+          }finally{canvas.setPointerCapture=capture}
+        }""",direction)
+        assert result==direction
     assert not errors,errors
     browser.close()

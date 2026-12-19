@@ -113,3 +113,41 @@ window.addEventListener('of-substitution',({detail:{off,on}})=>{
  }
  fade=setTimeout(()=>subs.hidden=true,3200);
 });
+
+const family=panel(5,'Family settings & screen time','family26');
+add(family,'p','Local controls for this browser. Guest-only mode hides sign-in and private play after reload. Anyone with access to the browser can change these settings. Sign out first on a shared device.');
+const guest=choice(family,'Account access',['Standard','Guest only']);
+const budget=choice(family,'Daily play reminder',['Off','15 minutes','30 minutes','60 minutes']);
+const clock=add(family,'p'),status=add(family,'p');
+let minutes=0,used=0,today='',notified=false;
+function day(){return new Date().toDateString()}
+try{
+ guest.selectedIndex=localStorage.getItem('ofFamilyGuest')==='yes'?1:0;
+ budget.selectedIndex=Number(localStorage.getItem('ofDailyLimit'))||0;
+ const saved=JSON.parse(localStorage.getItem('ofVisible26'));
+ if(saved?.day===day()){used=saved.used;notified=saved.notified}
+}catch{}
+today=day();
+minutes=parseInt(budget.value)||0;
+button(family,'Save family settings',()=>{
+ try{
+  localStorage.setItem('ofFamilyGuest',guest.selectedIndex?'yes':'no');
+  localStorage.setItem('ofDailyLimit',String(budget.selectedIndex));
+  minutes=parseInt(budget.value)||0;notified=false;
+  status.textContent='Saved. Reload to apply account access.';
+ }catch{status.textContent='Browser storage unavailable.'}
+});
+const reminder=add(document.body,'button','Daily screen time reached · Dismiss');
+reminder.hidden=true;reminder.style.cssText='position:fixed;top:10%;left:10%;z-index:99999';
+reminder.onclick=()=>{reminder.hidden=true};
+function track(){
+ if(day()!==today){today=day();used=0;notified=false}
+ if(!document.hidden)used++;
+ if(minutes&&used>=minutes*60&&!notified){
+  notified=true;(document.fullscreenElement||document.body).append(reminder);reminder.hidden=false;
+ }
+ if(family.open)clock.textContent='Visible today · '+Math.floor(used/60)+' min '+used%60+' s';
+ if(used%10===0)storeTime();
+}
+function storeTime(){try{localStorage.setItem('ofVisible26',JSON.stringify({day:today,used,notified}))}catch{}}
+setInterval(track,1000);window.addEventListener('pagehide',storeTime);

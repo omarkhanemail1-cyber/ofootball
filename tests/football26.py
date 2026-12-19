@@ -57,3 +57,13 @@ with sync_playwright() as pw:
     assert run("nationalSquad('Test Club').length===18&&LEAGUES['Custom clubs'].includes('Test Club')")
     assert not errors,errors
     print('Season, survival, rivals, awards, persistence and custom club passed')
+    run("""window.hit26=t=>[...document.querySelectorAll('button')].find(b=>b.textContent===t).click();
+    hit26('Play seasonal event')""")
+    run("""kickoffSide=null;score=[3,0];seconds=matchDuration-1;tick();show('home');
+      chem26.open=true;chem26.ontoggle();
+      family26.querySelector('select').selectedIndex=1;hit26('Save family settings')""")
+    assert run("chem26.textContent.includes('20%')&&awards26.textContent.includes('showcase')")
+    page.reload()
+    assert run("document.body.textContent.includes('Guest only · change account access')&&!document.getElementById('ofCloudLogin')")
+    assert not errors,errors
+    print('Seasonal trophy, chemistry and guest-only mode passed')
