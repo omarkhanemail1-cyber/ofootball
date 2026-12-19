@@ -9,7 +9,9 @@ create function auth.uid() returns uuid language sql as $$select current_setting
 insert into auth.users values ${ids.map(id=>"('"+id+"')").join(',')};`);
 await db.exec(readFileSync('supabase/migrations/20261215000000_day22.sql','utf8'));
 await db.exec(readFileSync("supabase/migrations/20261219000000_day26.sql","utf8"));
+await db.exec(readFileSync("supabase/migrations/20261219000100_clubs.sql","utf8"));
 await db.exec('set role anon');
+await assert.rejects(db.query("select public.of_club26('status','{}')"));
 await assert.rejects(db.query("select public.of_game22('read')"));
 await db.exec('set role authenticated');
 async function rpc(n,op,p={}){
@@ -27,6 +29,38 @@ const invitation=await rpc(0,'invite');
 await rpc(1,'accept',invitation);
 await assert.rejects(rpc(2,'accept',invitation));
 const [pair]=await rpc(0,'friends');
+async function club(n,op,p={}){
+ await db.exec("set app.uid='"+ids[n]+"'");
+ return (await db.query('select public.of_club26($1,$2) as x',[op,JSON.stringify(p)])).rows[0].x;
+}
+const ref={id:pair.id};
+await assert.rejects(club(2,'status',ref));
+await club(0,'invite',{...ref,team:4});
+await assert.rejects(club(0,'open',ref));
+await club(1,'accept',ref);
+for(let i=0;i<8;i++){
+ const {room}=await club(0,'open',ref);
+ const game={...ref,room};
+ assert.equal((await club(1,'status',ref)).stage,i);
+ await assert.rejects(club(1,'frame',{...game,data:Array(50).fill(0)}));
+ await assert.rejects(club(0,'frame',{...game,data:Array(50).fill('text')}));
+ await assert.rejects(club(1,'input',{...game,data:32}));
+ await club(1,'input',{...game,data:17});
+ const data=Array(50).fill(0);data[46]=2;
+ assert.equal((await club(0,'frame',{...game,data})).keys,17);
+ assert.deepEqual((await club(1,'input',{...game,data:0})).frame,data);
+ await assert.rejects(club(1,'finish',game));
+ await club(0,'finish',game);
+ await assert.rejects(club(0,'finish',game));
+}
+const final=await club(1,'status',ref);
+assert.equal(final.stage,8);assert.deepEqual(final.history[7],[7,2,0]);
+await club(0,'reset',ref);
+await rpc(1,'mute',ref);
+await assert.rejects(club(0,'status',ref));
+await rpc(1,'unmute',ref);
+await club(1,'leave',ref);
+assert.deepEqual(await club(0,'status',ref),{});
 await assert.rejects(rpc(2,'host',pair));
 await rpc(0,'host',pair);
 const [match]=await rpc(1,'friends');
