@@ -48,6 +48,8 @@ with sync_playwright() as pw:
     btn26('Play circuit fixture');finish26(2,1)""")
     assert not errors,errors
     assert run("read26().life===0&&read26().best===1&&read26().medals.length===3&&read26().points===3")
+    run("btn26('Replay awards ceremony')")
+    assert run("awards26.textContent.includes('🥇')&&read26().lastHero.name&&!read26().hero")
     page.reload()
     assert run("document.querySelector('#awards26').textContent.includes('Golden Boot')")
     run("""ofWelcome.style.display='none';show('home');

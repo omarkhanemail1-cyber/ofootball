@@ -57,11 +57,21 @@ const retire=button(box,'Retire from competition',()=>{
  if(confirm('Leave this competition and clear its standings?')){state.run=null;save()}
 });
 const careers=panel(4,'Division Rivals & survival careers','rivals26');
-add(careers,'p','Local challenges against the CPU. Earn 10 points in five games for promotion. Fewer than five means relegation. One Player One Life ends on a loss.');
+add(careers,'p','Local challenges against the CPU. Earn 10 points in five games for promotion. Fewer than five means relegation. One Player One Life ends on defeat or a red card for your chosen starter. Their goals and assists carry over between fixtures.');
 const summary=add(careers,'p');
 const ladder=['Real Madrid','Liverpool','Inter','Chelsea','Celtic','Aberdeen'];
 button(careers,'Division Rivals',()=>play('division','Barcelona',ladder[(state.division-1+state.games)%6]));
-button(careers,'One Player One Life',()=>play('life','Barcelona',ladder[5-Math.min(5,state.life)]));
+const survivor=choice(careers,'Barcelona starter',chooseNationalXI('Barcelona').map(p=>p.name));
+const survival=add(careers,'p');
+button(careers,'One Player One Life',()=>{
+ const player=state.hero?.name||survivor.value;
+ if(!chooseNationalXI('Barcelona').some(p=>p.name===player)){
+  survival.textContent='Restore '+player+' to the starting XI to continue.';return;
+ }
+ play('life','Barcelona',ladder[5-Math.min(5,state.life)]);
+ pending.hero=player;
+});
+
 add(careers,'p','Street to Superstar · Score three goals in Street Football to unlock the academy trial, then beat each senior team.');
 window.addEventListener('of-street-result',({detail})=>{
  state.street+=detail.goals;save();
@@ -82,6 +92,18 @@ add(awards,'p','Every five completed matches, goals, assists, saves, blocks and 
 const nominees=add(awards,'ol'),museum=add(awards,'ul');
 const podium=add(awards,'section');
 podium.setAttribute('aria-live','polite');
+const showAwards=button(awards,'Replay awards ceremony',()=>{
+ podium.replaceChildren();
+ const list=add(podium,'div');
+ list.style.cssText='display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:10px';
+ for(const n of [1,0,2]){
+  if(!state.finalists[n])continue;
+  const step=add(list,'div',['🥇','🥈','🥉'][n]+' '+state.finalists[n]);
+  step.style.cssText='background:#10243a;border-radius:12px;color:white;max-width:200px;padding:14px;border-bottom:solid '+[55,35,20][n]+'px '+['#ffc950','#bfd3ef','#b8784a'][n];
+  if(!document.body.classList.contains('of-reduced'))step.animate([{opacity:0,transform:'translateY(20px)'},{opacity:1,transform:'translateY(0)'}],{duration:500,delay:(2-n)*550,fill:'both'});
+ }
+ add(podium,'h3',state.podium);
+});
 function headline(text){state.news.unshift(text);state.news.length=Math.min(state.news.length,12)}
 function rank(){return Object.values(state.leaders).sort((a,b)=>b.points-a.points||b.goals-a.goals)}
 function record(i,a,identity,leaders=state.leaders){
@@ -103,6 +125,7 @@ function ceremony(){
  if(glove)medal(prefix+'Golden Glove · '+glove.name+' · '+glove.clean+' clean sheets');
  if(top.points){
   state.podium=prefix+'Golden Ball · Player of the Year · '+top.name+' · '+top.points+' pts';
+  state.finalists=rows.slice(0,3).map(r=>r.name+' · '+r.points+' pts');
   medal(state.podium);headline(state.podium);
  }
  state.season++;state.leaders={};
@@ -153,6 +176,11 @@ function render(){
  news.replaceChildren();state.news.forEach(t=>add(news,'li',t));
  nominees.replaceChildren();rank().slice(0,5).forEach(r=>add(nominees,'li',r.name+' · '+r.points+' pts'));
  museum.replaceChildren();state.medals.forEach(t=>add(museum,'li',t));
+ showAwards.disabled=!state.finalists?.length;
+ survivor.disabled=!!state.hero;
+ if(state.hero)survivor.value=state.hero.name;
+ const player=state.hero||state.lastHero;
+ survival.textContent=player?((state.hero?'Active · ':'Last run · ')+player.name+' · '+player.goals+' goals · '+player.assists+' assists'):'';
  podium.textContent=state.podium?'🏆 '+state.podium:'';
 }
 window.addEventListener('of-reset',()=>queueMicrotask(()=>{
@@ -193,7 +221,14 @@ window.addEventListener('of-result',({detail:r})=>{
     state.points=state.games=0;
    }
   }else if(p.id==='life'){
-   state.life=h<a?0:state.life+1;state.best=Math.max(state.best,state.life);
+   const index=nationalXI.home.findIndex(q=>q.name===p.hero);
+   const stats=index<0?retiredAwards.find(q=>q.identity.name===p.hero)?.a:awardRows[index];
+   const hero=state.hero??={name:p.hero,goals:0,assists:0};
+   hero.goals+=stats?.goals||0;hero.assists+=stats?.assists||0;
+   if(h<a||players[index]?.dismissed){
+    state.lastHero=hero;state.hero=null;state.life=0;
+   }else state.life++;
+   state.best=Math.max(state.best,state.life);
   }else if(p.id==='trial'&&h>a&&++state.level===6)medal('Street to Superstar');
  }
  save();

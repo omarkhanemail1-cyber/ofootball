@@ -16,6 +16,7 @@ with sync_playwright() as pw:
     ofGlobalSearch.value='Celtic';ofGlobalSearch.dispatchEvent(new Event('input'));
     ofSearchResults.querySelectorAll('button')[1].click();
     document.querySelector('[aria-label="Key for Sprint"]').value='z';
+    document.querySelector('[aria-label="Key for Pause"]').value='b';
     document.querySelector('[aria-label="Key for Pass"]').value='v';
     tap26('Apply action keys')""")
     assert r("actionBindings.j==='v'&&actionBindings.shift==='z'")
@@ -48,6 +49,10 @@ with sync_playwright() as pw:
     p.keyboard.up('z')
     p.keyboard.press('v')
     assert r('!kickoffSide&&!heldSprint')
+    p.keyboard.press('b')
+    assert r('paused')
+    p.keyboard.press('b')
+    assert r('!paused')
     print('Setup, navigation, favourites, fixture, World Cup and bindings passed',flush=True)
     r("""()=>{
      const raf=requestAnimationFrame;

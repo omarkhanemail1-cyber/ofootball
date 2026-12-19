@@ -99,3 +99,39 @@ with sync_playwright() as pw:
     }""")
     assert not errors,errors
     print('Lineup cards, body separation and five-player substitution limit passed')
+    r("show('home');startMatch();kickoffSide=null")
+    assert r("""()=>{
+     const raf=requestAnimationFrame,move=chase,review=reviewMatchIncident;
+     try{
+      window.requestAnimationFrame=()=>0;chase=()=>{};
+      let goal=false;
+      reviewMatchIncident=()=>{goal=true};
+      const now=performance.now();
+      for(let i=12;i<22;i++)place(i,65,40);
+      players[11].x=100;players[11].y=50;
+      moveBall(99.8,50);lastFrame=now-50;
+      flight={kind:'shot',side:'home',x:80,y:50,targetY:50,elapsed:.99,duration:1,power:.4,goalRoll:1,goalChance:0,awardShooter:9};
+      gameplayFrame(now);
+      return goal&&awardRows[11].saves===0;
+     }finally{window.requestAnimationFrame=raf;chase=move;reviewMatchIncident=review}
+    }""")
+    r("""show('home');window.dispatchEvent(new CustomEvent('of-street-result',{detail:{goals:3}}));
+       press26('Play academy trial');kickoffSide=null;score=[1,0];seconds=matchDuration-1;tick();show('home')""")
+    assert r("JSON.parse(localStorage.ofCircuit26).level===1")
+    r("""const mode=circuit26.querySelector('select');mode.selectedIndex=2;mode.onchange();press26('Begin competition');
+      for(let i=0;i<3;i++){
+       press26('Play circuit fixture');kickoffSide=null;awardRows[9].goals=2;
+       score=[2,0];seconds=matchDuration-1;tick();show('home');
+      }""")
+    assert r("""JSON.parse(localStorage.ofCircuit26).run.done&&awards26.textContent.includes('Player of the Tournament')""")
+    assert not errors,errors
+    print('Goal line, academy unlock and continental tournament winner passed')
+    for w,h in [(390,844),(844,390),(1280,720)]:
+        p.set_viewport_size({'width':w,'height':h})
+        assert r("""()=>{
+          const items=[...ofCategoryNav.querySelectorAll('[data-category]')];
+          if(items.length!==6)return false;
+          const boxes=items.map(b=>b.getBoundingClientRect());
+          return boxes.every((a,i)=>a.width>0&&a.left>=0&&a.right<=innerWidth+1&&boxes.every((b,j)=>i===j||a.left>=b.right||b.left>=a.right||a.top>=b.bottom||b.top>=a.bottom));
+        }"""),w
+    print('Dashboard tile spacing passed')

@@ -495,7 +495,7 @@ tick=function(){
 };
 
 /* Day 2 additional playable previews */
-const actionNames={j:'Pass',l:'Through pass',k:'Shoot',' ':'Tackle',q:'Switch / drop kick',e:'Skill',o:'Finesse',g:'Goal kick',shift:'Sprint',w:'Up',a:'Left',s:'Down',d:'Right'};
+const actionNames={p:'Pause',j:'Pass',l:'Through pass',k:'Shoot',' ':'Tackle',q:'Switch / drop kick',e:'Skill',o:'Finesse',g:'Goal kick',shift:'Sprint',w:'Up',a:'Left',s:'Down',d:'Right'};
 const actionDefaults=Object.fromEntries(Object.keys(actionNames).map(k=>[k,k]));
 let actionBindings={...actionDefaults};
 try{const saved=JSON.parse(localStorage.getItem("ofActionBindings"));if(saved)actionBindings={...actionDefaults,...saved};}catch(e){}
@@ -509,7 +509,7 @@ const select=(p,items)=>{const n=el("select",p);for(const t of items)el("option"
 const controls=panel("Custom action keys"),inputs={};
 for(const [k,name] of Object.entries(actionNames)){const l=el("label",controls,name+" ");const i=el("input",l);i.size=7;i.maxLength=5;i.value=actionBindings[k];i.setAttribute("aria-label","Key for "+name);i.onkeydown=e=>{if(e.key.length===1||e.key==="Shift"){e.preventDefault();i.value=e.key.toLowerCase()}};inputs[k]=i;}
 const msg=el("p",controls);
-btn(controls,"Apply action keys",()=>{const vals=Object.values(inputs).map(i=>i.value.toLowerCase());if(vals.some(k=>!(/^[a-z0-9 ]$/.test(k)||k==="shift")||k==="p")||new Set(vals).size!==vals.length){msg.textContent="Choose unique letters, numbers, Space or Shift. P is reserved.";return;}Object.keys(inputs).forEach((k,i)=>actionBindings[k]=vals[i]);try{localStorage.setItem("ofActionBindings",JSON.stringify(actionBindings));}catch(e){}msg.textContent="Saved. Touch buttons keep their original actions.";});
+btn(controls,"Apply action keys",()=>{const vals=Object.values(inputs).map(i=>i.value.toLowerCase());if(vals.some(k=>!(/^[a-z0-9 ]$/.test(k)||k==="shift"))||new Set(vals).size!==vals.length){msg.textContent="Choose unique letters, numbers, Space or Shift.";return;}Object.keys(inputs).forEach((k,i)=>actionBindings[k]=vals[i]);try{localStorage.setItem("ofActionBindings",JSON.stringify(actionBindings));}catch(e){}msg.textContent="Saved. Touch buttons keep their original actions.";});
 btn(controls,"Restore defaults",()=>{actionBindings={...actionDefaults};Object.keys(inputs).forEach(k=>inputs[k].value=actionBindings[k]);try{localStorage.removeItem("ofActionBindings");}catch(e){}msg.textContent="Defaults restored.";});
 const diff=panel("Match difficulty"),ds=select(diff,["Beginner","Amateur","Professional","World Class","Legendary"]);ds.value=difficulty;ds.onchange=()=>{difficultySelect.value=ds.value;difficultySelect.onchange();};
 const statPanel=el("div",document.getElementById("match"));statPanel.className="card";const statText=el("p",statPanel);

@@ -154,13 +154,13 @@ resetMatch=function(...args){
  if(!training&&day16Records.played<3)toast([
  'Move with WASD or the stick · Pass with J or Pass',
  'Hold Shoot or K to build power, release to shoot',
- 'Sprint with Shift · Pause with P or Ⅱ'
+ 'Sprint with '+actionBindings.shift.toUpperCase()+' · Pause with '+actionBindings.p.toUpperCase()+' or Ⅱ'
  ][day16Records.played]);
  return result;
 };
 document.addEventListener('keydown',e=>{
- if(e.key.toLowerCase()==='p'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&
-  $('match').classList.contains('active')&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&!keys.p&&!Object.values(actionBindings).includes('p')){
+ if(actionKey(e)==='p'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&
+  $('match').classList.contains('active')&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)){
   e.preventDefault();pauseMatch();
  }
 });
