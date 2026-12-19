@@ -1,4 +1,4 @@
-import {classics,legends,purchase} from '../systems/transfers.mjs';
+import {classics,legends,purchase,release} from '../systems/transfers.mjs?v=26';
 import {transferPrice} from '../systems/economy.mjs';
 
 export function classicHub({section,button,add,read,save,names}){
@@ -7,8 +7,8 @@ export function classicHub({section,button,add,read,save,names}){
   const keys=add(guide,'p');
   guide.ontoggle=()=>{
     const key=k=>actionBindings[k]===' '?'Space':actionBindings[k].toUpperCase();
-    keys.textContent='Arrows or configured movement keys · Shift sprint · '+key('j')+' pass / kick off · '+
-      key('l')+' through ball · hold '+key('k')+' to shoot · '+key(' ')+' tackle · Q switch player';
+    keys.textContent='Arrows or configured movement keys · '+key('shift')+' sprint · '+key('j')+' pass / kick off · '+
+      key('l')+' through ball · hold '+key('k')+' to shoot · '+key(' ')+' tackle · '+key('q')+' switch player';
   };
   button(guide,'Search the move guide',()=>show('moves'));
   const tracker=section(5,'Development roadmap');
@@ -143,6 +143,19 @@ export function classicHub({section,button,add,read,save,names}){
       notice.textContent=chosen.name+' joined Legends XI.';
     }catch(error){notice.textContent=error instanceof DOMException?'Cannot save this purchase.':error.message;}
   }));
+  add(market,'p','Coach desk · Sell for the listed price in the original currency, or trade toward the player selected above. Only purchases with a saved receipt qualify.');
+  const outgoing=add(market,'select');
+  outgoing.setAttribute('aria-label','Outgoing legend');
+  function transfer(trade){
+    try{
+      const updated=release(day16Records,outgoing.value,trade?player.value:null);
+      if(!confirm((trade?'Trade ':'Sell ')+outgoing.selectedOptions[0].text+'?'))return;
+      localStorage.setItem(day16RecordsKey,JSON.stringify(updated));
+      day16Records=updated;day16RenderRecords();notice.textContent='Transfer completed.';
+    }catch(e){notice.textContent=e instanceof DOMException?'Cannot save transfer.':e.message}
+  }
+  const sell=button(market,'Sell via coach',()=>transfer(false));
+  const swap=button(market,'Trade via coach',()=>transfer(true));
   const exhibition=button(market,'Play Legends XI vs Barcelona',()=>{
     const positions=['GK','DF','DF','DF','DF','MF','MF','MF','FW','FW','FW'];
     const signed=legends.filter(p=>day16Records.signings.includes(p.id));
@@ -158,6 +171,11 @@ export function classicHub({section,button,add,read,save,names}){
     buttons[0].textContent='Pay '+prices.coins.toLocaleString()+' O-Coins';
     buttons[1].textContent='Pay '+prices.tokens.toLocaleString()+' O-Tokens';
     for(const b of buttons)b.disabled=r.signings.includes(p.id);
+    const prior=outgoing.value;
+    outgoing.replaceChildren();
+    for(const l of legends)if(r.signings.includes(l.id)&&r.receipts?.[l.id])outgoing.add(new Option(l.name+' · '+r.receipts[l.id],l.id));
+    if([...outgoing.options].some(o=>o.value===prior))outgoing.value=prior;
+    sell.disabled=swap.disabled=!outgoing.value;
     exhibition.disabled=!legends.some(p=>r.signings.includes(p.id));
   }
   player.onchange=()=>{notice.textContent='';refresh();};

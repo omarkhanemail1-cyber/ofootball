@@ -1,15 +1,16 @@
-// Day 2 optional hub features. Session-only; no account or external storage.
+// Day 2 optional hub features. Favourites stay on this device.
 (()=>{
 const $=id=>document.getElementById(id);
 const clubs=Object.entries(LEAGUES).flatMap(([league,names])=>names.map(name=>({league,name})));
 const favorites=new Set(), history=[];
+try{for(const id of JSON.parse(localStorage.getItem('ofFavourites26')||'[]'))favorites.add(id)}catch{}
 const hub=$('ofExtras');
 const make=(tag,text,parent)=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el};
 const button=(text,parent,fn)=>{const b=make('button',text,parent);b.type='button';b.onclick=fn;return b};
 function choose(c,opponent){show('leagues');league=c.league;homeClub=c.name;awayClub=opponent||LEAGUES[league].find(n=>n!==homeClub)||'All-Stars';setupKits();show('kits')}
 const search=$('ofGlobalSearch'),results=$('ofSearchResults'),fav=$('ofFavorites');
 const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-function clubRow(c,parent){const row=make('div','',parent);row.className='toolbar';button(c.name+' · '+c.league,row,()=>choose(c));const key=c.league+'|'+c.name;const star=button(favorites.has(key)?'★ Remove':'☆ Favourite',row,()=>{favorites.has(key)?favorites.delete(key):favorites.add(key);renderClubsHub()});star.setAttribute('aria-pressed',String(favorites.has(key)))}
+function clubRow(c,parent){const row=make('div','',parent);row.className='toolbar';button(c.name+' · '+c.league,row,()=>choose(c));const key=c.league+'|'+c.name;const star=button(favorites.has(key)?'★ Remove':'☆ Favourite',row,()=>{favorites.has(key)?favorites.delete(key):favorites.add(key);try{localStorage.setItem('ofFavourites26',JSON.stringify([...favorites]))}catch{}renderClubsHub()});star.setAttribute('aria-pressed',String(favorites.has(key)))}
 function renderClubsHub(){results.replaceChildren();fav.replaceChildren();const q=normalize(search.value.trim());if(q){const matches=clubs.filter(c=>normalize(c.name+' '+c.league).includes(q));make('p',matches.length+' matches · showing up to 20',results);matches.slice(0,20).forEach(c=>clubRow(c,results))}else make('p','Search any club or league in the current database.',results);const saved=clubs.filter(c=>favorites.has(c.league+'|'+c.name));if(!saved.length)make('p','No favourites yet.',fav);saved.forEach(c=>clubRow(c,fav))}
 search.addEventListener('input',renderClubsHub);renderClubsHub();
 $('ofClasico').onclick=()=>choose({league:'Spain · La Liga',name:'Barcelona'},'Real Madrid');

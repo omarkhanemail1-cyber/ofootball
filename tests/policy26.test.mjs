@@ -18,3 +18,14 @@ test('all approved prices from 60 through 89',()=>{
   for(let i=min;i<=max;i++)assert.deepEqual(transferPrice(i),{coins,tokens});
  }
 });
+import {purchase,release,legends} from '../src/systems/transfers.mjs';
+test('coach trade is atomic and preserves currency',()=>{
+ const wallet={tokens:300000,coins:0,signings:[]};
+ const paid=purchase(wallet,legends[0],'tokens');
+ assert.throws(()=>release(paid,'legend-0','legend-3'));
+ const swap=release(paid,'legend-0','legend-1');
+ assert.deepEqual(swap.signings,['legend-1']);
+ assert.equal(release(swap,'legend-1').tokens,300000);
+ assert.throws(()=>release({...paid,receipts:{}},'legend-0'));
+ assert.throws(()=>release(release(paid,'legend-0'),'legend-0'));
+});

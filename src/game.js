@@ -276,8 +276,8 @@ function sprintSpeed(dt,moving){
 }
 window.addEventListener('of-reset',()=>{sprintTime=sprintRecovery=0;sprintActive=false});
 const heldMovement=new Set();let heldSprint=false, movementTime=0, vx=0,vy=0;
-document.addEventListener("keydown",e=>{if(e.key==="Shift")heldSprint=true;});
-document.addEventListener("keyup",e=>{heldMovement.delete(e.key.toLowerCase());heldMovement.delete(actionKey(e));if(e.key==="Shift")heldSprint=false;});
+document.addEventListener("keydown",e=>{if(actionKey(e)==="shift"&&document.getElementById("match").classList.contains("active"))heldSprint=true;});
+document.addEventListener("keyup",e=>{heldMovement.delete(actionKey(e));if(actionKey(e)==="shift")heldSprint=false;});
 document.addEventListener("visibilitychange",()=>{if(document.hidden){heldMovement.clear();heldSprint=false;vx=vy=0;}});
 window.addEventListener("blur",()=>{heldMovement.clear();heldSprint=false;vx=vy=0;});
 function smoothMovement(now){requestAnimationFrame(smoothMovement);const dt=Math.min(.04,(now-movementTime)/1000||0);movementTime=now;
@@ -488,7 +488,8 @@ tick=function(){
 };
 
 /* Day 2 additional playable previews */
-const actionDefaults={j:"j",l:"l",k:"k"," ":" "};
+const actionNames={j:'Pass',l:'Through pass',k:'Shoot',' ':'Tackle',q:'Switch / drop kick',e:'Skill',o:'Finesse',g:'Goal kick',shift:'Sprint',w:'Up',a:'Left',s:'Down',d:'Right'};
+const actionDefaults=Object.fromEntries(Object.keys(actionNames).map(k=>[k,k]));
 let actionBindings={...actionDefaults};
 try{const saved=JSON.parse(localStorage.getItem("ofActionBindings"));if(saved)actionBindings={...actionDefaults,...saved};}catch(e){}
 function actionKey(e){const k=e.key.toLowerCase();if(!e.isTrusted)return k;for(const a of Object.keys(actionBindings))if(actionBindings[a]===k)return a;return Object.hasOwn(actionDefaults,k)?"__unused":k;}
@@ -499,9 +500,9 @@ const panel=name=>{const p=el("details",grid);p.className="card";el("summary",p,
 const btn=(p,t,f)=>{const b=el("button",p,t);b.type="button";b.onclick=f;return b;};
 const select=(p,items)=>{const n=el("select",p);for(const t of items)el("option",n,t);return n;};
 const controls=panel("Custom action keys"),inputs={};
-for(const [k,name] of Object.entries({j:"Pass",l:"Through pass",k:"Shoot"," ":"Tackle"})){const l=el("label",controls,name+" ");const i=el("input",l);i.size=3;i.maxLength=1;i.value=actionBindings[k];inputs[k]=i;}
+for(const [k,name] of Object.entries(actionNames)){const l=el("label",controls,name+" ");const i=el("input",l);i.size=7;i.maxLength=5;i.value=actionBindings[k];i.setAttribute("aria-label","Key for "+name);i.onkeydown=e=>{if(e.key.length===1||e.key==="Shift"){e.preventDefault();i.value=e.key.toLowerCase()}};inputs[k]=i;}
 const msg=el("p",controls);
-btn(controls,"Apply action keys",()=>{const vals=Object.values(inputs).map(i=>i.value.toLowerCase());if(vals.some(k=>!k||k in keys||["q","e"].includes(k))||new Set(vals).size!==4){msg.textContent="Choose four distinct keys, not movement, Q or E.";return;}Object.keys(inputs).forEach((k,i)=>actionBindings[k]=vals[i]);try{localStorage.setItem("ofActionBindings",JSON.stringify(actionBindings));}catch(e){}msg.textContent="Saved. Touch buttons keep their original actions.";});
+btn(controls,"Apply action keys",()=>{const vals=Object.values(inputs).map(i=>i.value.toLowerCase());if(vals.some(k=>!(/^[a-z0-9 ]$/.test(k)||k==="shift")||k==="p")||new Set(vals).size!==vals.length){msg.textContent="Choose unique letters, numbers, Space or Shift. P is reserved.";return;}Object.keys(inputs).forEach((k,i)=>actionBindings[k]=vals[i]);try{localStorage.setItem("ofActionBindings",JSON.stringify(actionBindings));}catch(e){}msg.textContent="Saved. Touch buttons keep their original actions.";});
 btn(controls,"Restore defaults",()=>{actionBindings={...actionDefaults};Object.keys(inputs).forEach(k=>inputs[k].value=actionBindings[k]);try{localStorage.removeItem("ofActionBindings");}catch(e){}msg.textContent="Defaults restored.";});
 const diff=panel("Match difficulty"),ds=select(diff,["Beginner","Amateur","Professional","World Class","Legendary"]);ds.value=difficulty;ds.onchange=()=>{difficultySelect.value=ds.value;difficultySelect.onchange();};
 const statPanel=el("div",document.getElementById("match"));statPanel.className="card";const statText=el("p",statPanel);
@@ -1143,7 +1144,7 @@ function b5Deliver(short,power=.65,curve=false,release=false){
  if(restartMode!=='corner'||!b5Corner)return;
  const c=b5Corner,home=c.side==='home',base=home?0:11;
  if(!release){if(cornerRunup)return;const x=home?96:4,y=c.y<50?4.5:95.5;place(c.i,x,y);cornerRunup={at:performance.now(),x,y,args:[short,power,curve]};return;}
- const candidates=players.map((p,i)=>({p,i})).filter(o=>o.i>base&&o.i<base+11&&o.i!==c.i);
+ const candidates=players.map((p,i)=>({p,i})).filter(o=>!o.p.dismissed&&o.i>base&&o.i<base+11&&o.i!==c.i);
  const target=candidates.sort((a,b)=>short?Math.hypot(a.p.x-c.x,a.p.y-c.y)-Math.hypot(b.p.x-c.x,b.p.y-c.y):Math.abs(a.p.y-50)-Math.abs(b.p.y-50))[0];
  if(!target)return;
  const tx=short?target.p.x:(home?88:12),ty=short?target.p.y:40+power*20;
@@ -1578,7 +1579,7 @@ const kickoffCountdown=document.createElement('div');kickoffCountdown.style.cssT
 let countdownWasActive=false,countdownGoUntil=0,countdownLast='';
 function countdownFrame(now){requestAnimationFrame(countdownFrame);const active=document.getElementById('match').classList.contains('active')&&!training&&seconds<matchDuration;if(!active){countdownWasActive=false;countdownGoUntil=0;countdownLast='';kickoffCountdown.style.display='none';return;}if(countdownWasActive&&!kickoffSide)countdownGoUntil=now+700;if(kickoffSide)countdownGoUntil=0;countdownWasActive=!!kickoffSide;const label=kickoffSide?(now>=kickoffAt?(kickoffSide==='home'?'PRESS PASS':'GAME!'):String(Math.min(3,Math.max(1,Math.ceil((kickoffAt-now)/1000))))):(now<countdownGoUntil?'GAME!':'');kickoffCountdown.style.display=label?'block':'none';if(label!==countdownLast){countdownLast=label;kickoffCountdown.textContent=label;document.getElementById('ofCountdown').textContent=label;kickoffCountdown.style.color='white';if(label&&!document.getElementById('ofMotion')?.checked)kickoffCountdown.animate?.([{opacity:.25,transform:'translate(-50%,-50%) rotateY(-360deg) scale(1.3)'},{opacity:1,transform:'translate(-50%,-50%) rotateY(0deg) scale(1)'}],{duration:650,easing:'ease-out'});}}requestAnimationFrame(countdownFrame);
 
-(()=>{const m=document.getElementById('match'),h=document.createElement('div');h.id='ofMajorKeys';m.append(h);const b=document.createElement('button');b.id='ofMiniPause';b.type='button';b.onclick=()=>{if(!kickoffSide&&!varReview)pauseMatch();b.blur();};m.append(b);function frame(){requestAnimationFrame(frame);if(!m.classList.contains('active'))return;const keeper=restartMode==='keeper'&&possession==='home';const label=keeper?(keeperDeadBall?'WASD Move · J Short pass · G Goal kick':'WASD Move · J Throw · Q Drop kick · G Goal kick'):'WASD Move · J Pass · K Shoot · SPACE Defend';if(h.textContent!==label)h.textContent=label;b.textContent=paused?'▶':'Ⅱ';b.setAttribute('aria-label',paused?'Resume match':'Pause match');}requestAnimationFrame(frame);})();
+(()=>{const m=document.getElementById('match'),h=document.createElement('div');h.id='ofMajorKeys';m.append(h);const b=document.createElement('button');b.id='ofMiniPause';b.type='button';b.onclick=()=>{if(!kickoffSide&&!varReview)pauseMatch();b.blur();};m.append(b);function frame(){requestAnimationFrame(frame);if(!m.classList.contains('active'))return;const keeper=restartMode==='keeper'&&possession==='home';const hint=k=>actionBindings[k]===" "?"SPACE":actionBindings[k].toUpperCase();const label=(keeper?(keeperDeadBall?'WASD Move · J Short pass · G Goal kick':'WASD Move · J Throw · Q Drop kick · G Goal kick'):'WASD Move · J Pass · K Shoot · SPACE Defend').replace('WASD',['w','a','s','d'].map(hint).join('')).replace(/\b(J|G|Q|K|SPACE)\b/g,k=>hint(k==='SPACE'?' ':k.toLowerCase()));if(h.textContent!==label)h.textContent=label;b.textContent=paused?'▶':'Ⅱ';b.setAttribute('aria-label',paused?'Resume match':'Pause match');}requestAnimationFrame(frame);})();
 
 // Block defensive and attacking actions throughout the kickoff countdown.
 const kickoffSafeTackle=tackle;tackle=function(...args){if(kickoffSide&&!training)return;return kickoffSafeTackle.apply(this,args);};
@@ -1727,6 +1728,7 @@ let rewardForMatch;
 let day16Records={conceded:0,xp:0,gems:0,coins:0,tokens:0,signings:[],played:0,wins:0,draws:0,losses:0,goals:0,bestMargin:0,mostGoals:0,cleanSheets:0};
 try{const saved=JSON.parse(localStorage.getItem(day16RecordsKey)||"null");if(saved){
  for(const k of Object.keys(day16Records))if(k!=="signings"&&Number.isSafeInteger(saved[k])&&saved[k]>=0)day16Records[k]=saved[k];
+ if(saved.receipts&&typeof saved.receipts==='object')day16Records.receipts=Object.fromEntries(Object.entries(saved.receipts).filter(([id,c])=>/^legend-\d+$/.test(id)&&['coins','tokens'].includes(c)));
  if(Array.isArray(saved.signings))day16Records.signings=[...new Set(saved.signings.filter(id=>typeof id==="string"))];
 }}catch(e){}
 const day16RecordPanel=document.createElement("details");day16RecordPanel.className="card";day16RecordPanel.innerHTML="<summary>Personal records</summary><p></p><small>Completed matches on this device only.</small>";document.getElementById("home").append(day16RecordPanel);
