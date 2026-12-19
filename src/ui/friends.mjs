@@ -1,3 +1,4 @@
+import {clubPanel} from './club-live.mjs';
 const slots=['ofPersonalRecordsV1','ofCareer21','ofMyClub','ofSeason22'];
 export function snapshot(store){
  const data={version:1};
@@ -25,10 +26,10 @@ export function privatePlay({auth,base,apikey,controls,add,button}){
  const note=add(area,'p');
  note.setAttribute('role','status');
  let revision,active,pending;
- async function rpc(op,payload={}){
+ async function rpc(op,payload={},endpoint='of_game22'){
   const {data:{session}}=await auth.getSession();
   if(!session||!area.isConnected)throw Error();
-  const response=await fetch(base+'/rest/v1/rpc/of_game22',{
+  const response=await fetch(base+'/rest/v1/rpc/'+endpoint,{
    method:'POST',headers:{apikey,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},
    body:JSON.stringify({op,payload}),signal:AbortSignal.timeout(12000)
   });
@@ -113,6 +114,7 @@ export function privatePlay({auth,base,apikey,controls,add,button}){
    action(card,'Block friend',async()=>{if(confirm('End this friendship and block new invitations?'))await command('block')()});
    action(card,row.muted?'Unmute friend':'Mute friend',command(row.muted?'unmute':'mute'));
    if(row.muted)continue;
+   clubPanel({card,id,add,action,rpc,note});
    if(!challenge||row.mine&&row.theirs){
     action(card,'Host fixture',command('host'));
     action(card,'Host World Cup group',command('cup'));

@@ -58,6 +58,19 @@ for(const type of ['keydown','keyup'])window.addEventListener(type,e=>{
   try{pass(false)}finally{autoPassTarget=-1}
  }
 },true);
+window.ofRunner26={
+ start(){coop=true;runner=8;runnerLabel.hidden=false;requestAnimationFrame(run)},
+ slot(){return Math.max(0,runner)},
+ input(mask,canCall){
+  directions.clear();
+  ['ArrowLeft','ArrowUp','ArrowRight','ArrowDown'].forEach((k,i)=>{if(mask&(1<<i))directions.add(k)});
+  if(canCall&&(mask&16)&&!paused&&!restartMode&&!kickoffSide&&!flight&&possession==='home'&&runner>0&&runner!==activePlayer){
+   autoPassTarget=runner;
+   try{pass(false)}finally{autoPassTarget=-1}
+  }
+ },
+ stop(){coop=false;directions.clear();runnerLabel.hidden=true}
+};
 const normalChase=chase;
 chase=function(i,...args){
  if(coop&&i===runner&&directions.size&&!restartMode&&!kickoffSide&&!flight)return;
