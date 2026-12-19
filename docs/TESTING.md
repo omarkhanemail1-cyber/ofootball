@@ -40,3 +40,19 @@ Run the existing port 8081 setup and Node 24 suite. Run python tests/day22.py, p
 For live acceptance, use separate browser profiles with two confirmed email accounts and disposable game progress. In My Profile → Sign in and privacy, sign in and back up a completed match, then sign in to the same account in another profile and check the backup time before restoring. Restore replaces local records, squad and career data. Confirm results, formation, XP and wallet after reload. Verify the second account cannot see this backup. Create a 15-minute invite, accept it on the second account, refresh, host, join, refresh again and play both fixtures within 24 hours. Check both scores and remove the friend. Never post invitations publicly.
 
 Under Club Hub choose Player & manager careers. Under Football Academy try the referee decisions. In the World Cup use Custom World Cup draw before picking a nation. Select Goal of the Week from Match Centre after scoring. In normal 3D mode win a match and choose Watch pitch celebration. Check low effects suppresses it.
+
+## Days 23–26
+
+Serve the repository root with python -m http.server 8081. In a separate terminal use Node 24, Python Playwright and Chromium on PATH.
+
+```sh
+node --test tests/*.test.mjs
+npm ci --prefix tests/db22
+node tests/db22/check.mjs
+for name in football26 match26 acceptance26 keepers26 broadcast26 celebration26 cloud_account day19 day20 day20_match day20_render day21 day21_extra day21_hud day22 day22_match touch keyboard phrases full_match
+do
+  python "tests/$name.py" || exit 1
+done
+```
+
+Use fresh browser contexts. The keeper matrix is deterministic. The optional argument to celebration26.py is a screenshot destination. football26.py accepts a public game URL. Avoid the optional --proxy flag outside the isolated proxy environment. For private challenges use two consenting test accounts and a disposable group. Verify joining and completing all three fixtures, score comparison, mute, block, and re-invitation after unblocking. Use an isolated test project for reports. Use real phones and an iPad to check rotation, control overlap, match completion and sustained performance. See DAYS23-26.md for the precise open list.

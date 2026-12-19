@@ -129,3 +129,10 @@ Verified Windows keyboard controls in Chrome and added two-way private preset de
 - Added opt-in Supabase backups and private friend fixture challenges. Invitations expire after 15 minutes. Players complete separate matches against the CPU.
 - Added 13 Turkish clubs and squads for Canada, Croatia and Mexico. Source links are in src/rosters22.js. Ratings and kit colors are game estimates.
 - Improved passing choices, goalkeeper distribution, the match clock, tactics switching, touch skills, low effects and full-time celebrations. Retained the approved reward and transfer prices.
+
+## Dec 19, 2026 · Days 23–26
+
+- Added 82 clubs, 16 women's national squads and 12 further countries with sourced tournament or league snapshots.
+- Added seasons, cups, awards, local survival and career progression, configurable bindings, coach transfers, commentary, co-op and watch mode.
+- Updated keeper interception, physical contact, sprint recovery, animated substitutions, formant-based goal chants and persistent favourites.
+- Deployed Supabase mute, block and reporting for private friend challenges. See docs/DAYS23-26.md for scope and remaining checks.

@@ -92,3 +92,9 @@ f5c1094 and 2dbe243 integrate E207 in src/ui/{birthday,matchday}.mjs, update inp
 
 ## Day 22
 7831324 added supabase/migrations/20261215000000_day22.sql and a PGlite test. The migration is already deployed. acc7baa and f5bad33 wire up and test privatePlay. 1a5c756 adds season.mjs, the roster snapshots, match improvements and Day 22 browser coverage. See TESTING.md for two-account and hardware acceptance. Keep friends invitation-only and unranked. Day 23 starts with M36–M39. Verify existing player data before changing the persistence format.
+
+## Dec 19 · Days 23–26
+
+Read DAYS23-26.md before the next session. The checklist still has 17 open items across these four days. See TESTING.md for checks. The 5651f8d runtime was deployed to Pages. The release adds circuit.mjs in src/competitions and src/ui, broadcast.mjs for local co-op and audio, and rosters26.js before game.js. Preserve script order and bump browser cache versions when changing the modules. Local slot ofCircuit26 holds new competition data and is outside the cloud restore scope.
+
+Migration 20261219000000_day26.sql is already applied. Never rerun it on the live project. Replay the Day 22 and Day 26 migrations in order only on fresh test databases. Reports are private and require manual review. Keep the friend challenges unranked and the real-time features gated on the Day 27–29 prerequisites. The connected Cloudflare account had no projects or Workers. Do not assume a Cloudflare deployment exists.

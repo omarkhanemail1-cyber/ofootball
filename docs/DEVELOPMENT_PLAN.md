@@ -395,367 +395,375 @@ All 50 items have code or scoped checks. See STATUS.md for implementation limits
 
 ## Day 23 — Dec 16 (50 items)
 
+44 of 50 passed scoped checks. See [release evidence and remaining work](DAYS23-26.md).
+
 ### Batch 1
 
-- [ ] M36: Match/tutorial tracking
-- [ ] M37: Security/RLS
-- [ ] M38: Corner stuck
-- [ ] M39: Overlap
+- [x] M36: Match/tutorial tracking
+- [x] M37: Security/RLS
+- [x] M38: Corner stuck
+- [x] M39: Overlap
 
 ### Batch 2
 
-- [ ] M40: Possession switching
-- [ ] M41: Ball physics
-- [ ] E154: Age setup
-- [ ] E169: News center
+- [x] M40: Possession switching
+- [x] M41: Ball physics
+- [x] E154: Age setup
+- [x] E169: News center
 
 ### Batch 3
 
-- [ ] E184: Multilingual filter tests
-- [ ] E199: Press conferences
-- [ ] E214: Golden Boot
-- [ ] E229: Tackle touch
+- [x] E184: Multilingual filter tests
+- [x] E199: Press conferences
+- [x] E214: Golden Boot
+- [x] E229: Tackle touch
 
 ### Batch 4
 
-- [ ] E244: Instant manual takeover
-- [ ] E259: No pay to win
-- [ ] E274: Goal kick rules
-- [ ] E289: Trade and sell via coach
+- [x] E244: Instant manual takeover
+- [x] E259: No pay to win
+- [x] E274: Goal kick rules
+- [x] E289: Trade and sell via coach
 
 ### Batch 5
 
-- [ ] E5: Dashboard spacing
-- [ ] E20: Win rate
-- [ ] E35: Accessibility
-- [ ] E50: Full action remapping
+- [x] E5: Dashboard spacing
+- [x] E20: Win rate
+- [x] E35: Accessibility
+- [x] E50: Full action remapping
 
 ### Batch 6
 
-- [ ] E65: Off-ball marking
+- [x] E65: Off-ball marking
 - [ ] E80: Player numbers accuracy
-- [ ] E95: Goal-line keeper collision
-- [ ] E110: Substitution eligibility
+- [x] E95: Goal-line keeper collision
+- [x] E110: Substitution eligibility
 
 ### Batch 7
 
-- [ ] E125: Player evolution
-- [ ] E140: Big Five collection
-- [ ] E155: Device selection
-- [ ] E170: Parental controls
+- [x] E125: Player evolution
+- [x] E140: Big Five collection
+- [x] E155: Device selection
+- [x] E170: Parental controls
 
 ### Batch 8
 
-- [ ] E185: False positive tests
-- [ ] E200: Street to Superstar
-- [ ] E215: Golden Glove
-- [ ] E230: Possession adaptive controls
+- [x] E185: False positive tests
+- [x] E200: Street to Superstar
+- [x] E215: Golden Glove
+- [x] E230: Possession adaptive controls
 
 ### Batch 9
 
-- [ ] E245: Auto-play settings toggle per later request
+- [x] E245: Auto-play settings toggle per later request
 - [ ] E260: Licensed historical assets
-- [ ] E275: Rain
+- [x] E275: Rain
 - [ ] E290: Private multiplayer
 
 ### Batch 10
 
-- [ ] E6: Red theme
-- [ ] E21: Kit preview
-- [ ] E36: Goal messages
+- [x] E6: Red theme
+- [x] E21: Kit preview
+- [x] E36: Goal messages
 - [ ] E51: Mobile pitch overlay physical test
 
 ### Batch 11
 
-- [ ] M42: Timer restart
+- [x] M42: Timer restart
 - [ ] M43: Mobile performance
-- [ ] M44: Attributes/tactics
-- [ ] M45: Joystick acceleration and sprint
+- [x] M44: Attributes/tactics
+- [x] M45: Joystick acceleration and sprint
 
 ### Batch 12
 
-- [ ] M46: Men leagues menu
-- [ ] M47: European leagues
-- [ ] E66: Off-ball space cover
+- [x] M46: Men leagues menu
+- [x] M47: European leagues
+- [x] E66: Off-ball space cover
 - [ ] E81: Attribute accuracy
 
 ### Batch 13
 
-- [ ] E96: Keeper save-rate balance
-- [ ] E111: Competition substitution limits
+- [x] E96: Keeper save-rate balance
+- [x] E111: Competition substitution limits
 
 ## Day 24 — Dec 17 (50 items)
 
+48 of 50 passed scoped checks. See [release evidence and remaining work](DAYS23-26.md).
+
 ### Batch 1
 
-- [ ] E126: Transfer market
-- [ ] E141: Jackpot 2m coins
-- [ ] E156: Feature explanations
-- [ ] E171: Privacy
+- [x] E126: Transfer market
+- [x] E141: Jackpot 2m coins
+- [x] E156: Feature explanations
+- [x] E171: Privacy
 
 ### Batch 2
 
-- [ ] E186: Generic privacy notice
-- [ ] E201: One Player One Life
-- [ ] E216: Historic matches
-- [ ] E231: Forward support
+- [x] E186: Generic privacy notice
+- [x] E201: One Player One Life
+- [x] E216: Historic matches
+- [x] E231: Forward support
 
 ### Batch 3
 
-- [ ] E246: Player of Tournament
+- [x] E246: Player of Tournament
 - [ ] E261: Cloudflare deployment verification
-- [ ] E276: Snow
-- [ ] E291: Split screen
+- [x] E276: Snow
+- [x] E291: Split screen
 
 ### Batch 4
 
-- [ ] E7: Global club search
-- [ ] E22: Cross league fixture
-- [ ] E37: Coin toss
-- [ ] E52: Local profiles
+- [x] E7: Global club search
+- [x] E22: Cross league fixture
+- [x] E37: Coin toss
+- [x] E52: Local profiles
 
 ### Batch 5
 
-- [ ] E67: Support runs
-- [ ] E82: Substitute roster
-- [ ] E97: Shot block acceptance
-- [ ] E112: Player stats continuity
+- [x] E67: Support runs
+- [x] E82: Substitute roster
+- [x] E97: Shot block acceptance
+- [x] E112: Player stats continuity
 
 ### Batch 6
 
-- [ ] E127: Rating 60–69 pricing
-- [ ] E142: Jackpot 1m tokens
-- [ ] E157: Spectator prototype
-- [ ] E172: Screen time
+- [x] E127: Rating 60–69 pricing
+- [x] E142: Jackpot 1m tokens
+- [x] E157: Spectator prototype
+- [x] E172: Screen time
 
 ### Batch 7
 
-- [ ] E187: No raw secret logs
-- [ ] E202: Rule based coach
-- [ ] E217: Player chemistry
-- [ ] E232: Sideways support
+- [x] E187: No raw secret logs
+- [x] E202: Rule based coach
+- [x] E217: Player chemistry
+- [x] E232: Sideways support
 
 ### Batch 8
 
-- [ ] E247: Golden Ball nominees
-- [ ] E262: Browser regression
-- [ ] M48: North American leagues
-- [ ] M49: Other continents
+- [x] E247: Golden Ball nominees
+- [x] E262: Browser regression
+- [x] M48: North American leagues
+- [x] M49: Other continents
 
 ### Batch 9
 
-- [ ] M50: Club database
-- [ ] M51: Player database
-- [ ] M52: Kits
-- [ ] M53: League seasons
+- [x] M50: Club database
+- [x] M51: Player database
+- [x] M52: Kits
+- [x] M53: League seasons
 
 ### Batch 10
 
-- [ ] E277: Time of day
-- [ ] E292: World Cup priority acceptance
-- [ ] E8: Persistent favourites
-- [ ] E23: Random match
+- [x] E277: Time of day
+- [x] E292: World Cup priority acceptance
+- [x] E8: Persistent favourites
+- [x] E23: Random match
 
 ### Batch 11
 
-- [ ] E38: Halftime statistics
-- [ ] E53: Preset nicknames
-- [ ] E68: Formation holding
+- [x] E38: Halftime statistics
+- [x] E53: Preset nicknames
+- [x] E68: Formation holding
 - [ ] E83: Sponsor accuracy and rights
 
 ### Batch 12
 
-- [ ] E98: Full keyboard match
-- [ ] E113: Substitution entry animation
-- [ ] E128: Rating 70–79 pricing
-- [ ] E143: Jackpot 30k gems
+- [x] E98: Full keyboard match
+- [x] E113: Substitution entry animation
+- [x] E128: Rating 70–79 pricing
+- [x] E143: Jackpot 30k gems
 
 ### Batch 13
 
-- [ ] E158: Two commentators
-- [ ] E173: Safe chat server filter
+- [x] E158: Two commentators
+- [x] E173: Safe chat server filter
 
 ## Day 25 — Dec 18 (50 items)
 
+44 of 50 passed scoped checks. See [release evidence and remaining work](DAYS23-26.md).
+
 ### Batch 1
 
-- [ ] E188: Mute
+- [x] E188: Mute
 - [ ] E203: Friends World Cup
-- [ ] E218: Comeback Challenge 0–3 15 minutes
-- [ ] E233: Backward support
+- [x] E218: Comeback Challenge 0–3 15 minutes
+- [x] E233: Backward support
 
 ### Batch 2
 
-- [ ] E248: Golden Ball rankings
-- [ ] E263: Performance regression
-- [ ] E278: Sprint 3s recovery 2s
-- [ ] E9: Match history
+- [x] E248: Golden Ball rankings
+- [x] E263: Performance regression
+- [x] E278: Sprint 3s recovery 2s
+- [x] E9: Match history
 
 ### Batch 3
 
-- [ ] E24: Rematch
-- [ ] E39: Result summary
-- [ ] E54: Clubhouse themes
-- [ ] E69: Swipe penalty aim
+- [x] E24: Rematch
+- [x] E39: Result summary
+- [x] E54: Clubhouse themes
+- [x] E69: Swipe penalty aim
 
 ### Batch 4
 
 - [ ] E84: Crest accuracy and rights
 - [ ] E99: Full physical touch match
-- [ ] E114: Substitution exit animation
-- [ ] E129: Rating 80–84 pricing
+- [x] E114: Substitution exit animation
+- [x] E129: Rating 80–84 pricing
 
 ### Batch 5
 
-- [ ] E144: Seasonal events
-- [ ] E159: Original soundtrack
-- [ ] E174: Email blocking
-- [ ] E189: Block
+- [x] E144: Seasonal events
+- [x] E159: Original soundtrack
+- [x] E174: Email blocking
+- [x] E189: Block
 
 ### Batch 6
 
-- [ ] M54: Domestic cups
-- [ ] M55: Continental competitions
-- [ ] M56: Women menu
-- [ ] M57: Women leagues
+- [x] M54: Domestic cups
+- [x] M55: Continental competitions
+- [x] M56: Women menu
+- [x] M57: Women leagues
 
 ### Batch 7
 
-- [ ] M58: Women clubs
-- [ ] M59: Women players
-- [ ] E204: Division Rivals
-- [ ] E219: Football Laboratory
+- [x] M58: Women clubs
+- [x] M59: Women players
+- [x] E204: Division Rivals
+- [x] E219: Football Laboratory
 
 ### Batch 8
 
-- [ ] E234: Progressive passing
-- [ ] E249: Golden Ball ceremony
-- [ ] E264: Preview branch integration
-- [ ] E279: Penalty swipe curves
+- [x] E234: Progressive passing
+- [x] E249: Golden Ball ceremony
+- [x] E264: Preview branch integration
+- [x] E279: Penalty swipe curves
 
 ### Batch 9
 
-- [ ] E10: Streaks
-- [ ] E25: Recent form
-- [ ] E40: International friendly setup
-- [ ] E55: Draft feedback
+- [x] E10: Streaks
+- [x] E25: Recent form
+- [x] E40: International friendly setup
+- [x] E55: Draft feedback
 
 ### Batch 10
 
-- [ ] E70: Keyboard penalty aim
+- [x] E70: Keyboard penalty aim
 - [ ] E85: Home kits all teams
-- [ ] E100: Celebration position visual test
-- [ ] E115: Throw-in verification
+- [x] E100: Celebration position visual test
+- [x] E115: Throw-in verification
 
 ### Batch 11
 
-- [ ] E130: Rating 85–89 pricing
-- [ ] E145: Trophy room
-- [ ] E160: Fan chants
-- [ ] E175: Payment data blocking
+- [x] E130: Rating 85–89 pricing
+- [x] E145: Trophy room
+- [x] E160: Fan chants
+- [x] E175: Payment data blocking
 
 ### Batch 12
 
-- [ ] E190: Report
+- [x] E190: Report
 - [ ] E205: Pro Clubs
-- [ ] E220: Football Universe custom clubs
-- [ ] E235: Gap finding
+- [x] E220: Football Universe custom clubs
+- [x] E235: Gap finding
 
 ### Batch 13
 
-- [ ] E250: Player of Year
+- [x] E250: Player of Year
 - [ ] E265: Physical iPad testing
 
 ## Day 26 — Dec 19 (50 items)
 
+47 of 50 passed scoped checks. See [release evidence and remaining work](DAYS23-26.md).
+
 ### Batch 1
 
-- [ ] E280: Training finish line
-- [ ] E293: Daily quota audit: reconcile missed development days and count previously completed clubs separately
+- [x] E280: Training finish line
+- [x] E293: Daily quota audit: reconcile missed development days and count previously completed clubs separately
 - [ ] E294: Add 13 clubs per active development day with verified roster and kit coverage
 - [ ] E295: Add three countries per active development day with verified roster and kit coverage
 
 ### Batch 2
 
 - [ ] E296: Verify current-season club sponsors and manufacturer metadata
-- [ ] E297: Verify national squad starting XI selection
-- [ ] E298: Verify formation selection including 4-3-3 and 4-4-2
-- [ ] E299: Verify player positions and individual ratings in squad cards
+- [x] E297: Verify national squad starting XI selection
+- [x] E298: Verify formation selection including 4-3-3 and 4-4-2
+- [x] E299: Verify player positions and individual ratings in squad cards
 
 ### Batch 3
 
-- [ ] E300: Apply individual pace to movement
-- [ ] E301: Apply individual playmaking to passing
-- [ ] M60: Women kits/models
-- [ ] M61: Women seasons
+- [x] E300: Apply individual pace to movement
+- [x] E301: Apply individual playmaking to passing
+- [x] M60: Women kits/models
+- [x] M61: Women seasons
 
 ### Batch 4
 
-- [ ] M62: Women continental
-- [ ] M63: Women international
-- [ ] M64: WC menu
-- [ ] M65: WC country database
+- [x] M62: Women continental
+- [x] M63: Women international
+- [x] M64: WC menu
+- [x] M65: WC country database
 
 ### Batch 5
 
-- [ ] E302: Apply individual physical attributes to challenges
-- [ ] E303: Combine team strength independently with selected difficulty
-- [ ] E304: Scale AI pressing by difficulty
-- [ ] E305: Scale AI passing decisions by difficulty
+- [x] E302: Apply individual physical attributes to challenges
+- [x] E303: Combine team strength independently with selected difficulty
+- [x] E304: Scale AI pressing by difficulty
+- [x] E305: Scale AI passing decisions by difficulty
 
 ### Batch 6
 
-- [ ] E306: Scale AI movement and finishing by difficulty
-- [ ] E307: Test weak clubs on Legendary difficulty
-- [ ] E308: Prevent instant repeated turnovers after ordinary passes
-- [ ] E309: Prevent instant repeated turnovers after through passes
+- [x] E306: Scale AI movement and finishing by difficulty
+- [x] E307: Test weak clubs on Legendary difficulty
+- [x] E308: Prevent instant repeated turnovers after ordinary passes
+- [x] E309: Prevent instant repeated turnovers after through passes
 
 ### Batch 7
 
-- [ ] E310: Prevent instant repeated turnovers after keeper distribution
-- [ ] E311: Provide first-touch control grace
-- [ ] E312: Automatically select suitable outfield defender during opponent attacks
-- [ ] E313: Verify held input prevents idle auto-play activation
+- [x] E310: Prevent instant repeated turnovers after keeper distribution
+- [x] E311: Provide first-touch control grace
+- [x] E312: Automatically select suitable outfield defender during opponent attacks
+- [x] E313: Verify held input prevents idle auto-play activation
 
 ### Batch 8
 
-- [ ] E314: Verify seven-second delay from match entry
-- [ ] E315: Verify auto-play intelligent shooting
-- [ ] E316: Verify auto-play tackling
-- [ ] E317: Resolve conflicting auto-play toggle requirements against latest owner decision
+- [x] E314: Verify seven-second delay from match entry
+- [x] E315: Verify auto-play intelligent shooting
+- [x] E316: Verify auto-play tackling
+- [x] E317: Resolve conflicting auto-play toggle requirements against latest owner decision
 
 ### Batch 9
 
-- [ ] E318: Touch joystick bottom-left placement
-- [ ] E319: Touch PASS button placement
-- [ ] E320: Touch THROUGH button placement
-- [ ] E321: Touch SHOOT button placement
+- [x] E318: Touch joystick bottom-left placement
+- [x] E319: Touch PASS button placement
+- [x] E320: Touch THROUGH button placement
+- [x] E321: Touch SHOOT button placement
 
 ### Batch 10
 
-- [ ] E322: Touch SPRINT and SKILL button placement
-- [ ] E323: Bottom-center radar
-- [ ] E324: Responsive landscape touch layout
-- [ ] E325: Verify direct World Cup home selector
+- [x] E322: Touch SPRINT and SKILL button placement
+- [x] E323: Bottom-center radar
+- [x] E324: Responsive landscape touch layout
+- [x] E325: Verify direct World Cup home selector
 
 ### Batch 11
 
-- [ ] E326: Verify tournament duration selection
-- [ ] E327: Verify random opponent does not interfere with tournament
-- [ ] E328: Verify intro actions mount
-- [ ] E329: Verify settings centre
+- [x] E326: Verify tournament duration selection
+- [x] E327: Verify random opponent does not interfere with tournament
+- [x] E328: Verify intro actions mount
+- [x] E329: Verify settings centre
 
 ### Batch 12
 
-- [ ] E330: Verify derby labels
-- [ ] E331: Verify day/night pitch toggle
-- [ ] E332: Verify six mutually exclusive home category panels
-- [ ] E333: Verify difficulty recommendation prototype
+- [x] E330: Verify derby labels
+- [x] E331: Verify day/night pitch toggle
+- [x] E332: Verify six mutually exclusive home category panels
+- [x] E333: Verify difficulty recommendation prototype
 
 ### Batch 13
 
-- [ ] E334: Verify derby prototype
-- [ ] E335: Verify match predictions prototype
+- [x] E334: Verify derby prototype
+- [x] E335: Verify match predictions prototype
 
 ## Day 27 — Dec 20 (49 items)
 

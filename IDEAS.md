@@ -142,3 +142,9 @@ Nov 26 owner feedback: 20x rendered pitch area in classic view, adjustable 1–1
 Day 21 — Owner requested a very large, longer pitch and public access to earlier work. Use 120 metres at the existing 105:68 ratio. Keep the playable directory and guest experience available on Pages.
 
 Day 22 implementation choices — invitation-only asynchronous fixture comparison ahead of real-time multiplayer, personal Goal of the Week replays and scenario-based referee career. Keep in-game sponsor and XP targets independent of currency prices.
+
+## Dec 19 · Days 23–26 implementation choices
+
+- Test local Pro Clubs with a second runner and pass request before network play. Preserve the separate no-reward exhibition option.
+- Use recorded original payment currencies for coach sales and trades. Leave legacy purchases without receipts untouched.
+- Keep seasonal trophies cosmetic and avoid membership or currency rewards from self-reported friend scores.
