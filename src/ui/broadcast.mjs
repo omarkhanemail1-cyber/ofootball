@@ -31,11 +31,61 @@ const split=add($('field'),'canvas');
 split.id='dual26';split.width=960;split.height=460;split.hidden=true;
 split.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:24;pointer-events:none';
 const ctx=split.getContext('2d');
+let coop=false,runner=-1;
+const directions=new Set();
+add(hub,'h3','Pro Clubs · local co-op');
+add(hub,'p','One keyboard, two roles. Player one controls the ball with the configured keys. Player two moves the yellow runner with arrows and calls for a pass with /. Roles follow possession. Choose Split screen above for both halves.');
+const runnerLabel=add($('clock').parentElement,'span');
+runnerLabel.hidden=true;
+button(hub,'Start co-op fixture',()=>{
+ if(home.value===away.value){msg.textContent='Choose two teams.';return}
+ homeClub=home.value;awayClub=away.value;setupKits();startMatch();
+ coop=true;runner=8;requestAnimationFrame(run);runnerLabel.hidden=false;
+ split.hidden=view.selectedIndex===0;
+});
+window.addEventListener('of-reset',()=>{coop=false;runner=-1;runnerLabel.hidden=true;directions.clear()});
+window.addEventListener('blur',()=>directions.clear());
+for(const type of ['keydown','keyup'])window.addEventListener(type,e=>{
+ if(!coop||!$('match').classList.contains('active')||seconds>=matchDuration||
+   !['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','/'].includes(e.key))return;
+ e.preventDefault();e.stopImmediatePropagation();
+ if(type==='keyup'){directions.delete(e.key);return}
+ if(paused||restartMode||kickoffSide)return;
+ autoManual();
+ if(e.key!=='/'){directions.add(e.key);return}
+ if(!e.repeat&&!flight&&possession==='home'&&runner!==activePlayer&&!players[runner]?.dismissed){
+  autoPassTarget=runner;
+  try{pass(false)}finally{autoPassTarget=-1}
+ }
+},true);
+const normalChase=chase;
+chase=function(i,...args){
+ if(coop&&i===runner&&directions.size&&!restartMode&&!kickoffSide&&!flight)return;
+ return normalChase(i,...args);
+};
+let lastMove=0;
+function run(now){
+ const dt=Math.min(.05,(now-lastMove)/1000);lastMove=now;
+ if(!coop||!$('match').classList.contains('active')||seconds>=matchDuration)return;
+ requestAnimationFrame(run);
+ if(paused||restartMode||kickoffSide)return;
+ if(runner===activePlayer||players[runner]?.dismissed)runner=players.findIndex((p,i)=>i>0&&i<11&&i!==activePlayer&&!p.dismissed);
+ if(runner<1)return;
+ const name='P2 · #'+bigIdentity(runner).number;
+ if(runnerLabel.textContent!==name)runnerLabel.textContent=name;
+ if(!directions.size||flight)return;
+ autoManual();
+ const dx=Number(directions.has('ArrowRight'))-Number(directions.has('ArrowLeft'));
+ const dy=Number(directions.has('ArrowDown'))-Number(directions.has('ArrowUp'));
+ const p=players[runner];
+ normalChase(runner,p.x+dx*10*attackSign,p.y+dy*10*attackSign,dt);
+}
+
 function side(offset,dir){
  ctx.save();ctx.translate(offset,0);ctx.beginPath();ctx.rect(0,0,480,460);ctx.clip();
  ctx.fillStyle='#10352f';ctx.fillRect(0,0,480,460);
  ctx.translate(240,230);
- if(dir)ctx.rotate(Math.PI);
+ ctx.rotate(dir?Math.PI/2:-Math.PI/2);
  ctx.fillStyle='#197055';ctx.fillRect(-207,-194,414,388);
  ctx.strokeStyle='#d0f2d9';ctx.lineWidth=2;
  ctx.strokeRect(-207,-194,414,388);ctx.strokeRect(-121,-194,242,104);
@@ -43,12 +93,12 @@ function side(offset,dir){
  ctx.beginPath();ctx.arc(0,194,55,Math.PI,2*Math.PI);ctx.stroke();
  for(const [i,p] of [...players,ballPos].entries()){
   if(p.dismissed)continue;
-  const x=(p.y-50)*4.14,y=((dir?100-p.x:p.x)-25)*7.76;
+  const x=(dir?1:-1)*(p.y-50)*4.14,y=((dir?100-p.x:p.x)-25)*7.76;
   if(Math.abs(y)>198)continue;
-  ctx.fillStyle=i===22?'white':i<11?'#81dafe':'#ffab86';
+  ctx.fillStyle=i===22?'white':i===runner?'#ffe15c':i<11?'#81dafe':'#ffab86';
   ctx.beginPath();ctx.arc(x,y,i===22?5:10,0,Math.PI*2);ctx.fill();
   if(i!==22){
-   ctx.save();ctx.translate(x,y);if(dir)ctx.rotate(Math.PI);
+   ctx.save();ctx.translate(x,y);ctx.rotate(dir?-Math.PI/2:Math.PI/2);
    ctx.fillStyle='#091421';ctx.textAlign='center';ctx.font='bold 11px sans-serif';
    ctx.fillText(bigIdentity(i).number,0,4);ctx.restore();
   }
@@ -94,7 +144,7 @@ window.addEventListener('of-reset',()=>{split.hidden=true;prior='0,0';label.text
 setInterval(()=>{
  if(document.hidden||!$('match').classList.contains('active'))return;
  if(!split.hidden){
-  if(!spectating26||seconds>=matchDuration)split.hidden=true;
+  if((!spectating26&&!coop)||seconds>=matchDuration)split.hidden=true;
   else {side(0,false);side(480,true)}
  }
  const key=score.join(',');

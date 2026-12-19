@@ -175,7 +175,7 @@ window.addEventListener('orientationchange',cancelTouch);
 window.screen.orientation?.addEventListener('change',cancelTouch);
 new MutationObserver(()=>{buttons.forEach(x=>x.b.textContent=possession==='home'?x.a:x.d);if(!match.classList.contains('active')||paused){release();buttons.forEach(x=>x.up())}}).observe(match,{attributes:true,attributeFilter:['class']});document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelTouch()});setInterval(()=>{if(!match.classList.contains('active')||paused){if(pointer!==null||held.size)release();buttons.forEach(x=>x.up());return}buttons.forEach(x=>x.b.textContent=possession==='home'?x.a:x.d)},100);refresh();
 })();
-</script><script src="src/day2-modes.js?v=22"></script><script src="src/bonus-hub.js?v=20261203-16"></script><script src="src/clean-hub.js?v=22"></script><script src="src/day3.js?v=22"></script><script src="src/stadium3d.js?v=22"></script><style>
+</script><script src="src/day2-modes.js?v=22"></script><script src="src/bonus-hub.js?v=20261203-16"></script><script src="src/clean-hub.js?v=22"></script><script src="src/day3.js?v=22"></script><script src="src/stadium3d.js?v=26"></script><style>
 #match:fullscreen{display:block!important;width:100%;height:100%;padding:0;margin:0;background:#101722;overflow:hidden;position:relative;gap:0}
 #match:fullscreen > :not(.hud):not(#field):not(#ofPauseTools):not(#matchExitFull):not(.ofTouchControls):not(#ofGoal):not(#ofHalf):not(#ofResult):not(#ofBigCountdown):not(#ofMajorKeys):not(#ofMiniPause):not(#ofFinalReport):not(#ofHalfInterval):not(#replayEditor){display:none!important}
 #match:fullscreen > #field{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0;max-height:none!important;aspect-ratio:auto!important;margin:0!important}
@@ -200,4 +200,4 @@ function renderPrice(){const p=transferPrice(Number(select.value));output.textCo
 select.addEventListener('change',renderPrice);renderPrice();panel.lastElementChild.textContent='Match reward schedule: win '+matchReward('win')+', draw '+matchReward('draw')+', loss '+matchReward('loss')+' O-Coins. Completed matches earn local O-Coins in Personal records.';
 document.getElementById('home').append(panel);
 </script>
-<script type="module" src="src/ui/matchday.mjs?v=26e"></script><script type="module" src="src/ui/day21.mjs?v=26"></script><script type="module" src="src/ui/season.mjs"></script><script type="module" src="src/ui/circuit.mjs?v=26e"></script><script type="module" src="src/ui/broadcast.mjs?v=26e"></script></body></html>
+<script type="module" src="src/ui/matchday.mjs?v=26e"></script><script type="module" src="src/ui/day21.mjs?v=26"></script><script type="module" src="src/ui/season.mjs"></script><script type="module" src="src/ui/circuit.mjs?v=26e"></script><script type="module" src="src/ui/broadcast.mjs?v=26f"></script></body></html>

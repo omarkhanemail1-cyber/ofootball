@@ -47,3 +47,13 @@ with sync_playwright() as pw:
     assert r("attempt26")
     assert not errors,errors
     print('Exhibition, sound controls, derby, weather, touch tackle and three layouts passed')
+    r("""show('home');broadcast26.querySelectorAll('button')[1].click();kickoffSide=null;
+       activePlayer=6;possession='home';place(6,45,50);moveBall(45,50);place(8,58,40)""")
+    page.keyboard.down('ArrowRight')
+    page.wait_for_function('players[8].x>59&&!heldMovement.has("arrowright")')
+    page.keyboard.up('ArrowRight')
+    r('place(6,45,50);moveBall(45,50);possession="home";activePlayer=6;flight=null')
+    page.keyboard.press('/')
+    assert r('flight?.to===8')
+    assert not errors,errors
+    print('Local second runner and call for pass passed')
