@@ -25,6 +25,10 @@ const LEAGUES={
 };
 const COLORS={"River Plate":["#ffffff","#d71920"],"Boca Juniors":["#123b86","#ffcc00"],"Racing Club":["#85c9ef","#ffffff"],"Independiente":["#d71920","#ffffff"],"San Lorenzo":["#162b61","#b51d35"],"Vélez Sarsfield":["#ffffff","#2352a1"],"Estudiantes":["#d71920","#ffffff"],"Rosario Central":["#173b78","#ffcc00"],"Newell\u0027s Old Boys":["#bd202e","#151515"],"Lanús":["#741d38","#ffffff"],"Talleres":["#172b58","#ffffff"],"Huracán":["#ffffff","#d71920"],"Argentinos Juniors":["#d71920","#ffffff"],"Italy":["#1855a5","#ffffff"],"Nigeria":["#16834b","#ffffff"],"Chile":["#d71920","#ffffff"],"Barcelona":["#163a8a","#a51e45"],"Real Madrid":["#eeeeee","#f2a6bf"],"Arsenal":["#d71920","#ffffff"],"Chelsea":["#034694","#f5f5f5"],"Liverpool":["#c8102e","#e9e9e9"],"Manchester City":["#6cabdd","#1c2c5b"],"Manchester United":["#da291c","#f2f2f2"],"Bayern Munich":["#dc052d","#eeeeee"],"Borussia Dortmund":["#fdee00","#111111"],"Inter":["#00529f","#eeeeee"],"Juventus":["#eeeeee","#111111"],"AC Milan":["#c8102e","#111111"],"Paris Saint-Germain":["#004170","#eeeeee"],"Toronto FC":["#b5121b","#eeeeee"],"Vancouver Whitecaps":["#e9eef2","#102b55"],"Inter Miami":["#f7a8b8","#222222"]};
 LEAGUES['Türkiye · Süper Lig']=Object.keys(roster22).filter(name=>roster22[name].source.startsWith('tur.1/'));
+for(const [id,title] of Object.entries({
+ 'eng.w.1':'Women · England','usa.nwsl':'Women · USA','uefa.weuro':'Women · European nations',
+ 'mex.1':'Mexico · Liga MX','bel.1':'Belgium · Pro League','sco.1':'Scotland · Premiership'
+}))LEAGUES[title]=groups26[id];
 for(const [name,row] of Object.entries(roster22))COLORS[name]=row.kit.map(c=>'#'+c);
 let matchDuration=300;
 let league="",homeClub="Barcelona",awayClub="Real Madrid",kits={home:"home",away:"away"},players=[],score=[0,0],seconds=0,clockTimer=null,paused=false,stamina=100,lesson=0,activePlayer=0,ballPos={x:50,y:50},possession="home";
@@ -43,7 +47,7 @@ function show(id){if(id!=="match")clearInterval(clockTimer);document.querySelect
 const ofBadgeStyle=document.createElement("style");ofBadgeStyle.textContent="#leagueGrid,#clubGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px;background:#101b30;padding:14px;border-radius:14px}#leagueGrid>p{grid-column:1/-1}#leagueGrid .ofBadgeTile,#clubGrid .ofBadgeTile{aspect-ratio:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:8px;background:#263b55;color:white;border:1px solid #52718c;border-radius:12px} .ofBadgeTile svg{width:55%;height:55%;max-width:76px;flex-shrink:0}.ofBadgeTile b{font-size:12px;overflow-wrap:anywhere;line-height:1.15}.ofBadgeTile small{font-size:10px}";document.head.append(ofBadgeStyle);
 function ofBadgeTile(name,subtitle,colors){const b=document.createElement("button");b.className="card ofBadgeTile";const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 100 100");const shape=document.createElementNS(svg.namespaceURI,"path");shape.setAttribute("d","M10 10 H90 V55 Q90 80 50 95 Q10 80 10 55 Z");shape.setAttribute("fill",colors[0]);shape.setAttribute("stroke",colors[1]);shape.setAttribute("stroke-width","5");svg.append(shape);const label=document.createElementNS(svg.namespaceURI,"text");label.setAttribute("x","50");label.setAttribute("y","55");label.setAttribute("text-anchor","middle");label.setAttribute("font-size","22");label.setAttribute("font-weight","bold");label.setAttribute("fill","white");label.setAttribute("stroke","#101820");label.setAttribute("stroke-width","0.6");label.textContent=name.split(/\s+/).map(x=>x[0]).join("").slice(0,4).toUpperCase();svg.append(label);b.append(svg);if(window.ofDesigns?.has(name))label.textContent=window.ofDesigns.get(name).crest;
  else ofLoadBadge(b,svg,name,subtitle);const title=document.createElement("b");title.textContent=name;b.append(title);if(subtitle){const sub=document.createElement("small");sub.textContent=subtitle;b.append(sub);}return b;}
-function renderLeagues(){leagueGrid.innerHTML="";const scope=document.createElement("p");scope.textContent="Men’s football · Current game database";leagueGrid.append(scope);Object.keys(LEAGUES).forEach(l=>{let b=ofBadgeTile(l.startsWith("Argentina")?"Liga Profesional":l.split(" · ").pop(),LEAGUES[l].length+" teams",["#344e83","#e5c46b"]);b.onclick=()=>{league=l;leagueTitle.textContent=l;clubSearch.value="";renderClubs();show("clubs")};leagueGrid.append(b)})}
+function renderLeagues(){leagueGrid.innerHTML="";const scope=document.createElement("p");scope.textContent="Club & international football · Current game database";leagueGrid.append(scope);Object.keys(LEAGUES).forEach(l=>{let b=ofBadgeTile(l.startsWith("Women")?l:l.startsWith("Argentina")?"Liga Profesional":l.split(" · ").pop(),LEAGUES[l].length+" teams",["#344e83","#e5c46b"]);b.onclick=()=>{league=l;leagueTitle.textContent=l;clubSearch.value="";renderClubs();show("clubs")};leagueGrid.append(b)})}
 function renderClubs(){clubGrid.innerHTML="";(LEAGUES[league]||[]).filter(n=>n.toLowerCase().includes(clubSearch.value.toLowerCase())).forEach(n=>{let b=ofBadgeTile(n,"",COLORS[n]||["#375c78","#dce8ef"]);b.onclick=()=>{if(!window.confirm("Confirm "+n+" as your club?"))return;homeClub=n;awayClub=(LEAGUES[league].find(x=>x!==n)||"All-Stars");window.ofPreparedClub=false;setupKits();show("kits")};clubGrid.append(b)})}
 function setupKits(){homeClubName.textContent=homeClub;awayClubName.textContent=awayClub;updateKitVisual("home");updateKitVisual("away")}
 function palette(club,kit){let c=COLORS[club]||["#257c55","#eeeeee"];return club==="Barcelona"?(kit==="home"?["#17449b","#a50044"]:["#15121d","#59378b"]):kit==="home"?c:[c[1],c[0]]}
@@ -89,7 +93,7 @@ const resetCore=resetMatch;
 resetMatch=function(){flight=null;awayCarrier=-1;motionUntil.clear();resetCore();};
 function paintPlayer(i){const p=players[i],el=document.getElementById("p"+i);if(!p||!el)return;el.style.left=p.x+"%";el.style.top=p.y+"%";motionUntil.set(i,performance.now()+180);el.classList.remove("still");}
 function distanceToBall(p){return p&&!p.dismissed?Math.hypot(p.x-ballPos.x,p.y-ballPos.y):Infinity;}
-movePlayer=function(dx,dy){const p=players[activePlayer];if(!p||!Number.isFinite(dx)||!Number.isFinite(dy))return;const sprint=heldSprint&&stamina>15; if(sprint)stamina=Math.max(0,stamina-Math.hypot(dx,dy)*.35); const speed=p.pace/84/pitchRatio;p.x=Math.max(2,Math.min(98,p.x+dx*speed));p.y=Math.max(3,Math.min(97,p.y+dy*speed));paintPlayer(activePlayer);};
+movePlayer=function(dx,dy){const p=players[activePlayer];if(!p||!Number.isFinite(dx)||!Number.isFinite(dy))return;const sprint=sprintActive&&stamina>15; if(sprint)stamina=Math.max(0,stamina-Math.hypot(dx,dy)*.35); const speed=p.pace/84/pitchRatio;p.x=Math.max(2,Math.min(98,p.x+dx*speed));p.y=Math.max(3,Math.min(97,p.y+dy*speed));paintPlayer(activePlayer);};
 const oldPass=pass;
 pass=function(through=false){if(flight||possession!=="home"||distanceToBall(players[activePlayer])>6){say("Get close to the ball before passing.");return;}oldPass(through);markControlledPlayer();};
 shoot=function(){const p=players[activePlayer];if(flight||possession!=="home"||distanceToBall(p)>6){say("Get close to the ball before shooting.");return;}const targetY=50+(Math.random()-.5)*(p.x>70?20:48);flight={kind:"shot",x:ballPos.x,y:ballPos.y,targetY,side:"home",awardShooter:activePlayer,elapsed:0,duration:Math.max(.25,(98-ballPos.x)/65)};say("Shot on goal!");};
@@ -216,7 +220,7 @@ if(possession==="loose"){
  const i=markingState.side==="away"?markingState.press:-1;
  const defender=players[i], carrier=players[activePlayer];
  if(defender&&!defender.dismissed&&carrier&&now>controlGrace){
-  const reach=(chargeStart||finesseStart)?.65:(.65+d5Attr(i,"DEF")/100+.35*opponentQuality()-.35*d5Attr(activePlayer,"DRI")/100);
+  const reach=(chargeStart||finesseStart)?.65:(.65+d5Attr(i,"DEF")/100+.35*opponentQuality()+.002*(matchAttribute(i,"PHY")-matchAttribute(activePlayer,"PHY"))-.35*d5Attr(activePlayer,"DRI")/100);
   if(distanceToBall(defender)<reach&&Math.hypot(defender.x-carrier.x,defender.y-carrier.y)<2.8&&!matchChallengeFoul(i,activePlayer)){
    awardRows[i].tackles++;
    possession="away";
@@ -261,6 +265,16 @@ function kitPattern(club,kit,c){
  if(club==="Barcelona")return kit==="home"?`repeating-linear-gradient(90deg,${c[0]} 0 25%,${c[1]} 25% 50%)`:`radial-gradient(circle at 50% 43%,#f6dc46 0 9%,transparent 10%),linear-gradient(110deg,${c[0]} 35%,${c[1]} 50%,${c[0]} 65%)`;return `linear-gradient(90deg,${c[0]} 0 48%,${c[1]} 48% 55%,${c[0]} 55%)`;}
 
  // Frame-based keyboard movement independent of keyboard repeat rate.
+let sprintTime=0,sprintRecovery=0,sprintActive=false;
+function sprintSpeed(dt,moving){
+ sprintActive=heldSprint&&moving&&stamina>15&&sprintRecovery<=1e-8;
+ if(sprintActive){
+  sprintTime+=dt;
+  if(sprintTime>=3-1e-8){sprintRecovery=2;sprintTime=0;}
+ }else {sprintRecovery=Math.max(0,sprintRecovery-dt);if(!heldSprint||!moving)sprintTime=0;}
+ return sprintActive?18:11;
+}
+window.addEventListener('of-reset',()=>{sprintTime=sprintRecovery=0;sprintActive=false});
 const heldMovement=new Set();let heldSprint=false, movementTime=0, vx=0,vy=0;
 document.addEventListener("keydown",e=>{if(e.key==="Shift")heldSprint=true;});
 document.addEventListener("keyup",e=>{heldMovement.delete(e.key.toLowerCase());heldMovement.delete(actionKey(e));if(e.key==="Shift")heldSprint=false;});
@@ -269,7 +283,7 @@ window.addEventListener("blur",()=>{heldMovement.clear();heldSprint=false;vx=vy=
 function smoothMovement(now){requestAnimationFrame(smoothMovement);const dt=Math.min(.04,(now-movementTime)/1000||0);movementTime=now;
 if(kickoffSide&&!training){vx=vy=0;return;}
 if(!document.getElementById("match").classList.contains("active")||paused||seconds>=matchDuration||players.length!==22){heldMovement.clear();heldSprint=false;vx=vy=0;return;}
-let x=0,y=0;for(const k of heldMovement){if(!keys[k]){heldMovement.delete(k);continue;}x+=keys[k][0]*attackSign;y+=keys[k][1]*attackSign;}const d=Math.hypot(x,y),speed=heldSprint&&stamina>15?18:11;const blend=1-Math.exp(-dt*18);vx+=( (d?x/d*speed:0)-vx)*blend;vy+=((d?y/d*speed:0)-vy)*blend;if(Math.hypot(vx,vy)>.35)movePlayer(vx*dt,vy*dt);
+let x=0,y=0;for(const k of heldMovement){if(!keys[k]){heldMovement.delete(k);continue;}x+=keys[k][0]*attackSign;y+=keys[k][1]*attackSign;}const d=Math.hypot(x,y),speed=sprintSpeed(dt,d>0);const blend=1-Math.exp(-dt*18);vx+=( (d?x/d*speed:0)-vx)*blend;vy+=((d?y/d*speed:0)-vy)*blend;if(Math.hypot(vx,vy)>.35)movePlayer(vx*dt,vy*dt);
 }
 requestAnimationFrame(smoothMovement);
 const smoothStyle=document.createElement("style");smoothStyle.textContent=".player{transition:none}";document.head.append(smoothStyle);
@@ -366,7 +380,7 @@ function randomOpponent(){const pool=(LEAGUES[league]||Object.values(LEAGUES).fl
 function setMatchDuration(value){const n=Number(value);if([180,300,600].includes(n))matchDuration=n;}
 
 let controlGrace=0, lastControlSide=null,lastControlPlayer=-1,lastAutoSwitch=0;
-function closestHomePlayer(){let best=-1,d=Infinity;for(let i=1;i<11;i++){if(!players[i])continue;const n=distanceToBall(players[i]);if(n<d){best=i;d=n;}}return best;}
+function closestHomePlayer(){let best=-1,d=Infinity;for(let i=1;i<11;i++){if(!players[i]||players[i].dismissed)continue;const n=distanceToBall(players[i]);if(n<d){best=i;d=n;}}return best;}
 function updateControl(now){
  if(possession==="home"&&(lastControlSide!=="home"||lastControlPlayer!==activePlayer))controlGrace=now+1000;
  if(possession==="away"){const best=closestHomePlayer();if(players[best]&&players[activePlayer]&&best!==activePlayer&&(lastControlSide!=="away"||(now-lastAutoSwitch>550&&distanceToBall(players[best])+1.5<distanceToBall(players[activePlayer])))){activePlayer=best;markControlledPlayer();lastAutoSwitch=now;}}
@@ -664,7 +678,7 @@ subToggle.onclick=()=>{
   usedSubNumbers.add(old.number);
   nationalXI.home[i]=replacement;
   const attributes=replacement.attributes||estimatedAttributes(replacement,homeClub);
-  Object.assign(players[i],{attributes,pace:attributes.PAC||attributes.SPD||65});
+  Object.assign(players[i],{attributes,matchEnergy:100,pace:attributes.PAC||attributes.SPD||65});
   paintNationalPlayer(i);
   nationalSubs++;
   closeSubPanel();

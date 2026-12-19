@@ -1,0 +1,37 @@
+"""Coverage for the four catch-up days. No accounts or remote writes."""
+import sys
+from shutil import which
+from playwright.sync_api import sync_playwright
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(executable_path=which('chromium'))
+    page=browser.new_page(ignore_https_errors='--proxy' in sys.argv)
+    errors=[]
+    page.on('pageerror',lambda e:errors.append(e.stack))
+    page.goto(sys.argv[1] if len(sys.argv)>1 else 'http://localhost:8081')
+    run=page.evaluate
+    page.get_by_text('Switch 3D / classic',exact=True).evaluate('b=>b.click()')
+    run("ofWelcome.style.display='none';show('home')")
+    assert not errors,errors
+    issues=run("""()=>{
+      const all=Object.values(groups26).flat(),bad=[];
+      if(new Set(all).size!==94)bad.push('count');
+      for(const club of all){
+        const pool=nationalSquad(club),r=roster22[club];
+        if(pool.length!==r.players.length||new Set(pool.map(p=>p.number)).size!==pool.length||
+           new Set(r.kit).size!==2||pool.some(p=>!p.name||!p.rating||!p.attributes))bad.push(club);
+        for(const f of ['4-3-3','4-4-2']){
+          formation.value=f;
+          const xi=chooseNationalXI(club);
+          if(xi.length!==11||new Set(xi.map(p=>p.number)).size!==11||xi[0].position!=='GK')bad.push([club,f]);
+        }
+      }
+      return bad;
+    }""")
+    assert not issues,issues
+    print('94 rosters and 188 starting lineups passed',flush=True)
+    assert run("""()=>{
+      heldSprint=true;stamina=100;
+      const speeds=Array.from({length:102},()=>sprintSpeed(.05,true));
+      heldSprint=false;
+      return speeds.slice(0,60).every(s=>s===18)&&speeds.slice(60,100).every(s=>s===11)&&speeds[100]===18;
+    }""")
