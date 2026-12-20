@@ -1,3 +1,4 @@
+import {BIG_FIVE as five,canClaimJackpot,JACKPOT} from '../systems/economy.mjs';
 import {street} from './street.mjs?v=26';
 const $=id=>document.getElementById(id);
 function add(p,tag,text=''){
@@ -49,7 +50,7 @@ const key='ofCareer21';
 let saved={};
 try{saved=JSON.parse(localStorage.getItem(key))||{};}catch{}
 const sponsors=['Independent','Harbour Sports','Orbit Athletics','Northline'];
-const five=['Barcelona','Real Madrid','Bayern Munich','Manchester City','Arsenal'];
+
 const data={
  sponsor:sponsors.includes(saved.sponsor)?saved.sponsor:sponsors[0],
  badges:five.filter(c=>saved.badges?.includes?.(c)),
@@ -82,14 +83,14 @@ const reward=button(career,'Play mystery fixture',()=>{
 });
 function render(){
  const r=day16Records;
- wallet.textContent='🪙 '+r.coins.toLocaleString()+' O-Coins   ◉ '+r.tokens.toLocaleString()+' O-Tokens   🔴 '+r.gems.toLocaleString()+' Red Gems';
+ wallet.textContent=r.coins.toLocaleString()+' O-Coins   ◉ '+r.tokens.toLocaleString()+' O-Tokens   '+r.gems.toLocaleString()+' Red Gems';
  stats.textContent=r.played+' games · '+r.goals+' goals · '+r.wins+' wins · '+data.titles+' tournament titles';
  const earned=[r.played&&'Debut',r.wins&&'First win',r.cleanSheets&&'Clean sheet',r.mostGoals>=3&&'Three in one match',data.titles&&'Champions'].filter(Boolean);
  achievements.textContent='Career · '+(earned.join(' / ')||'Play your first match')+'   |   Session · '+([...session].join(' / ')||'No awards yet');
  const goal=[null,['goals',10],['wins',5],['cleanSheets',3]][offers.selectedIndex];
  contract.textContent=goal?data.sponsor+' · '+goal[0]+' '+r[goal[0]]+'/'+goal[1]+(r[goal[0]]>=goal[1]?' · Sponsor trophy earned':''):'Select a sponsor for a career target.';
  badges.textContent=five.map(c=>data.badges.includes(c)?'✓ '+c:'?').join('  ·  ');
- reward.disabled=data.badges.length===5;
+ reward.disabled=canClaimJackpot(data.badges);
 }
 window.addEventListener('of-wallet',render);
 window.addEventListener('of-cup-win',()=>{data.titles++;persist();render()});
@@ -102,8 +103,8 @@ window.addEventListener('of-result',({detail:r})=>{
  if(r.homeGoals>=3)session.add('Three goals');
  if(win&&r.away===mystery&&!data.badges.includes(mystery)){
   data.badges.push(mystery);
-  if(data.badges.length===5){
-   day16Records.coins+=2000000;day16Records.tokens+=1000000;day16Records.gems+=30000;
+  if(canClaimJackpot(data.badges)){
+   day16Records.coins+=JACKPOT.coins;day16Records.tokens+=JACKPOT.tokens;day16Records.gems+=JACKPOT.gems;
    session.add('Jackpot');
   }
   persist();

@@ -1458,13 +1458,9 @@ function takeDirectFreeKick(power){
  if(home)stats.shots++;say('DIRECT FREE KICK — Shot on goal!');
 }
 
-let refereeAudio=null;
 function refereeWhistle(){
- try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;refereeAudio??=new AC();if(refereeAudio.state!=='running')return;
- const t=refereeAudio.currentTime;for(const offset of [0,.17]){const o=refereeAudio.createOscillator(),g=refereeAudio.createGain();o.frequency.setValueAtTime(2450,t+offset);o.frequency.linearRampToValueAtTime(2900,t+offset+.1);g.gain.setValueAtTime(0,t+offset);g.gain.linearRampToValueAtTime(.055,t+offset+.015);g.gain.exponentialRampToValueAtTime(.001,t+offset+.14);o.connect(g);g.connect(refereeAudio.destination);o.start(t+offset);o.stop(t+offset+.15);}}
- catch(e){}
+ window.dispatchEvent(new CustomEvent('match-sound',{detail:'whistle'}));
 }
-document.addEventListener('pointerdown',()=>{try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){refereeAudio??=new AC();if(refereeAudio.state==='suspended')refereeAudio.resume().catch(()=>{});}}catch(e){}});
 function matchChallengeFoul(defender,victim){
  const d=players[defender],v=players[victim];if(!d||!v||d.dismissed||v.dismissed||d.team===v.team||possession!==v.team||training||paused||restartMode||flight||kickoffSide)return false;
  const now=performance.now(),dir=v.team==='home'?1:-1,behind=(d.x-v.x)*dir<-.45,dist=Math.hypot((d.x-v.x)*1.05,(d.y-v.y)*.68);

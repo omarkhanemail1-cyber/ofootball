@@ -155,7 +155,7 @@ async function call(i){
  if(muted||document.hidden)return;
  const n=++serial;unlock();await ready;
  if(!bank||muted||n!==serial||context.state!=='running')return;
- current?.stop();current=context.createBufferSource();current.buffer=bank[i];current.connect(context.destination);current.start();
+ current?.stop();current=context.createBufferSource();current.buffer=bank[i];current.connect(channel("Commentary"));current.start();
  last=performance.now();
 }
 window.addEventListener('match-call',e=>{
@@ -237,9 +237,21 @@ function gameSettings(){
  option('ofStadium','Lighting',{classic:'Day',night:'Night · floodlights'});
  option('ofQuality','Graphics',{});
  const audio=button(box,'',()=>{voice.click();audio.textContent=voice.textContent});audio.textContent=voice.textContent;
- const fx=button(box,'',()=>{effects=!effects;save('ofEffectsOff',effects?'0':'1');fx.textContent=fxLabel();if(effects)sound('pass')});
+ const fx=button(box,'',()=>{effects=!effects;save('ofEffectsOff',effects?'0':'1');fx.textContent=fxLabel();applyMix();if(effects)sound('pass')});
  function fxLabel(){return effects?'Mute match effects':'Enable match effects'}
  fx.textContent=fxLabel();
+ for(const name of Object.keys(levels)){
+  const row=add(box,'label',name);row.className='gamePref';
+  const slider=add(row,'input'),value=add(row,'output');
+  Object.assign(slider,{type:'range',min:0,max:100,value:levels[name]});
+  slider.setAttribute('aria-label',name+' volume');
+  value.textContent=slider.value+'%';
+  slider.oninput=()=>{
+   levels[name]=Number(slider.value);value.textContent=slider.value+'%';
+   save('volume.'+name,slider.value);applyMix();
+  };
+ }
+ button(box,'Test commentary',()=>call(8));
  button(box,'Test whistle',()=>sound('whistle'));
  button(box,'Done',()=>dialog.close()).classList.add('primary');
 }
@@ -282,6 +294,48 @@ setInterval(showScore,200);
 window.addEventListener('of-reset',()=>queueMicrotask(showScore));
 
 let effects=read('ofEffectsOff')!=='1';
+const levels={Commentary:100,Effects:85,Crowd:70};
+for(const name of Object.keys(levels)){
+ const saved=read('volume.'+name);
+ if(saved!==null&&Number.isFinite(+saved))levels[name]=Math.max(0,Math.min(100,+saved));
+}
+const channels=new Map();
+function applyMix(){
+ for(const [name,node] of channels){
+  const silent=document.hidden||(name!=='Commentary'&&!effects);
+  node.gain.value=silent?0:levels[name]/100;
+ }
+}
+function channel(name){
+ if(!channels.has(name)){
+  const gain=context.createGain();gain.connect(context.destination);
+  channels.set(name,gain);applyMix();
+ }
+ return channels.get(name);
+}
+let stands,ambience;
+function updateCrowd(){
+ const live=context?.state==='running'&&match.classList.contains('active')&&
+  !document.hidden&&effects&&levels.Crowd>0&&!training&&!paused&&seconds<matchDuration;
+ if(!live){if(stands){stands.stop();stands=null}return}
+ if(!stands){
+  if(!ambience){
+   ambience=context.createBuffer(1,context.sampleRate*4,context.sampleRate);
+   const samples=ambience.getChannelData(0);
+   for(let i=0;i<samples.length;i++)samples[i]=(Math.random()*2-1)*(.8+.2*Math.sin(i*2*Math.PI/samples.length));
+  }
+  const filter=context.createBiquadFilter();filter.type='bandpass';filter.frequency.value=580;
+  const level=context.createGain();level.gain.value=0;
+  stands=context.createBufferSource();stands.buffer=ambience;stands.loop=true;
+  stands.connect(filter).connect(level).connect(channel('Crowd'));
+  stands.start();standsLevel=level;
+ }
+ const pressure=Math.abs(ballPos.x-50)/50;
+ standsLevel.gain.setTargetAtTime(.07+.18*pressure**4,context.currentTime,.25);
+}
+let standsLevel;
+setInterval(updateCrowd,250);
+document.addEventListener('visibilitychange',()=>{applyMix();updateCrowd()});
 function sound(type){
  if(!effects||document.hidden)return;
  try{
@@ -295,7 +349,7 @@ function sound(type){
    const src=context.createBufferSource(),filter=context.createBiquadFilter(),g=context.createGain();
    src.buffer=buffer;filter.type='bandpass';filter.frequency.value=frequency;filter.Q.value=.75;
    g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(level,t+attack);g.gain.exponentialRampToValueAtTime(.001,t+length);
-   src.connect(filter).connect(g).connect(context.destination);src.start(t);
+   src.connect(filter).connect(g).connect(channel(type==='goal'?'Crowd':'Effects'));src.start(t);
   };
   if(type==='goal'){noise(3.2,670,.45,.25);noise(2.2,1800,.14,.18);return}
   if(type==='tackle'){noise(.43,900,.25,.03);return}
@@ -304,7 +358,7 @@ function sound(type){
   osc.frequency.setValueAtTime(whistle?2210:190,t);osc.frequency.exponentialRampToValueAtTime(whistle?1880:56,t+length);
   gain.gain.setValueAtTime(.001,t);gain.gain.linearRampToValueAtTime(whistle?.055:type==='kick'?.26:.14,t+.012);
   gain.gain.exponentialRampToValueAtTime(.001,t+length);
-  osc.connect(gain).connect(context.destination);osc.start(t);osc.stop(t+length);
+  osc.connect(gain).connect(channel('Effects'));osc.start(t);osc.stop(t+length);
   if(!whistle)noise(.13,1350,.13,.006);
  }catch{/* Playback can be restricted until a gesture. */}
 }

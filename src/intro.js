@@ -6,7 +6,7 @@ const slides=[['WELCOME TO O-FOOTBALL','Your team. Your tactics. Your game.'],['
 let step=-2, device='PC / Laptop', age='', audio, enabled=true;
 function tone(f=660,d=.1,v=.035){if(!enabled)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.setValueAtTime(v,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch(e){}}
 
-document.addEventListener('click',e=>{if(e.target.closest('button')){tone()}});
+document.addEventListener('click',e=>{if(e.target.closest('button')&&!e.target.closest('#centrePanel')&&!document.querySelector('#match.active')){tone()}});
 function close(){overlay.hidden=true;try{localStorage.setItem('ofIntroDone','1')}catch(e){}}
 function render(){overlay.hidden=false;$('ofArt').innerHTML=logo;$('ofExtra').innerHTML='';$('ofBack').hidden=step===-2;$('ofSkip').hidden=step<0;$('ofNext').textContent=step===5?'Play':'Next';$('ofProgress').textContent=step<0?'O-FOOTBALL':`${step+1} / 6`;
 if(step===-2){$('ofTitle').textContent='O-FOOTBALL';$('ofText').textContent='Your club. Your game.'}
