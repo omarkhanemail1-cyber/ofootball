@@ -1,6 +1,6 @@
 import {standings} from '../systems/standings.mjs';
 import {seasonState} from '../competitions/universe.mjs';
-import {watchController} from '../input/controller.mjs';
+import {watchController} from '../input/controller.mjs?v=29';
 import {birthdaySelector} from './birthday.mjs';
 
 const $=id=>document.getElementById(id);
@@ -30,7 +30,7 @@ function save(key,value){
   try{localStorage.setItem(key,JSON.stringify(value));return true;}catch{return false;}
 }
 const settings=section(5,'Controller guide');
-add(settings,'p','Standard controller · left stick or D-pad to move · A pass / switch · B shoot / tackle · X through ball · RT sprint · Start pause');
+add(settings,'p','Standard controller · left stick or D-pad to move · A pass / switch · B shoot / tackle · X through ball · Y skill · RT sprint · Start pause');
 const padReadout=add(settings,'output');
 function inspectPad(){
   if(!settings.open || settings.parentElement.hidden || document.hidden)return;
@@ -205,6 +205,6 @@ window.addEventListener('of-result',({detail:r})=>{
 import {stadiumBuilder} from './stadium-builder.mjs';
 stadiumBuilder({section,add,button,read,save});
 
-import {deviceCheck,matchCheck} from './device-check.mjs?v=27';
+import {deviceCheck,matchCheck} from './device-check.mjs?v=29';
 matchCheck({section,add,button});
 deviceCheck({section,add,button});

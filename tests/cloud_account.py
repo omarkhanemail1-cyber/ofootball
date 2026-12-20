@@ -78,8 +78,8 @@ with sync_playwright() as pw:
     assert len(rivals)==3 and len(submitted)==1 and submitted[0]['score']==[6,0]
     page.locator('[data-category="5"]').click()
     page.locator('#deviceTest summary').click()
-    run("Object.defineProperty(navigator,'getGamepads',{value:()=>[{mapping:'standard',connected:true,axes:[1,0],buttons:[{pressed:true}]}]})")
-    page.wait_for_function("deviceTest.textContent.includes('Tested 2/9')")
+    run("Object.defineProperty(navigator,'getGamepads',{value:()=>[{mapping:'standard',connected:true,axes:[1,0],buttons:[{pressed:true},{},{},{pressed:true}]}]})")
+    page.wait_for_function("deviceTest.textContent.includes('Tested 3/10')&&deviceTest.textContent.includes('Skill')")
     pad=page.locator('#deviceTest div')
     pad.scroll_into_view_if_needed()
     box=pad.bounding_box()

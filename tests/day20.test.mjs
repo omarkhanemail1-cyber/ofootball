@@ -38,3 +38,11 @@ test('leaderboard has no identity or free text, rejects malformed scores and cap
  assert.deepEqual(top[0],{match:19,scored:19,conceded:1});
  assert.ok(!JSON.stringify(top).includes('private'));
 });
+
+test('top face button triggers skill in possession independently of sprint',()=>{
+ const pad={mapping:'standard',axes:[0,0],buttons:Array.from({length:17},(_,i)=>({pressed:i===3}))};
+ assert.deepEqual([...controllerKeys(pad,false)],['e']);
+ assert.deepEqual([...controllerKeys(pad,true)],[]);
+ pad.buttons[7].pressed=true;
+ assert.deepEqual([...controllerKeys(pad,false)],['e','Shift']);
+});

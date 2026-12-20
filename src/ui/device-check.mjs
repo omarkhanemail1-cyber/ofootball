@@ -1,4 +1,4 @@
-import {controllerKeys} from '../input/controller.mjs';
+import {controllerKeys} from '../input/controller.mjs?v=29';
 
 export function deviceCheck({section,add,button}){
  const panel=section(5,'Phone & controller test');
@@ -11,7 +11,7 @@ export function deviceCheck({section,add,button}){
  const controller=add(panel,'p');
  let max=0,rotated=false,initial=null;
  const pointers=new Set(),seen=new Set();
- const actions={ArrowUp:'Up',ArrowDown:'Down',ArrowLeft:'Left',ArrowRight:'Right',j:'Pass',k:'Shoot',l:'Through',Shift:'Sprint'};
+ const actions={ArrowUp:'Up',ArrowDown:'Down',ArrowLeft:'Left',ArrowRight:'Right',j:'Pass',k:'Shoot',l:'Through',e:'Skill',Shift:'Sprint'};
  function update(){
   if(!panel.open||!panel.getClientRects().length||document.hidden)return;
   const orientation=innerWidth>innerHeight?'Landscape':'Portrait';
@@ -25,7 +25,7 @@ export function deviceCheck({section,add,button}){
   if(pad?.buttons[9]?.pressed)active.push('Pause');
   for(const name of active)seen.add(name);
   controller.textContent=(pad?'Connected · '+(active.join(', ')||'Released'):'No standard controller detected')+
-    ' · Tested '+seen.size+'/9 · '+[...seen].join(', ');
+    ' · Tested '+seen.size+'/'+(Object.keys(actions).length+1)+' · '+[...seen].join(', ');
  }
  area.onpointerdown=e=>{
   if(e.pointerType!=='touch')return;
@@ -62,9 +62,12 @@ export function matchCheck({section,add,button}){
   const s=sample;
   if(s){
    const power=battery&&s.level!=null?Math.round(s.level*100)+'% → '+Math.round(battery.level*100)+'%'+(battery.charging||s.charging?' · charging detected':''):'unavailable';
+   let cumulative=0;
+   const p95=s.delays.findIndex(count=>(cumulative+=count)>=s.frames*.95);
    report.textContent=[
     label+' · '+Math.round(s.elapsed/1000)+' active seconds',
     (s.elapsed?Math.round(1000*s.frames/s.elapsed):0)+' FPS · '+s.slow+' frames over 50 ms',
+    s.frames?'95th percentile frame time '+(p95>=500?'500+':p95)+' ms · '+s.reduced+' frames at low quality':'No active frames measured',
     'Touch presses '+s.touches+' · Cancelled '+s.cancelled+' · Rotations '+s.rotations,
     'Battery '+power
    ].join('\n');
@@ -80,6 +83,8 @@ export function matchCheck({section,add,button}){
   else{
    if(sample.last!=null){
     const dt=time-sample.last;
+    sample.delays[Math.min(500,Math.ceil(Math.max(0,dt)))]++;
+    if(document.getElementById('match').dataset.quality==='low')sample.reduced++;
     sample.frames++;sample.elapsed+=dt;if(dt>50)sample.slow++;
    }
    sample.last=time;
@@ -89,7 +94,7 @@ export function matchCheck({section,add,button}){
  window.addEventListener('of-reset',()=>{
   if(sample)return stop('Restarted');
   if(!armed)return;
-  sample={touches:0,cancelled:0,rotations:0,elapsed:0,frames:0,slow:0,
+  sample={delays:new Uint32Array(501),reduced:0,touches:0,cancelled:0,rotations:0,elapsed:0,frames:0,slow:0,
     landscape:innerWidth>innerHeight,level:battery?.level,charging:battery?.charging};
   report.textContent='Measuring match';
   handle=requestAnimationFrame(frame);

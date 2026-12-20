@@ -13,7 +13,7 @@ with sync_playwright() as pw:
         page.wait_for_function(expr,timeout=20000)
         assert not errors,errors
     stadium=Path('src/stadium3d.js').read_text().replace('function frame(now){','''
-      window.inspectGame={fans,bannerTex,renderer,boy,camera,particles,zoomInput,nameTags,teamShelters,bowlMat,extension,scene,models,grass,nets,netBase,crowdToggle,audio:()=>crowdOn,
+      window.inspectGame={samplePlay,fans,bannerTex,renderer,boy,camera,particles,zoomInput,nameTags,teamShelters,bowlMat,extension,scene,models,grass,nets,netBase,crowdToggle,audio:()=>crowdOn,
        draw(t){const orig=window.requestAnimationFrame;window.requestAnimationFrame=()=>0;
          try{frame(t)}finally{window.requestAnimationFrame=orig}
        }};
@@ -44,11 +44,11 @@ with sync_playwright() as pw:
        builder.querySelector('input').value='#bb0066';builder.querySelector('select').selectedIndex=2;
        builder.querySelector('button').click()""")
     assert run("inspectGame.bowlMat.color.getHex()===0xbb0066 && inspectGame.extension.visible")
-    assert run("!inspectGame.audio()")
-    run("inspectGame.crowdToggle.click()")
-    wait("inspectGame.audio()")
+    assert run("inspectGame.audio()")
     run("inspectGame.crowdToggle.click()")
     wait("!inspectGame.audio()")
+    run("inspectGame.crowdToggle.click()")
+    wait("inspectGame.audio()")
     assert run("""() => {
       const {draw,models,grass,nets,netBase}=inspectGame;
       startMatch();
@@ -80,6 +80,15 @@ with sync_playwright() as pw:
       if(renderer.shadowMap.enabled)return false;
       ofQuality.value='normal';ofQuality.dispatchEvent(new Event('change'));
       if(!renderer.shadowMap.enabled)return false;
+      const wasPaused=paused,wasKickoff=kickoffSide;
+      paused=false;kickoffSide=null;
+      ofQuality.value='auto';ofQuality.dispatchEvent(new Event('change'));
+      for(let i=1;i<=92;i++)inspectGame.samplePlay(i*16);
+      if(!renderer.shadowMap.enabled)return false;
+      for(let i=1;i<=92;i++)inspectGame.samplePlay(1500+i*55);
+      if(renderer.shadowMap.enabled||renderer.getPixelRatio()>1)return false;
+      ofQuality.value='normal';ofQuality.dispatchEvent(new Event('change'));
+      paused=wasPaused;kickoffSide=wasKickoff;
       restartMode='corner';draw(t+300);if(Math.abs(camera.position.y-3.6*pitchRatio)>.01)return false;
       startMatchPenalty({side:'away',victim:20});draw(t+330);if(Math.abs(camera.position.y-2.1*pitchRatio)>.01)return false;
       restartMode=null;startThrow('home',50,97);draw(restartSupply.startedAt+1);

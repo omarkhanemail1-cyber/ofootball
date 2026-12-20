@@ -123,13 +123,14 @@ function guide(){
  for(const row of [
   ['Action','Xbox','PlayStation','Switch*','Keys'],
   ['Pass / switch','A','Cross','B','J / Q'],['Shoot / tackle','B','Circle','A','K / Space'],
-  ['Through ball','X','Square','Y','L'],['Sprint','RT','R2','ZR','Shift'],['Pause','Menu','Options','+','Pause button']
+  ['Skill','Y','Triangle','X','E'],['Through ball','X','Square','Y','L'],['Sprint','RT','R2','ZR','Shift'],['Pause','Menu','Options','+','Pause button']
  ]){
   const tr=add(table,'tr');row.forEach(value=>add(tr,row[0]==='Action'?'th':'td',value));
  }
  add(body,'p','Move with the left stick, direction pad or arrow keys. On touchscreens, drag the left stick and use the action buttons on the right. Pair a mobile gamepad, then press any button.');
  add(body,'p','* Standard browser mapping by physical position. Switch labels can vary with the adapter. Test your layout before playing.');
  button(body,'Test my device',()=>reveal('deviceTest','Device test'));
+ button(body,'Measure match performance',()=>reveal('matchCheck','Match performance test'));
  button(body,'Live controller input',()=>reveal(null,'Controller guide'));
  button(body,'Try a drill',()=>train(guide));
 }
@@ -244,9 +245,11 @@ function gameSettings(){
   const row=add(box,'label',name);row.className='gamePref';
   const slider=add(row,'input'),value=add(row,'output');
   Object.assign(slider,{type:'range',min:0,max:100,value:levels[name]});
+  if(name==='Crowd'&&crowdMuted)slider.value=0;
   slider.setAttribute('aria-label',name+' volume');
   value.textContent=slider.value+'%';
   slider.oninput=()=>{
+   if(name==='Crowd'){crowdMuted=false;save('crowdMuted','0')}
    levels[name]=Number(slider.value);value.textContent=slider.value+'%';
    save('volume.'+name,slider.value);applyMix();
   };
@@ -258,6 +261,7 @@ function gameSettings(){
 function applySettings(){
  for(const id of ['ofWeather','ofStadium','ofQuality']){
   const source=$(id),value=read('match27.'+id);
+  if(id==='ofQuality'&&!value&&matchMedia('(any-pointer:coarse)').matches)source.value='auto';
   if(value&&Array.from(source.options).some(o=>o.value===value))source.value=value;
   source.dispatchEvent(new Event('change'));
  }
@@ -300,9 +304,16 @@ for(const name of Object.keys(levels)){
  if(saved!==null&&Number.isFinite(+saved))levels[name]=Math.max(0,Math.min(100,+saved));
 }
 const channels=new Map();
+let crowdMuted=read('crowdMuted')==='1';
+window.addEventListener('of-toggle-crowd',()=>{
+ crowdMuted=levels.Crowd>0&&!crowdMuted;
+ if(!levels.Crowd){levels.Crowd=70;save('volume.Crowd','70')}
+ save('crowdMuted',crowdMuted?'1':'0');applyMix();updateCrowd();
+});
 function applyMix(){
+ window.dispatchEvent(new CustomEvent('of-crowd-state',{detail:!crowdMuted&&levels.Crowd>0}));
  for(const [name,node] of channels){
-  const silent=document.hidden||(name!=='Commentary'&&!effects);
+  const silent=document.hidden||(name==='Crowd'&&crowdMuted)||(name!=='Commentary'&&!effects);
   node.gain.value=silent?0:levels[name]/100;
  }
 }
@@ -313,10 +324,11 @@ function channel(name){
  }
  return channels.get(name);
 }
+applyMix();
 let stands,ambience;
 function updateCrowd(){
  const live=context?.state==='running'&&match.classList.contains('active')&&
-  !document.hidden&&effects&&levels.Crowd>0&&!training&&!paused&&seconds<matchDuration;
+  !document.hidden&&effects&&!crowdMuted&&levels.Crowd>0&&!training&&!paused&&seconds<matchDuration;
  if(!live){if(stands){stands.stop();stands=null}return}
  if(!stands){
   if(!ambience){

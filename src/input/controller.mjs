@@ -11,6 +11,7 @@ export function controllerKeys(pad, defending) {
   if (pressed(0)) keys.add(defending?'q':'j');
   if (pressed(1)) keys.add(defending?' ':'k');
   if (pressed(2)) keys.add(defending?' ':'l');
+  if (pressed(3) && !defending) keys.add('e');
   if (pressed(7)) keys.add('Shift');
   return keys;
 }
