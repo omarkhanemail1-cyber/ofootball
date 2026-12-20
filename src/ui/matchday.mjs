@@ -205,5 +205,6 @@ window.addEventListener('of-result',({detail:r})=>{
 import {stadiumBuilder} from './stadium-builder.mjs';
 stadiumBuilder({section,add,button,read,save});
 
-import {deviceCheck} from './device-check.mjs';
+import {deviceCheck,matchCheck} from './device-check.mjs?v=27';
+matchCheck({section,add,button});
 deviceCheck({section,add,button});

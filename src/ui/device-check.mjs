@@ -42,3 +42,66 @@ export function deviceCheck({section,add,button}){
  };
  window.addEventListener('blur',()=>pointers.clear());
 }
+
+// Deliberately opt-in. Keep aggregate values only, in this tab.
+export function matchCheck({section,add,button}){
+ const panel=section(5,'Match performance test');
+ panel.id='matchCheck';
+ add(panel,'p','Arm before kick-off, then play a full match. Change orientation and interrupt a gesture to test recovery. Results stay in this tab. Frame timing measures browser callbacks. Battery readings depend on device support and charging.');
+ const report=add(panel,'output');
+ report.style.whiteSpace='pre-line';
+ let armed=false,sample=null,handle=0,battery=null;
+ const arm=button(panel,'Measure next match',()=>{
+  if(sample||armed)return;
+  armed=true;arm.disabled=true;
+  report.textContent='Waiting for kick-off';
+  navigator.getBattery?.().then(b=>{battery=b}).catch(()=>{});
+ });
+ function stop(label){
+  cancelAnimationFrame(handle);
+  const s=sample;
+  if(s){
+   const power=battery&&s.level!=null?Math.round(s.level*100)+'% → '+Math.round(battery.level*100)+'%'+(battery.charging||s.charging?' · charging detected':''):'unavailable';
+   report.textContent=[
+    label+' · '+Math.round(s.elapsed/1000)+' active seconds',
+    (s.elapsed?Math.round(1000*s.frames/s.elapsed):0)+' FPS · '+s.slow+' frames over 50 ms',
+    'Touch presses '+s.touches+' · Cancelled '+s.cancelled+' · Rotations '+s.rotations,
+    'Battery '+power
+   ].join('\n');
+  }else report.textContent=label;
+  armed=false;arm.disabled=false;sample=null;
+ }
+ button(panel,'Stop measurement',()=>stop('Stopped'));
+ function frame(time){
+  if(!sample)return;
+  if(!document.getElementById('match').classList.contains('active'))return stop('Left match');
+  if(seconds>=matchDuration)return stop('Full time');
+  if(paused||document.hidden||kickoffSide)sample.last=null;
+  else{
+   if(sample.last!=null){
+    const dt=time-sample.last;
+    sample.frames++;sample.elapsed+=dt;if(dt>50)sample.slow++;
+   }
+   sample.last=time;
+  }
+  handle=requestAnimationFrame(frame);
+ }
+ window.addEventListener('of-reset',()=>{
+  if(sample)return stop('Restarted');
+  if(!armed)return;
+  sample={touches:0,cancelled:0,rotations:0,elapsed:0,frames:0,slow:0,
+    landscape:innerWidth>innerHeight,level:battery?.level,charging:battery?.charging};
+  report.textContent='Measuring match';
+  handle=requestAnimationFrame(frame);
+ });
+ window.addEventListener('of-result',()=>{if(sample)stop('Full time')});
+ document.addEventListener('visibilitychange',()=>{if(sample)sample.last=null});
+ window.addEventListener('resize',()=>{
+  if(sample&&sample.landscape!==(innerWidth>innerHeight)){
+   sample.landscape=innerWidth>innerHeight;sample.rotations++;
+  }
+ });
+ for(const type of ['pointerdown','pointercancel'])document.getElementById('match').addEventListener(type,e=>{
+  if(sample&&e.pointerType==='touch')sample[type==='pointerdown'?'touches':'cancelled']++;
+ },true);
+}
