@@ -154,3 +154,7 @@ Browser checks in tests/cinema.py, tests/matchday27.py and tests/studio27.py cov
 ## Stadium mixer
 
 Added persistent voice, crowd and effects levels, a crowd loop that responds to attacking play and immediate effects mute. Routed foul whistles through the mixer and unified the Big Five jackpot with the economy module.
+
+## Squad coverage and mobile display
+
+Added 44 clubs and nine national selections, updated Cameroon and replaced fallback World Cup squads with published tournament listings. Added a top face button skill move, adaptive graphics, frame-time reporting and a fullscreen fix for already-expanded mobile browsers. Unified 3D crowd sound with the game mixer.

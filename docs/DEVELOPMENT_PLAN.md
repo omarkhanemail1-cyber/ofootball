@@ -767,6 +767,8 @@ All 50 items have code or scoped checks. See STATUS.md for implementation limits
 
 ## Day 27 — Dec 20 (49 items)
 
+Coverage update for earlier items E80, E294 and E295. All 48 World Cup selections now use tournament shirt numbers. Added 44 club selections and nine new African national teams, plus refreshed Cameroon. The national teams use tournament snapshots. Official shirts, current registrations across older leagues and commercial marks remain open. See STATUS.md for the remaining scope and evidence.
+
 ### Batch 1
 
 - [x] M66: Country selection

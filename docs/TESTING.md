@@ -64,3 +64,11 @@ Serve port 8081 and install the db22 test dependencies as above. Run node tests/
 For E203, sign in with two consenting test accounts on GitHub Pages. Pair using a one-time code. In Refresh friends open Pro Clubs · Friends World Cup. Invite, accept, refresh and host. On the second device refresh and join. Test arrow movement and slash for a pass. Complete all eight games with knockout victories and check that both devices see the same history after reloading. The captain must keep the game open. A polling delay is expected.
 
 For physical testing, open Settings & Support, Match performance test, Measure next match. Play a full match on a phone and iPad using touch. Rotate and interrupt a gesture. Return to the panel to review the frame timing and touch counts. Battery level may be unavailable. The feature keeps only aggregate information in the tab. No device results are transmitted.
+
+## Squad and display regression
+
+Use `python tests/squads.py`, `python tests/pitch_view.py`, `python tests/studio27.py` and `python tests/mix.py` with localhost port 8081. The first two and mixer also accept a public base URL. Use `python tests/after_trailer.py SUITE` for football26, day20_render, day21, session2, measure, touch and cloud_account. This helper bypasses the profile screen only in the test context.
+
+The game reads committed snapshots offline. To refresh, run `python tools/squad_snapshot.py /tmp/football-rosters` with a fresh scratch directory. Review the competition editions, team order and palettes before committing. If the source order changes, reconcile colors before accepting the update. The roster test compares the game with the data file. It does not attest to current registrations.
+
+For physical testing use Controls → Test my device and Controls → Measure match performance. Test all ten inputs, including the upper face button for Skill. Test gesture cancellation, orientation changes, fullscreen exit, a full touch match and the battery report on actual devices. The browser may withhold battery information.
