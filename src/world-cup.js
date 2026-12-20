@@ -15,7 +15,31 @@ function rank(a,b){const x=cup.table[a],y=cup.table[b];return y.pts-x.pts||(y.gf
 function begin(c){cup={team:c,day:0,stage:-1,table:Object.fromEntries(countries.map(t=>[t,{p:0,gf:0,ga:0,pts:0}])),history:[],brackets:[],done:false,playing:false};render();}
 function fixture(){if(cup.stage<0){const g=groups.find(g=>g.includes(cup.team));return schedule[cup.day].map(([a,b])=>[g[a],g[b]]).find(p=>p.includes(cup.team));}return cup.brackets[cup.stage].find(p=>p.teams.includes(cup.team))?.teams;}
 function qualify(){const ranked=groups.map(g=>g.slice().sort(rank)),thirds=ranked.map(g=>g[2]).sort(rank).slice(0,8),seeds=[...ranked.map(g=>g[0]),...ranked.map(g=>g[1]),...thirds];const pairs=[];for(let i=0;i<16;i++){let j=31-i;const same=(a,b)=>groups.some(g=>g.includes(a)&&g.includes(b));if(same(seeds[i],seeds[j])){for(let k=16;k<j;k++)if(!same(seeds[i],seeds[k])){[seeds[j],seeds[k]]=[seeds[k],seeds[j]];break;}}pairs.push({teams:[seeds[i],seeds[j]]});}cup.brackets.push(pairs);cup.stage=0;if(!seeds.includes(cup.team)){cup.done=true;cup.history.push('Eliminated in group stage.');}}
-function resolve(p,g){p.score=g;p.winner=g[0]>g[1]?p.teams[0]:g[1]>g[0]?p.teams[1]:p.teams[Math.random()<.5?0:1];if(g[0]===g[1])p.tie='Simulated penalty shootout';}
+function resolve(p,g){
+ p.score=g.slice();
+ if(g[0]===g[1]){
+  // Two simulated 15-minute halves. Normal match rewards stay unchanged.
+  for(let half=0;half<2;half++)for(let side=0;side<2;side++){
+   if(Math.random()<.19)p.score[side]++;
+  }
+  p.tie='Simulated extra time';
+ }
+ if(p.score[0]!==p.score[1]){
+  p.winner=p.teams[Number(p.score[1]>p.score[0])];return;
+ }
+ const pens=[0,0];
+ for(let round=0;round<5;round++){
+  for(let i=0;i<2;i++){
+   pens[i]+=Number(Math.random()<.76);
+   if(pens[0]>pens[1]+5-round-i||pens[1]>pens[0]+4-round)break;
+  }
+  if(Math.abs(pens[0]-pens[1])>4-round)break;
+ }
+ // Sample the decisive sudden-death pair directly, skipping tied pairs.
+ if(pens[0]===pens[1])pens[Math.random()<.5?0:1]++;
+ p.tie+=' · penalties '+pens.join(' – ');
+ p.winner=p.teams[Number(pens[1]>pens[0])];
+}
 function render(){const el=document.getElementById('cupContent');el.replaceChildren();const add=(tag,t,parent=el)=>{const n=document.createElement(tag);n.textContent=t;parent.append(n);return n};const btn=(t,fn)=>{const b=add('button',t);b.onclick=fn;return b};if(!cup){
  const draw=add('details','');add('summary','Custom World Cup draw',draw);
  add('p','Swap two countries or shuffle all 48. Select your team below to begin.',draw);
@@ -41,11 +65,16 @@ function render(){const el=document.getElementById('cupContent');el.replaceChild
  add('p','Choose one of 48 countries. Top two in each group and eight best third-place teams qualify.');groups.forEach((g,i)=>{const d=add('details','');d.open=true;add('summary','Group '+String.fromCharCode(65+i),d);g.forEach(c=>{const b=add('button',c,d);b.onclick=()=>begin(c);});});return;}
 add('h2',cup.team+' · '+(cup.done?'Tournament complete':cup.stage<0?'Group match '+(cup.day+1):rounds[cup.stage]));
 for(const [i,g] of groups.entries()){const d=add('details','');d.open=g.includes(cup.team);add('summary','Group '+String.fromCharCode(65+i),d);const table=add('table','',d);const row=vals=>{const tr=add('tr','',table);vals.forEach(v=>add('td',String(v),tr));};row(['Team','P','GD','Pts']);g.slice().sort(rank).forEach(t=>{const x=cup.table[t];row([t,x.p,x.gf-x.ga,x.pts]);});}
+if(cup.stage>=0){
+ const thirds=groups.map(group=>group.slice().sort(rank)[2]).sort(rank);
+ const extra=add('details','');add('summary','Third-place ranking · Top eight qualify',extra);
+ thirds.forEach((t,i)=>add('p',(i+1)+'. '+t+' · '+cup.table[t].pts+' pts · '+(i<8?'Qualified':'Out'),extra));
+}
 cup.brackets.forEach((pairs,i)=>{const d=add('details','');d.open=i===cup.stage;add('summary',rounds[i],d);pairs.forEach(p=>add('p',p.teams[0]+' '+(p.score?p.score.join(' – '):'vs')+' '+p.teams[1]+(p.winner?' · '+p.winner+' advances':'')+(p.tie?' · '+p.tie:''),d));});
 cup.history.forEach(r=>add('p',r));if(cup.done){btn('New tournament',()=>{cup=null;render()});return;}const f=fixture();if(f)btn('Choose lineup & play vs '+f.find(t=>t!==cup.team),()=>{homeClub=cup.team;awayClub=f.find(t=>t!==cup.team);document.getElementById('ofRandomOpponent').hidden=true;setupKits();show('kits');next.hidden=false;cup.playing=true;});btn('Abandon tournament',()=>{cup=null;next.hidden=true;render()});}
 next.onclick=()=>{if(!cup?.playing)return;if(seconds<matchDuration){say('Finish the full match before recording the result.');return;}const g=[...score],f=fixture();if(!f||homeClub!==cup.team||!f.includes(awayClub))return;cup.history.push(homeClub+' '+g.join(' – ')+' '+awayClub);
 if(cup.stage<0){for(const group of groups)for(const [i,j] of schedule[cup.day]){const a=group[i],b=group[j];record(a,b,a===cup.team?g:b===cup.team?[g[1],g[0]]:simulate(a,b));}cup.day++;if(cup.day===3)qualify();}
-else{const pairs=cup.brackets[cup.stage],p=pairs.find(p=>p.teams.includes(cup.team));if(g[0]===g[1]){cup.history.push('Knockout draw — replay your fixture to decide the winner.');}else{resolve(p,p.teams[0]===cup.team?g:[g[1],g[0]]);for(const q of pairs)if(q!==p&&!q.winner)resolve(q,simulate(...q.teams));if(p.winner!==cup.team){cup.done=true;cup.history.push('Eliminated in '+rounds[cup.stage]);}else if(cup.stage===4){cup.done=true;cup.history.push('🏆 WORLD CUP CHAMPIONS!');window.dispatchEvent(new Event('of-cup-win'));}else{const winners=pairs.map(q=>q.winner),nextPairs=[];for(let i=0;i<winners.length;i+=2)nextPairs.push({teams:winners.slice(i,i+2)});cup.brackets.push(nextPairs);cup.stage++;}}}
+else{const pairs=cup.brackets[cup.stage],p=pairs.find(p=>p.teams.includes(cup.team));{resolve(p,p.teams[0]===cup.team?g:[g[1],g[0]]);if(p.tie)cup.history.push(p.teams.join(' vs ')+' · '+p.score.join(' – ')+' · '+p.tie);for(const q of pairs)if(q!==p&&!q.winner)resolve(q,simulate(...q.teams));if(p.winner!==cup.team){cup.done=true;cup.history.push('Eliminated in '+rounds[cup.stage]);}else if(cup.stage===4){cup.done=true;cup.history.push('🏆 WORLD CUP CHAMPIONS!');window.dispatchEvent(new Event('of-cup-win'));}else{const winners=pairs.map(q=>q.winner),nextPairs=[];for(let i=0;i<winners.length;i+=2)nextPairs.push({teams:winners.slice(i,i+2)});cup.brackets.push(nextPairs);cup.stage++;}}}
 cup.playing=false;next.hidden=true;show('cup');render();};
 const originalShow=show;show=function(id){if(id==='leagues'){if(cup)cup.playing=false;next.hidden=true;document.getElementById('ofRandomOpponent').hidden=false;}originalShow(id);};
 })();
@@ -66,7 +95,7 @@ function sim(x,y){const d=Math.max(-.2,Math.min(.2,((Number(clubStrength(x))||75
 function nextOpponent(){const f=round<0?fixtures[day]?.find(p=>p.includes(team)):brackets[round]?.find(p=>p.teams.includes(team))?.teams;opponent=f?.find(t=>t!==team)||null;}
 function pairs(a){return Array.from({length:a.length/2},(_,i)=>({teams:[a[i],a[a.length-1-i]]}));}
 function resolve(p,g){p.score=g;p.winner=g[0]>g[1]?p.teams[0]:g[1]>g[0]?p.teams[1]:p.teams[Math.random()<.5?0:1];}
-function advance(){const ps=brackets[round];if(ps.some(p=>!p.winner))return;const winners=ps.map(p=>p.winner);if(round===4){finished=true;history.push("Champion: "+winners[0]);return;}round++;brackets[round]=pairs(round===1?[...seeds.slice(0,8),...winners]:winners);if(!brackets[round].some(p=>p.teams.includes(team))){finished=true;history.push("Eliminated");return;}nextOpponent();}
+function advance(){const ps=brackets[round];if(ps.some(p=>!p.winner))return;const winners=ps.map(p=>p.winner);if(round===4){finished=true;history.push("Champion: "+winners[0]);if(winners[0]===team)window.dispatchEvent(new CustomEvent('of-champion',{detail:team}));return;}round++;brackets[round]=pairs(round===1?[...seeds.slice(0,8),...winners]:winners);if(!brackets[round].some(p=>p.teams.includes(team))){finished=true;history.push("Eliminated");return;}nextOpponent();}
 function leagueResult(){for(const [x,y] of fixtures[day])record(x,y,x===team?[...score]:y===team?[score[1],score[0]]:sim(x,y));day++;if(day<8){nextOpponent();return;}seeds=rank();if(seeds.indexOf(team)>=24){finished=true;history.push("Eliminated in league phase");return;}round=0;brackets[0]=pairs(seeds.slice(8,24));if(seeds.indexOf(team)<8){for(const p of brackets[0])resolve(p,sim(...p.teams));advance();}else nextOpponent();}
 function render(){panel.replaceChildren();const add=(tag,t,parent=panel)=>{const e=document.createElement(tag);e.textContent=t;parent.append(e);return e};const button=(t,fn)=>{const b=add("button",t);b.onclick=fn;return b};add("h1","Champions League");button("Home",()=>show("home"));if(!team){add("p","36 clubs · eight league matches · top eight advance directly");clubs.forEach(c=>button(c,()=>{begin(c);render()}));return;}add("h2",team+" · "+(finished?"Tournament complete":round<0?"League match "+(day+1)+" / 8":names[round]));history.forEach(h=>add("p",h));const t=add("table","");const row=v=>{const tr=add("tr","",t);v.forEach(x=>add("td",String(x),tr));return tr;};row(["#","Club","P","W","D","L","GD","Pts"]);rank().forEach((c,i)=>{const x=table[c],tr=row([i+1,c,x.p,x.w,x.d,x.l,x.gf-x.ga,x.pts]);tr.style.color=i<8?"#8df0a0":i<24?"#f5d779":"#ff9292";if(c===team)tr.style.fontWeight="bold";});brackets.forEach((ps,i)=>{add("h3",names[i]);ps.forEach(p=>add("p",p.teams.join(p.score?" "+p.score.join(" – ")+" ":" vs ")+(p.winner?" · "+p.winner+" advances":"")));});if(!finished&&opponent){add("p",team+" vs "+opponent);button("Choose kits and lineup",()=>{homeClub=team;awayClub=opponent;league=Object.keys(LEAGUES).find(l=>LEAGUES[l].includes(team))||"";setupKits();playing=true;finish.hidden=false;show("kits")});}button("New tournament",()=>{team=null;playing=false;finish.hidden=true;render()});}
 entry.onclick=()=>{show("championsCup");render()};

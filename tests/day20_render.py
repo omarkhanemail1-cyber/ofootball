@@ -67,7 +67,7 @@ with sync_playwright() as pw:
       const t=performance.now()+5000;
       ofWeather.value='rain';ofStadium.value='night';ofStadium.dispatchEvent(new Event('change'));
       draw(t);
-      if(!particles.visible||scene.background.getHex()!==0||scene.scale.x*105!==120||teamShelters.length!==2)return false;
+      if(!particles.visible||scene.background.getHex()!==0||Math.abs(scene.scale.x*105-132)>.001||teamShelters.length!==2)return false;
       ofWeather.value='clear';ofStadium.value='classic';ofStadium.dispatchEvent(new Event('change'));
       zoomInput.value=1;zoomInput.oninput();draw(t+60);const high=camera.position.y;
       zoomInput.value=40;zoomInput.oninput();moveBall(85,52);draw(t+120);

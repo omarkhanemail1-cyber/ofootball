@@ -13,9 +13,9 @@ with sync_playwright() as pw:
         page.evaluate("ofWelcome.style.display='none';show('home')")
         page.get_by_text('Switch 3D / classic',exact=True).evaluate('b=>b.click()')
         if width<height:
-            assert page.locator("#ofRotateGate").is_visible()
+            assert page.locator("#ofRotateGate").count()==0
             page.set_viewport_size({"width":height,"height":width})
-            page.locator("#ofRotateGate").wait_for(state="hidden")
+            page.locator("#centrePlay").wait_for(state="visible")
         page.locator('[data-category="3"]').tap()
         page.locator('#universe > summary').tap()
         page.locator('#universe input[value="Barcelona"]').tap()

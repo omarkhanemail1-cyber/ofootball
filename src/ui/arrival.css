@@ -1,0 +1,19 @@
+body.arriving{overflow:hidden;background:#071623!important}
+body.arriving>:is(main,header,#ofWelcome){visibility:hidden!important;pointer-events:none}
+#arrival,#ofWelcome:not([hidden]){position:fixed;inset:0;z-index:100000;background:linear-gradient(95deg,#02111bf5,#06192b99 49%,#06192b11 100%),#081827 url('../../assets/matchday/star.webp') 64% center/cover;overflow:auto;color:#fff}
+#arrival{display:flex;align-items:safe center;box-sizing:border-box;padding:clamp(18px,5vw,82px) max(6vw,env(safe-area-inset-left))}
+#arrival article{max-width:435px;width:100%}
+#arrival [hidden]{display:none!important}
+#arrival h1,#arrival label[for=nickname]{display:block;font-size:clamp(28px,5vw,61px);line-height:1.03;font-weight:850;letter-spacing:-.045em;margin:16px 0 25px;overflow-wrap:anywhere}
+#arrival button,#arrival input{width:100%;font:650 16px system-ui;padding:13px 15px;border:1px solid #7291a7;background:#112c41e8;color:white;border-radius:10px;margin:5px 0}
+#arrival button.primary{color:#06141f;background:#bbff52;border-color:transparent}
+#arrival button:disabled{opacity:.72;cursor:not-allowed}
+#arrival p{color:#caddec;line-height:1.45;font-size:14px}
+#arrival form label{display:block;width:100%}
+#arrival .pencil{display:flex;align-items:center;gap:12px;color:#baff54}
+.arrivalBrand{letter-spacing:.1em;font-size:22px;font-weight:950}
+.arrivalBrand span{color:#baff54}
+#ofWelcome:not([hidden]){z-index:9999;background-image:linear-gradient(#041224ba,#031018ed),url('../../assets/matchday/night.webp');background-position:center}
+#ofWelcome article{margin:auto}
+@media(max-width:650px){#arrival article{padding:20px;background:#031523d9;border-radius:18px}}
+@media(max-height:500px){#arrival{padding-block:12px}#arrival h1{font-size:30px;margin:8px 0}#arrival button{padding:9px 12px}#arrival article{max-width:380px}}

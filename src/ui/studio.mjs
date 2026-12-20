@@ -146,6 +146,9 @@ export function classicHub({section,button,add,read,save,names}){
   add(market,'p','Coach desk · Sell for the listed price in the original currency, or trade toward the player selected above. Only purchases with a saved receipt qualify.');
   const outgoing=add(market,'select');
   outgoing.setAttribute('aria-label','Outgoing legend');
+  const quote=add(market,'p');
+  quote.id='tradeQuote';
+  quote.setAttribute('aria-live','polite');
   function transfer(trade){
     try{
       const updated=release(day16Records,outgoing.value,trade?player.value:null);
@@ -176,8 +179,20 @@ export function classicHub({section,button,add,read,save,names}){
     for(const l of legends)if(r.signings.includes(l.id)&&r.receipts?.[l.id])outgoing.add(new Option(l.name+' · '+r.receipts[l.id],l.id));
     if([...outgoing.options].some(o=>o.value===prior))outgoing.value=prior;
     sell.disabled=swap.disabled=!outgoing.value;
+    const held=legends.find(l=>l.id===outgoing.value);
+    if(!held)quote.textContent='Sign a legend first to see your trade credit. Only players with a purchase receipt qualify.';
+    else{
+      const currency=r.receipts[held.id],credit=transferPrice(held.rating)[currency],difference=prices[currency]-credit;
+      const amount=n=>Math.abs(n).toLocaleString()+' O-'+currency;
+      const invalid=r.signings.includes(p.id);
+      swap.disabled=invalid||difference>r[currency];
+      quote.textContent=held.name+' · Sale value '+amount(credit)+' · '+(invalid?'Choose a player you do not own.':
+        p.name+' · '+(difference===0?'Even trade':difference>0?'You pay '+amount(difference):'You receive '+amount(difference))+
+        (swap.disabled?' · Short by '+amount(difference-r[currency]):' · Balance after trade '+amount(r[currency]-difference)));
+    }
     exhibition.disabled=!legends.some(p=>r.signings.includes(p.id));
   }
   player.onchange=()=>{notice.textContent='';refresh();};
+  outgoing.onchange=refresh;
   window.addEventListener('of-wallet',refresh);refresh();
 }

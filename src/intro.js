@@ -12,7 +12,7 @@ function render(){overlay.hidden=false;$('ofArt').innerHTML=logo;$('ofExtra').in
 if(step===-2){$('ofTitle').textContent='O-FOOTBALL';$('ofText').textContent='Your club. Your game.'}
 else if(step===-1){$('ofTitle').textContent='PLAYER SETUP';$('ofText').textContent='Choose your age and device. This is local setup, not identity verification.';$('ofExtra').innerHTML='<select id="ofAge"><option value="">Select age</option>'+Array.from({length:100},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('')+'</select> <select id="ofDevice">'+['PC / Laptop','Mac','Phone','Tablet / iPad','PlayStation controller','Xbox controller','Switch controller'].map(x=>`<option>${x}</option>`).join('')+'</select>';$('ofAge').value=age;$('ofDevice').value=device;}
 else{ $('ofTitle').textContent=slides[step][0];$('ofText').textContent=slides[step][1];}}
-$('ofNext').onclick=()=>{if(step===-1){age=$('ofAge').value;device=$('ofDevice').value;if(!age){$('ofText').textContent='Please choose your age.';return}}if(step===5)close();else{step++;render()}};
+$('ofNext').onclick=()=>{if(step===-1){age=$('ofAge').value;device=$('ofDevice').value;if(!age){$('ofText').textContent='Please choose your age.';return}}if(step===5){close();window.dispatchEvent(new Event("of-welcome-complete"))}else{step++;render()}};
 $('ofBack').onclick=()=>{step=Math.max(-2,step-1);render()};$('ofSkip').onclick=close;
 const home=document.querySelector('#home .actions');const replay=document.createElement('button');replay.textContent='Replay introduction';replay.onclick=()=>{step=0;render()};home.append(replay);
 const mute=document.createElement('button');mute.textContent='Button sounds: On';mute.onclick=()=>{enabled=!enabled;mute.textContent='Button sounds: '+(enabled?'On':'Off')};home.append(mute);

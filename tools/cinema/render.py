@@ -10,10 +10,10 @@ with sync_playwright() as p:
  page.goto('http://localhost:8081/tools/cinema/stage.html?w='+sys.argv[3])
  page.wait_for_function("!!window.take",timeout=12000)
  start=time.monotonic()
- for kind in ['intro','ad']:
+ for kind in (['cup'] if mode=='cup' else ['intro','ad']):
   if mode not in [kind,'all','preview'] and not (mode in ('brand','goal') and kind=='ad'):continue
   if mode=='preview':times=[1,4,7.4,8.2,9.5,10.4,14] if kind=='intro' else [2,6,10.5,12.5,14.5,16.3,17.2,19,23,25,26.3,27,27.5,29,31,34.2,35.8,38.6]
-  else:times=[n/24 for n in range(24*(15 if kind=='intro' else 40))]
+  else:times=[n/24 for n in range(24*(5 if kind=='cup' else 15 if kind=='intro' else 40))]
   for i,t in enumerate(times):
    if mode=='brand' and 4<=t<37:continue
    if mode=='goal' and not 26<=t<28.72:continue

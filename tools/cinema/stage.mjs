@@ -177,7 +177,18 @@ function player(i,x,z,yaw,pose='idle',phase=0,k=0){
   const shoulder=at(.515,s*.218);
   let elbow=shoulder.clone().add(V(-.067-.244*sw*speed,-.273+.1*speed,s*.09));
   let wrist=elbow.clone().add(V(.12+.111*speed,-.212+.217*speed,s*.012));
-  if(cheer||dive||ref&&s===1){
+  if(pose==='lift'){
+   elbow=shoulder.clone().add(V(.26*cos(k),.26*sin(k),s*.10));
+   wrist=elbow.clone().add(V(.235*cos(k+.24),.235*sin(k+.24),-s*.125));
+   if(s===1){
+    const center=wrist.clone();center.z=0;
+    part(1,center,.16,.23,.16,0xffbe2f);
+    part(0,center.clone().add(V(0,.128,0)),.181,.113,.181,0xffe785);
+    part(1,center.clone().add(V(0,-.19,0)),.048,.18,.048,0xffc035);
+    part(1,center.clone().add(V(0,-.29,0)),.114,.068,.114,0x132244);
+    part(1,center.clone().add(V(0,-.255,0)),.11,.025,.11,0xffc045);
+   }
+  }else if(cheer||dive||ref&&s===1){
    elbow=shoulder.clone().add(V(.034,.21,s*.20));
    wrist=elbow.clone().add(V(.035,.25,s*(.09+.08*sin(phase))));
    if(dive && s<0){
@@ -236,10 +247,19 @@ function spread(time,front=0){
 }
 function walkout(t){
  kick(0,.113,0,0);
- if(t<3){
+ if(t<1){
   cam([-48+t*4,17-2*t,21-t*2],[5,4,0],61-t*3);
+ }else if(t<4){
+  const phase=(t-1)/3;
+  for(let i=0;i<22;i++){
+   const side=i<11?-1:1;
+   player(i===11?21:i,side*(1.1+i%11*1.04),0,PI/2,'idle',t*1.5+i);
+  }
+  ball.visible=false;
+  cam([-3+6*phase,2.05+phase,16.5+2*phase],[0,1.25,0],48);
+  return;
  }else if(t<7){
-  const q=t-3;
+  const q=(t-4)*4/3;
   for(let i=0;i<22;i++){
    const back=i%11,z=-42.2+q*2.28-back*1.32;
    if(z< -46)continue;
@@ -343,7 +363,16 @@ function paint(kind,t){
   crowd.position.y=(t>27?.21:.06)*sin(8*t);
   for(const batch of batches)batch.count=0;
   shadows.forEach(m=>m.visible=false);ball.visible=true;ripple(-1);
-  if(!ad)walkout(t);
+  if(kind==='cup'){
+   const q=ease((t-.65)/1.1);
+   ball.visible=false;
+   player(0,0,0,PI/2,'lift',t,1.41*q-.22+.035*sin(t*5));
+   for(let i=1;i<11;i++){
+    const sign=i%2?-1:1,n=Math.ceil(i/2);
+    player(i,sign*(.8*n),-.22*n,PI/2+sign*.24,t>.8?'cheer':'idle',6*t+i);
+   }
+   cam([1.3-.5*t,1.16+.16*t,4.9+.33*t],[0,1.33+.17*q,0],32);
+  }else if(!ad)walkout(t);
   else if(t<10){
    walkout(0);cam([-49+5*b,26-2.83*b,23-3*b],[14,5.3-b*.83,0],65-b*3.1,-.034)
   }else rush(t);
@@ -351,7 +380,7 @@ function paint(kind,t){
   R.render(S,C);ctx.drawImage(R.domElement,0,0,1280,720);
   const vignette=ctx.createRadialGradient(640,350,180,640,350,760);
   vignette.addColorStop(0,'#00152900');vignette.addColorStop(1,'#0109179c');ctx.fillStyle=vignette;ctx.fillRect(0,0,1280,720);
-  if(!ad&&t>3&&t<7){ctx.globalAlpha=ease(t-3)*ease(7-t);ctx.drawImage(logo,48,44,130,76);ctx.globalAlpha=1}
+  if(kind==="intro"&&t>3&&t<7){ctx.globalAlpha=ease(t-3)*ease(7-t);ctx.drawImage(logo,48,44,130,76);ctx.globalAlpha=1}
   if(ad&&t>=18&&t<33){
    ctx.fillStyle='#04141ef0';ctx.fillRect(54,64,287,58);ctx.fillStyle='#b4ff41';ctx.fillRect(54,64,6,58);
    text('90 + '+Math.floor(1+(t-18)/7)+'′',116,101,23);

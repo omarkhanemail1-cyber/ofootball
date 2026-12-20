@@ -1,0 +1,86 @@
+#home .of-feature{background:linear-gradient(95deg,#02101ef7,#05182912 87%),url('../../assets/matchday/star.webp') center/cover!important;isolation:isolate}
+#home .of-feature::before,#home .of-feature::after,#home .of-feature .of-mark{display:none!important}
+#home .of-feature-copy{z-index:2;position:relative;max-width:100%}
+#home .of-feature-copy h1{font-size:clamp(34px,5vw,76px)!important;letter-spacing:-.055em;margin:8px 0}
+#home #centrePlay{font:bold clamp(20px,2vw,32px) system-ui;min-width:65%;border:0;color:#031927;background:#bcfa55;padding:14px 25px;border-radius:9px}
+#home .of-event{background:linear-gradient(140deg,#163452,#072037)!important}
+#home .of-event span{display:none}
+#home .of-pair button{background:#142c43!important;color:white}
+#centreNav{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 20px}
+#centreNav button,#centrePanel button{font:650 14px system-ui;border:1px solid #375069;color:#f2f7ff;background:#112438;padding:11px 14px;border-radius:8px}
+#centreNav button{flex:1 0 auto}
+#centreNav button:first-child,#centrePanel button:hover,#centreNav button:hover{color:#beff5c;border-color:#87cb44}
+#centrePanel{margin:auto;width:min(760px,94vw);max-height:93dvh;box-sizing:border-box;padding:0 20px 16px;background:#091929;color:white;border:1px solid #466479;border-radius:18px;overflow:auto;text-align:left}
+#centrePanel::backdrop{background:#000c}
+#centrePanel button{margin:4px}
+#centrePanel p,#centrePanel output{display:block;line-height:1.5;color:#d0deef;margin:10px 0}
+#centrePanel table{width:100%;text-align:left;font-size:clamp(11px,2.3vw,15px);border-collapse:collapse}
+#centrePanel td,#centrePanel th{border-bottom:1px solid #375069;padding:7px 3px;white-space:normal}
+#centrePanel canvas{width:100%;display:block;touch-action:none;border-radius:10px}
+#centrePanel input,#centrePanel select{max-width:100%;margin:5px;padding:6px}
+.centreTop{position:sticky;top:0;background:#091929;display:flex;justify-content:space-between;align-items:center;z-index:1}
+.centreTop h2{font:700 22px system-ui;margin:13px 0}
+#coachFeed{height:clamp(110px,30dvh,275px);overflow:auto;padding:14px 20px;background:#122b41;border-radius:14px}
+#coachFeed strong,#tradeQuote{color:#bcfa55}
+#legendMarket, #family26{scroll-margin-top:55px}
+@media(max-height:500px){
+ #centrePanel{max-height:98dvh;padding:0 10px 4px}
+ #centrePanel canvas{width:auto;height:min(49dvh,36vw);max-width:100%;margin:auto}
+ #centrePanel p,#centrePanel output{font-size:12px;margin:3px}
+ #centrePanel button{padding:6px 10px}
+ .centreTop h2{font-size:17px;margin:3px}
+}
+@media(max-width:480px){#centrePanel{padding:0 10px 10px}#centrePanel th{overflow-wrap:anywhere}}
+html.matchLocked,html.matchLocked body{overflow:hidden;overscroll-behavior:none}
+html body #match.active.ofPseudoFullscreen{position:fixed!important;top:0!important;left:0!important;inset:0!important;margin:0!important;padding:0!important;height:var(--screenH,100dvh)!important;width:var(--screenW,100dvw)!important;max-height:none!important;max-width:none!important;display:block!important;border:0!important;border-radius:0!important;box-sizing:border-box}
+#match.ofPseudoFullscreen > :not(#field,#ofPauseTools,#matchExitFull,.ofTouchControls,#ofGoal,#ofHalf,#ofResult,#ofBigCountdown,#ofMajorKeys,#ofMiniPause,#ofFinalReport,#ofHalfInterval,#replayEditor){display:none!important}
+#match.ofPseudoFullscreen > #field{position:absolute!important;inset:0!important;min-height:0!important;max-height:none!important;margin:0!important;aspect-ratio:auto!important;box-sizing:border-box;outline:none!important;border:0!important;border-radius:0!important}
+#match.ofPseudoFullscreen > #ofPauseTools:not([hidden]){position:absolute;z-index:103;bottom:44px;right:12px}
+#match:is(.ofPseudoFullscreen,:fullscreen,:-webkit-full-screen) #matchExitFull{top:calc(env(safe-area-inset-top) + 6px)!important;right:calc(env(safe-area-inset-right) + 6px)!important;width:38px;height:38px}
+#match:is(.ofPseudoFullscreen,:fullscreen,:-webkit-full-screen) #ofMiniPause{bottom:calc(env(safe-area-inset-bottom) + 6px);right:calc(env(safe-area-inset-right) + 6px)}
+body.of-dark-home:has(#home.active){background:radial-gradient(ellipse at 62% 0,#16384c,#081522 46%,#050e17 82%)!important}
+body.of-dark-home:has(#home.active)>header{background:#07131f!important;border-color:#264256}
+body.of-dark-home #home .of-side button{color:#ecf5fc;background:#142b40;border:1px solid #345065}
+body.of-dark-home #home .of-tiles>button{border:1px solid #375169!important}
+body.of-dark-home #home .of-dashboard button:hover{box-shadow:inset 0 0 0 2px #bbf15f}
+#home .home-top span{letter-spacing:.12em}
+#home .of-feature-copy h1{line-height:1.1}
+#centreNav button:focus-visible,#centrePanel button:focus-visible{outline:3px solid #b5ff53}
+body:has(#home.active) #home .of-side button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px}
+#home .of-side svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#ofWelcome{overflow:auto;max-height:100dvh}
+@media(orientation:portrait){
+ body:has(#home.active)>header{padding:10px;gap:6px;flex-wrap:wrap}
+ body:has(#home.active)>header .logo{font-size:21px}
+ body:has(#home.active)>header .of-wallet{order:3;width:100%;justify-content:center}
+ body:has(#home.active) main{padding:12px}
+ #home .of-dashboard{display:flex;flex-direction:column;gap:12px}
+ #home .of-feature{order:-1;min-height:235px}
+ #home .of-side{flex-direction:row}
+ #centreNav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #centreNav button{padding:9px 4px;font-size:13px}
+ #match.active #field{height:clamp(285px,55dvh,600px)}
+ #match #ofTouchOverlay #ofStick{left:3%}
+ #match #ofTouchOverlay #ofTouchActions{right:3%}
+}
+@media(max-height:490px){
+ #ofWelcome{place-items:start center;padding:10px max(12px,env(safe-area-inset-left))}
+ #ofWelcome #ofArt svg{height:54px;width:74px}
+ #ofWelcome h1{margin:6px 0;font-size:24px}
+ #ofWelcome p{margin:6px 0}
+ #ofWelcome .actions{margin:6px auto}
+}
+#home .of-category-grid button>span:first-child{display:none}
+body.of-dark-home #home .of-category-grid button{background:#12263a!important;color:white;border:1px solid #314455;border-left:3px solid #98d948}
+#home .of-category-grid button[aria-expanded=true]{box-shadow:inset 0 0 0 2px #bbf15f}
+#match #field #liveStrip{position:absolute;top:max(9px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));background:#06182df2;color:white;border-left:4px solid #baff4a;font:750 clamp(11px,1.3vw,16px) system-ui;font-variant-numeric:tabular-nums;white-space:pre;z-index:45;pointer-events:none;padding:7px 10px;border-radius:4px;box-shadow:0 4px 16px #0005}
+#ofTouchOverlay #ofSkill22{width:clamp(39px,6vw,48px)!important;height:clamp(39px,6vw,48px)!important;min-height:0;min-width:0;font-size:12px;bottom:7%!important}
+#gameSettings{font-size:19px;min-height:54px;padding:12px 32px;background:#b5f754;color:#071829;margin:6px 0 18px}
+#centrePanel .gamePref{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #304563;padding:9px 0}
+#preparedKickoff{padding:clamp(12px,3vw,40px);border-radius:18px;background:linear-gradient(100deg,#041020f5,#09162597),url('../../assets/matchday/night.webp') center/cover}
+#preparedKickoff .card{background:#07172bd6}
+#match[data-stadium=night] #field{filter:brightness(1.03) saturate(.9)}
+#match #field canvas[data-stadium]{filter:brightness(.89) saturate(.91)}
+#match[data-stadium=night] #field canvas[data-stadium]{filter:brightness(.99) saturate(.95)}
+#match #ofMajorKeys{top:auto;bottom:9px}
+#match #matchExitFull{z-index:110}

@@ -30,7 +30,7 @@ with sync_playwright() as pw:
     assert run("""() => {
       const original=chase,wall=[];
       try{
-        chase=(i,x,y)=>{if(Math.abs(x-77.625)<.01)wall.push(y)};
+        chase=(i,x,y)=>{if(Math.abs(x-(70+9.15/1.32))<.01)wall.push(y)};
         startMatchFreeKick({side:'home',victim:9,x:70,y:50});restartFrame(performance.now(),.02);
         if(new Set(wall).size!==3)return false;
       }finally{chase=original}

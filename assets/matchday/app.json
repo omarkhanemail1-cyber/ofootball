@@ -1,0 +1,10 @@
+{
+ "name": "O FOOTBALL",
+ "short_name": "O FOOTBALL",
+ "start_url": "../../",
+ "scope": "../../",
+ "display": "fullscreen",
+ "orientation": "landscape",
+ "background_color": "#07131f",
+ "theme_color": "#07131f"
+}

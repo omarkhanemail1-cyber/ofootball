@@ -113,7 +113,11 @@ for kind,duration in [('intro',15),('ad',40)]:
             hit(3.17+i*.415,.11 if i<10 else .23,True)
         hit(8.61,.26,True)
         whistle(13.68,.66,.126,.09)
-        voice(7,3.28)
+        # Original three-second ceremonial fanfare, over the two lineups.
+        for j,(root,third,fifth) in enumerate([(50,54,57),(55,59,62),(57,61,64),(50,57,66)]):
+            for k,pitch in enumerate([root-12,root,third,fifth]):
+                note(1+j*.75,pitch,.75,.076,(k-1.5)*.32)
+        voice(7,4.17)
         voice(8,10.67)
     mix = np.tanh(mix*1.47)*.934
     mix[-2400:] *= np.linspace(1,0,2400)[:,None]
