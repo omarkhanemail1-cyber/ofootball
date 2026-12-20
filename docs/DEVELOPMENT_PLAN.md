@@ -395,7 +395,7 @@ All 50 items have code or scoped checks. See STATUS.md for implementation limits
 
 ## Day 23 — Dec 16 (50 items)
 
-44 of 50 passed scoped checks. See [release evidence and remaining work](DAYS23-26.md).
+45 of 50 passed scoped checks. See [release evidence and remaining work](DAYS23-26.md).
 
 ### Batch 1
 
@@ -458,7 +458,7 @@ All 50 items have code or scoped checks. See STATUS.md for implementation limits
 - [x] E245: Auto-play settings toggle per later request
 - [ ] E260: Licensed historical assets
 - [x] E275: Rain
-- [ ] E290: Private multiplayer
+- [x] E290: Private multiplayer
 
 ### Batch 10
 
@@ -488,7 +488,7 @@ All 50 items have code or scoped checks. See STATUS.md for implementation limits
 
 ## Day 24 — Dec 17 (50 items)
 
-48 of 50 passed scoped checks. See [release evidence and remaining work](DAYS23-26.md).
+49 of 50 passed scoped checks. See [release evidence and remaining work](DAYS23-26.md).
 
 ### Batch 1
 
@@ -507,7 +507,7 @@ All 50 items have code or scoped checks. See STATUS.md for implementation limits
 ### Batch 3
 
 - [x] E246: Player of Tournament
-- [ ] E261: Cloudflare deployment verification
+- [x] E261: Cloudflare deployment verification
 - [x] E276: Snow
 - [x] E291: Split screen
 
@@ -581,7 +581,7 @@ All 50 items have code or scoped checks. See STATUS.md for implementation limits
 
 ## Day 25 — Dec 18 (50 items)
 
-44 of 50 passed scoped checks. See [release evidence and remaining work](DAYS23-26.md).
+45 of 50 passed scoped checks. See [release evidence and remaining work](DAYS23-26.md).
 
 ### Batch 1
 
@@ -663,7 +663,7 @@ All 50 items have code or scoped checks. See STATUS.md for implementation limits
 ### Batch 12
 
 - [x] E190: Report
-- [ ] E205: Pro Clubs
+- [x] E205: Pro Clubs
 - [x] E220: Football Universe custom clubs
 - [x] E235: Gap finding
 

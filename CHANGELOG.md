@@ -136,3 +136,7 @@ Verified Windows keyboard controls in Chrome and added two-way private preset de
 - Added seasons, cups, awards, local survival and career progression, configurable bindings, coach transfers, commentary, co-op and watch mode.
 - Updated keeper interception, physical contact, sprint recovery, animated substitutions, formant-based goal chants and persistent favourites.
 - Deployed Supabase mute, block and reporting for private friend challenges. See docs/DAYS23-26.md for scope and remaining checks.
+
+## Private club follow-up
+
+Added the Cloudflare Pages mirror, invitation-only two-player clubs, live remote runner controls, persistent cup history and an opt-in match timing and touch check. GitHub Pages remains the primary game site.

@@ -56,3 +56,11 @@ done
 ```
 
 Use fresh browser contexts. The keeper matrix is deterministic. The optional argument to celebration26.py is a screenshot destination. football26.py accepts a public game URL. Avoid the optional --proxy flag outside the isolated proxy environment. For private challenges use two consenting test accounts and a disposable group. Verify joining and completing all three fixtures, score comparison, mute, block, and re-invitation after unblocking. Use an isolated test project for reports. Use real phones and an iPad to check rotation, control overlap, match completion and sustained performance. See DAYS23-26.md for the precise open list.
+
+## Private clubs and handsets
+
+Serve port 8081 and install the db22 test dependencies as above. Run node tests/db22/check.mjs, python tests/paired.py, python tests/measure.py and python tests/cloud_account.py. The paired test runs PostgreSQL in memory and invokes the production club panel from two Chromium contexts. The measurement test advances the clock for automation.
+
+For E203, sign in with two consenting test accounts on GitHub Pages. Pair using a one-time code. In Refresh friends open Pro Clubs · Friends World Cup. Invite, accept, refresh and host. On the second device refresh and join. Test arrow movement and slash for a pass. Complete all eight games with knockout victories and check that both devices see the same history after reloading. The captain must keep the game open. A polling delay is expected.
+
+For physical testing, open Settings & Support, Match performance test, Measure next match. Play a full match on a phone and iPad using touch. Rotate and interrupt a gesture. Return to the panel to review the frame timing and touch counts. Battery level may be unavailable. The feature keeps only aggregate information in the tab. No device results are transmitted.

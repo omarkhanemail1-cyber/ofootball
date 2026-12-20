@@ -148,3 +148,5 @@ Day 22 implementation choices — invitation-only asynchronous fixture compariso
 - Test local Pro Clubs with a second runner and pass request before network play. Preserve the separate no-reward exhibition option.
 - Use recorded original payment currencies for coach sales and trades. Leave legacy purchases without receipts untouched.
 - Keep seasonal trophies cosmetic and avoid membership or currency rewards from self-reported friend scores.
+
+- Follow-up to Days 23–26 · Keep friend co-op unranked and pair-scoped. Use the second player tactical map for low-bandwidth input and keep match diagnostics on the player's device.

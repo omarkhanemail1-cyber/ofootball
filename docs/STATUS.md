@@ -180,3 +180,9 @@ All 50 checklist items were addressed. Checkmarks indicate scoped tests. Live us
 183 of the 200 scheduled entries passed scoped checks. The 17 open items and the test boundaries are listed in [the release audit](DAYS23-26.md). Day totals are 44, 48, 44 and 47. Keep earlier provider and hardware carryovers separate.
 
 GitHub Pages run [50538511843](https://github.com/omarkhanemail1-cyber/ofootball/actions/runs/50538511843) deployed 5651f8d. Certificate-validated downloads matched all 16 changed runtime files byte for byte. The public football26.py smoke test used an isolated Chromium context with certificate errors ignored for the workspace proxy. The public roster, lineup, season, survival, awards, reload, custom club, chemistry and guest checks passed. The test used local browser state without signing in. The Node suite passed 38 tests. The Day 26 private fixture migration is active in Supabase.
+
+## Follow-up · Private clubs and Cloudflare
+
+186/200 scoped checks passed. E261, E290 and E205 now pass at prototype scope. E203 remains open for two real accounts. See DAYS23-26.md for the 14 outstanding checks. The Cloudflare mirror passed football26.py, including the reload checks. The club database migration is deployed. Verified RLS, anonymous function denial, authenticated function access and no authenticated direct reads. Two Chromium contexts passed the local SQL-backed club test. No production player accounts were created or used.
+
+GitHub Pages run 50654290143 deployed 7c9d2a5. The public index, club-live, device-check and matchday files on both hosts matched the repository byte for byte. All 38 Node tests passed.

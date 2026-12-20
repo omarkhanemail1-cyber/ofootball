@@ -98,3 +98,9 @@ f5c1094 and 2dbe243 integrate E207 in src/ui/{birthday,matchday}.mjs, update inp
 Read DAYS23-26.md before the next session. The checklist still has 17 open items across these four days. See TESTING.md for checks. The 5651f8d runtime was deployed to Pages. The release adds circuit.mjs in src/competitions and src/ui, broadcast.mjs for local co-op and audio, and rosters26.js before game.js. Preserve script order and bump browser cache versions when changing the modules. Local slot ofCircuit26 holds new competition data and is outside the cloud restore scope.
 
 Migration 20261219000000_day26.sql is already applied. Never rerun it on the live project. Replay the Day 22 and Day 26 migrations in order only on fresh test databases. Reports are private and require manual review. Keep the friend challenges unranked and the real-time features gated on the Day 27–29 prerequisites. The connected Cloudflare account had no projects or Workers. Do not assume a Cloudflare deployment exists.
+
+## Private clubs and mirror follow-up
+
+This supersedes the earlier note about Cloudflare availability. GitHub Pages is canonical. The ofootball-matchday Pages project serves a restricted public mirror using cloudflare/pages.mjs as _worker.js with an empty manifest and main branch. GitHub game changes flow through automatically. Re-upload the worker only for routing changes. Never forward private headers, cookies or the full URL. Authentication redirects still target GitHub Pages.
+
+The live database has 20261219000100_clubs.sql. Apply the three migrations in chronological order only on a new database. The authenticated of_club26 RPC permits numeric positions and controls between consenting pair members. Mute or block prevents room access. Shared cup results trust the captain, so retain the exhibition flag and keep rewards and ranking disabled. Run the separate production acceptance steps before checking E203. The club test uses PGlite and two browser contexts.
