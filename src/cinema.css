@@ -1,0 +1,33 @@
+#ofCinema {
+ position:fixed; inset:0; margin:auto; width:100vw; height:100dvh;
+ max-width:none; max-height:none; padding:0; border:0; color:white;
+ background:#030a11; box-sizing:border-box; overflow:auto;
+}
+#ofCinema[open] {display:grid;grid-template-rows:auto minmax(90px,1fr) 3px auto}
+#ofCinema::backdrop {background:black}
+#ofCinema header,#ofCinema footer {
+ position:static; display:flex; flex-wrap:wrap; justify-content:center; align-items:center;
+ gap:clamp(4px,1vw,16px); padding:8px; background:#071723; font-size:13px
+}
+#ofCinema strong {letter-spacing:.13em;color:#b7ff45}
+#ofCinema .picture {position:relative;min-height:0}
+#ofCinema video {position:absolute; inset:0; width:100%;height:100%;object-fit:contain}
+#ofCinema video::cue {color:white;background:rgba(0,8,18,.86)}
+#ofCinema output:not(:empty) {position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:12px 20px;background:#05121ef5;border-radius:12px;text-align:center}
+#ofCinema progress {width:100%;height:3px;accent-color:#b7ff45;border:0}
+#ofCinema button {margin:0;min-height:38px;padding:6px 12px;font-size:14px;border-radius:9px;color:white;background:#173146;border:1px solid #34536b}
+#ofCinema button:is(:hover,.exit,[aria-pressed=true]) {color:#04201a;background:#b7ff45}
+#ofCinema :focus-visible {outline:2px solid white;outline-offset:2px}
+#ofCinema input {width:clamp(50px,16vw,170px);accent-color:#b7ff45;padding:0;margin:0}
+#filmTime {font-variant-numeric:tabular-nums}
+@media(max-width:560px) {
+ #ofCinema strong{display:none}
+ #ofCinema button{padding:5px 7px;font-size:12px}
+}
+@media(max-height:430px) {
+ #ofCinema header,#ofCinema footer{padding:2px}
+ #ofCinema button{min-height:32px}
+}
+#filmBar {display:flex;justify-content:center;gap:8px;margin:10px 0;flex-wrap:wrap}
+#filmBar button {font-size:13px;letter-spacing:.02em;padding:9px 14px;border:1px solid #52676d;color:white;background:#0a1c2c;border-radius:24px}
+#filmBar button:hover {border-color:#b7ff45;color:#b7ff45}

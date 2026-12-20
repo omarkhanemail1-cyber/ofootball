@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>O FOOTBALL</title>
+<link rel="stylesheet" href="src/cinema.css">
 <style>
 :root{--bg:#07120f;--panel:#10231d;--panel2:#17352a;--lime:#b7ff45;--muted:#a9c0b4;--white:#f4fff8;--red:#ff5c69}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#24523d 0,#07120f 55%);color:var(--white);font-family:Inter,system-ui,Arial,sans-serif}
@@ -200,4 +201,4 @@ function renderPrice(){const p=transferPrice(Number(select.value));output.textCo
 select.addEventListener('change',renderPrice);renderPrice();panel.lastElementChild.textContent='Match reward schedule: win '+matchReward('win')+', draw '+matchReward('draw')+', loss '+matchReward('loss')+' O-Coins. Completed matches earn local O-Coins in Personal records.';
 document.getElementById('home').append(panel);
 </script>
-<script type="module" src="src/ui/matchday.mjs?v=27b"></script><script type="module" src="src/ui/day21.mjs?v=26h"></script><script type="module" src="src/ui/season.mjs"></script><script type="module" src="src/ui/circuit.mjs?v=26h"></script><script type="module" src="src/ui/broadcast.mjs?v=27"></script></body></html>
+<script type="module" src="src/ui/matchday.mjs?v=27b"></script><script type="module" src="src/ui/day21.mjs?v=26h"></script><script type="module" src="src/ui/season.mjs"></script><script type="module" src="src/ui/circuit.mjs?v=26h"></script><script type="module" src="src/ui/broadcast.mjs?v=27"></script><script src="src/cinema.js"></script></body></html>
