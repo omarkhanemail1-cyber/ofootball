@@ -192,3 +192,5 @@ GitHub Pages run 50654290143 deployed 7c9d2a5. The public index, club-live, devi
 Added separate playable [trailer and walkout](../tools/cinema/README.md) with the supplied cover logo, original 3D action, synthesized scores, effects, generic synthetic commentary and English captions. Use the home previews or the Play button on a prepared fixture. A portrait trailer shortcut is on the rotation prompt.
 
 Local verification passed for 38 Node tests, tests/day22.py, native Chromium film controls, preview and prepared match flow, replay, skip, injected media failure, captions, direct trailer route and desktop and small viewport layouts. The offline verifier confirmed 960 and 360 uniformly spaced video frames at 24 fps, with audio and video tracks starting at zero and ending at 40 and 15 seconds respectively. The brief's camera recording was unavailable. Art is stylized and commentary is synthetic. Physical phones, external hardware and creative signoff remain open. No existing roadmap acceptance counts were changed.
+
+Opening update · 20 December 2026. The trailer now precedes each regular launch. Returning visitors see the slideshow without repeating setup.

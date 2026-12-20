@@ -108,3 +108,5 @@ The live database has 20261219000100_clubs.sql. Apply the three migrations in ch
 ## Match films · 20 December 2026
 
 Read [the build notes](../tools/cinema/README.md). Serve the two MP4s, English VTTs and supplied PNG with the game. Keep the synchronous startMatch API for modes that initialize their own match state. The prepared fixture button alone defers its call until the walkout exits. Do not start a clock in preview mode. Reproduce the UI checks with python tests/cinema.py against port 8081. The mirror worker needs the media paths in cloudflare/pages.mjs when restoring hosting.
+
+Opening update · 20 December 2026. The trailer now precedes each regular launch. Returning visitors see the slideshow without repeating setup.

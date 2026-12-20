@@ -144,3 +144,5 @@ Added the Cloudflare Pages mirror, invitation-only two-player clubs, live remote
 ## 2026-12-20 — O FOOTBALL match films
 - Added the 40-second Feel Every Moment trailer and a separate 15-second kickoff walkout with original 3D action, soundtracks, synthetic commentary and English captions.
 - Added hub previews, standalone film URLs, playback controls, media failure recovery, Cloudflare media forwarding, build tools and browser checks.
+
+Opening update · 20 December 2026. The trailer now precedes each regular launch. Returning visitors see the slideshow without repeating setup.

@@ -14,6 +14,9 @@ with sync_playwright() as pw:
     page.goto(url,wait_until='domcontentloaded')
     page.wait_for_function("document.querySelector('#ofCinema')")
     page.wait_for_load_state('load')
+    page.wait_for_function("document.querySelector('#ofCinema video')?.currentTime>0")
+    page.locator('#ofCinema .exit').click()
+    assert page.locator('#ofWelcome').is_visible()
     run("""window.starts=0;window.originalStart=startMatch;
         startMatch=(...a)=>{starts++;return originalStart(...a)};
         window.film=()=>document.querySelector('#ofCinema video');
@@ -84,5 +87,10 @@ with sync_playwright() as pw:
     check_video(40)
     click('exit')
     assert not errors,errors
+    page.goto(url)
+    page.wait_for_function("document.querySelector('#ofCinema video')?.currentTime>0")
+    run("document.querySelector('#ofCinema video').playbackRate=8")
+    page.wait_for_function('!ofCinema.open')
+    assert run("!ofWelcome.hidden && ofTitle.textContent.includes('WELCOME')")
     print('Trailer, standalone and responsive layouts passed')
     browser.close()

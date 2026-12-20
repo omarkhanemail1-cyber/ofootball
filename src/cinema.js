@@ -6,14 +6,14 @@
  dialog.setAttribute('aria-labelledby','filmTitle');
  document.body.append(dialog);
  let volume = .8, silent = false, captions = true;
- function playFilm(kind, onFinish) {
+ function playFilm(kind, onFinish, opening = false) {
    if (dialog.open) return;
    const ad = kind === 'ad';
    const file = 'assets/cinema/' + kind;
    dialog.innerHTML = `
      <header><strong id="filmTitle">${ad?'FEEL EVERY MOMENT':'THE WALKOUT'}</strong>
        <span id="filmTime"></span>
-       <button class="exit">${onFinish?'Skip to kickoff':ad?'Skip to game':'Close preview'} →</button></header>
+       <button class="exit">${opening?'Skip to introduction':onFinish?'Skip to kickoff':ad?'Skip to game':'Close preview'} →</button></header>
      <div class="picture">
        <video playsinline preload="auto" poster="assets/cinema/orbit.png" aria-labelledby="filmTitle">
          <track kind="captions" label="English" srclang="en" src="${file}.vtt">
@@ -71,6 +71,11 @@
      catch (err) {
        if (done || id !== attempt || err.name === 'AbortError') return;
        if (err.name !== 'NotAllowedError') return unavailable();
+       if (opening && !video.muted) {
+         video.muted = true;
+         get('.sound').textContent = 'Unmute';
+         return resume();
+       }
        clearTimeout(timer);
        status.textContent = 'Press Play to begin';
        get('.toggle').focus();
@@ -131,4 +136,5 @@
  document.querySelector('#preparedKickoff .primary').onclick = () => playFilm('intro', () => startMatch());
  const film = new URLSearchParams(location.search).get('film');
  if (film === 'ad' || film === 'intro') playFilm(film);
+ else playFilm('ad', undefined, true);
 })();

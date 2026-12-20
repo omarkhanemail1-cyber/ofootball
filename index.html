@@ -140,7 +140,7 @@ new MutationObserver(update).observe(home,{childList:true,subtree:true,character
 #ofWelcome[hidden]{display:none}#ofWelcome article{max-width:650px;width:100%}#ofWelcome svg{width:150px;height:150px;animation:ofSpin 1.4s ease-out} @keyframes ofSpin{from{transform:scale(.1) rotate(-180deg)}to{transform:scale(1) rotate(0)}}#ofWelcome h1{font-style:italic}#ofWelcome .actions{justify-content:center}#ofWelcome input,#ofWelcome select{padding:12px;background:#182b36;color:white;border:1px solid #789;border-radius:8px}#ofWelcome .progress{color:#b7ff45;letter-spacing:3px}
 </style>
 <div id="ofWelcome" hidden><article><div id="ofArt"></div><div class="progress" id="ofProgress"></div><h1 id="ofTitle"></h1><p id="ofText"></p><div id="ofExtra"></div><div class="actions"><button id="ofBack">Back</button><button class="primary" id="ofNext">Next</button><button id="ofSkip">Skip</button></div></article></div>
-<script src="src/intro.js?v=20261203-16"></script>
+<script src="src/intro.js?v=opening1"></script>
 
 <script src="src/world-cup.js?v=22"></script>
 <script src="src/home-extras.js?v=26"></script>
@@ -201,4 +201,4 @@ function renderPrice(){const p=transferPrice(Number(select.value));output.textCo
 select.addEventListener('change',renderPrice);renderPrice();panel.lastElementChild.textContent='Match reward schedule: win '+matchReward('win')+', draw '+matchReward('draw')+', loss '+matchReward('loss')+' O-Coins. Completed matches earn local O-Coins in Personal records.';
 document.getElementById('home').append(panel);
 </script>
-<script type="module" src="src/ui/matchday.mjs?v=27b"></script><script type="module" src="src/ui/day21.mjs?v=26h"></script><script type="module" src="src/ui/season.mjs"></script><script type="module" src="src/ui/circuit.mjs?v=26h"></script><script type="module" src="src/ui/broadcast.mjs?v=27"></script><script src="src/cinema.js"></script></body></html>
+<script type="module" src="src/ui/matchday.mjs?v=27b"></script><script type="module" src="src/ui/day21.mjs?v=26h"></script><script type="module" src="src/ui/season.mjs"></script><script type="module" src="src/ui/circuit.mjs?v=26h"></script><script type="module" src="src/ui/broadcast.mjs?v=27"></script><script src="src/cinema.js?v=opening1"></script></body></html>
