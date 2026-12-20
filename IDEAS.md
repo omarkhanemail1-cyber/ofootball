@@ -152,3 +152,7 @@ Day 22 implementation choices — invitation-only asynchronous fixture compariso
 - Follow-up to Days 23–26 · Keep friend co-op unranked and pair-scoped. Use the second player tactical map for low-bandwidth input and keep match diagnostics on the player's device.
 
 - 2026-12-20 · Owner request outside the daily checklist · Match films. Implemented the 40-second campaign spot and 15-second pre-match opening. Review the 3D style and commentary on real devices and compare against the camera reference if supplied.
+
+## Day 27 follow-up
+
+Measure commentary volume against stadium effects on physical phones, iPads and headphones. Replace generated squads only with verified roster data.

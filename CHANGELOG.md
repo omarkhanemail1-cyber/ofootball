@@ -145,4 +145,8 @@ Added the Cloudflare Pages mirror, invitation-only two-player clubs, live remote
 - Added the 40-second Feel Every Moment trailer and a separate 15-second kickoff walkout with original 3D action, soundtracks, synthetic commentary and English captions.
 - Added hub previews, standalone film URLs, playback controls, media failure recovery, Cloudflare media forwarding, build tools and browser checks.
 
-Opening update · 20 December 2026. The trailer now precedes each regular launch. Returning visitors see the slideshow without repeating setup.
+## Day 27 · Match centre and audio
+
+The account screen now precedes the 15-second walkout and slides. The ad is a separate file. Guest nicknames, local activity history and game preferences stay on this device. The match centre includes training, preset chat, rule-based coaching, trade quotes, controller help and settings for light, weather, voice and effects. Keep Google disabled until Supabase reports a configured provider.
+
+Browser checks in tests/cinema.py, tests/matchday27.py and tests/studio27.py cover opening layouts, sound playback, goal entry, history, studio modes and tournament progression using controlled scores. All 48 teams have game squads and palettes. Missing lineups use fictional players. Extra time and shootouts are simulations. The studio referee and career modes use scenarios and season choices. Device emulation does not establish hardware compatibility. Drill sharing remains disabled pending safety approval.

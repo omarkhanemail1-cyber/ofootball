@@ -2,6 +2,19 @@
 (()=>{
 const groups=[["Mexico","South Africa","Korea Republic","Czechia"],["Canada","Switzerland","Qatar","Bosnia and Herzegovina"],["Brazil","Morocco","Scotland","Haiti"],["USA","Australia","Paraguay","Türkiye"],["Germany","Ecuador","Côte d'Ivoire","Curaçao"],["Netherlands","Japan","Sweden","Tunisia"],["Belgium","IR Iran","Egypt","New Zealand"],["Spain","Uruguay","Saudi Arabia","Cabo Verde"],["France","Senegal","Norway","Iraq"],["Argentina","Austria","Algeria","Jordan"],["Portugal","Colombia","Uzbekistan","Congo DR"],["England","Croatia","Ghana","Panama"]];const countries=groups.flat(),originalDraw=groups.map(g=>g.slice());
 
+// Keep supplied squads intact. Give every other entrant a playable local squad.
+const generatedTeams=new Set();
+for(const name of countries){
+ if(nationalSquad(name).length>=11)continue;
+ const roles='GK DF DF DF DF MF MF MF FW FW FW GK DF MF FW DF MF FW'.split(' ');
+ const seed=Array.from(name).reduce((sum,c)=>sum+c.codePointAt(0),0);
+ const first='Ari Kian Luca Remy Ivo Niko Rio Eden Amir Noah Jules Dani Mika Sami Toni Eli Max Leon'.split(' ');
+ const last='Vale Marin Chen Hart Silva Park Noor Diallo Rossi Cruz Costa Bell Khan Cole Kim Shah King Vega Alves Mora Fox'.split(' ');
+ officialClubRows[name]=roles.map((role,i)=>
+  (i+1)+' '+role+' '+first[(seed+i)%first.length]+' '+last[(seed+i*5)%last.length]).join('|');
+ nationalRatings[name]=roles.map((_,i)=>Math.max(60,Math.min(91,rating(name)+(seed+i*3)%7-3-(i>10?4:0))));
+ generatedTeams.add(name);
+}
 let cup=null;
 const panel=document.createElement('section');panel.id='cup';panel.className='screen';panel.innerHTML='<div class="eyebrow">INTERNATIONAL FOOTBALL</div><h1>World Cup</h1><div id="cupContent" class="card"></div>';document.querySelector('main').append(panel);
 document.getElementById('ofCupEntry').onclick=()=>{show('cup');render()};
@@ -63,6 +76,7 @@ function render(){const el=document.getElementById('cupContent');el.replaceChild
  });
  control('Restore original draw',()=>arrange(originalDraw.flat()));
  add('p','Choose one of 48 countries. Top two in each group and eight best third-place teams qualify.');groups.forEach((g,i)=>{const d=add('details','');d.open=true;add('summary','Group '+String.fromCharCode(65+i),d);g.forEach(c=>{const b=add('button',c,d);b.onclick=()=>begin(c);});});return;}
+if(generatedTeams.has(cup.team))add('p','Fictional squad · generated for this tournament');
 add('h2',cup.team+' · '+(cup.done?'Tournament complete':cup.stage<0?'Group match '+(cup.day+1):rounds[cup.stage]));
 for(const [i,g] of groups.entries()){const d=add('details','');d.open=g.includes(cup.team);add('summary','Group '+String.fromCharCode(65+i),d);const table=add('table','',d);const row=vals=>{const tr=add('tr','',table);vals.forEach(v=>add('td',String(v),tr));};row(['Team','P','GD','Pts']);g.slice().sort(rank).forEach(t=>{const x=cup.table[t];row([t,x.p,x.gf-x.ga,x.pts]);});}
 if(cup.stage>=0){

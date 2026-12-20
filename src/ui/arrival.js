@@ -28,6 +28,7 @@
   if(saved)greet(saved);
   else{step('nameStep');username.focus({preventScroll:true})}
  }
+ $('nameBack').onclick=()=>step('accountStep');
  $('localPlay').onclick=profile;
  $('editNickname').onclick=()=>{step('nameStep');username.focus()};
  $('profileForm').onsubmit=e=>{

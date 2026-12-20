@@ -84,3 +84,4 @@ body.of-dark-home #home .of-category-grid button{background:#12263a!important;co
 #match[data-stadium=night] #field canvas[data-stadium]{filter:brightness(.99) saturate(.95)}
 #match #ofMajorKeys{top:auto;bottom:9px}
 #match #matchExitFull{z-index:110}
+#home .matchStar,#ofCategoryArea details.card>summary::before{content:"";display:inline-block;width:1.35em;height:1.35em;vertical-align:middle;margin-right:.5em;border-radius:50%;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%23edf9ff'/%3E%3Cpath fill='%23043969' d='M20 5L24 15L35 17L26 24L29 34L20 28L11 34L14 24L5 17L16 15Z'/%3E%3Ccircle cx='20' cy='20' r='4' fill='%235bf3cc'/%3E%3C/svg%3E")}

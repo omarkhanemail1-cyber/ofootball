@@ -13,6 +13,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),SimpleHTTPRequestHandler) as server, sy
     errors=[]
     page.on('pageerror',lambda error:errors.append(str(error)))
     page.goto('http://127.0.0.1:'+str(server.server_port))
+    page.get_by_text("Switch 3D / classic",exact=True).first.evaluate("b=>b.click()")
     page.evaluate("ofWelcome.style.display='none';startMatch()")
     page.keyboard.press('j')
     assert page.evaluate("kickoffSide==='home'")

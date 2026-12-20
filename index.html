@@ -100,7 +100,7 @@ body:has(#home.active){background:radial-gradient(ellipse at 40% 35%,#ef4238,#a0
    <div class="pencil"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m4 16 12-12 4 4-12 12-5 1zM14 6l4 4"/></svg>
    <input id="nickname" required minlength="2" maxlength="18" autocomplete="off" autocapitalize="off" aria-describedby="nameHint"></div>
    <p id="nameHint" role="status">↑ Type your username. Use a nickname, not your real name. It stays on this device.</p>
-   <button class="primary">Continue</button>
+   <button class="primary">Continue</button><button type="button" id="nameBack">Back</button>
   </form></section>
   <section hidden id="greeting"><h1 id="hello"></h1><button class="primary" id="enterStadium">Enter stadium</button><button id="editNickname">Edit username</button></section>
  </article>
@@ -163,7 +163,7 @@ new MutationObserver(update).observe(home,{childList:true,subtree:true,character
 <div id="ofWelcome" hidden><article><div id="ofArt"></div><div class="progress" id="ofProgress"></div><h1 id="ofTitle"></h1><p id="ofText"></p><div id="ofExtra"></div><div class="actions"><button id="ofBack">Back</button><button class="primary" id="ofNext">Next</button><button id="ofSkip">Skip</button></div></article></div>
 <script src="src/intro.js?v=walkout27"></script>
 
-<script src="src/world-cup.js?v=27"></script>
+<script src="src/world-cup.js?v=28"></script>
 <script src="src/home-extras.js?v=27"></script>
 <script src="src/match-tools.js?v=20261203-16"></script><script src="src/extra-prototypes.js?v=20261214-1"></script><script>
 (()=>{const match=document.getElementById('match'),field=document.getElementById('field');let mode='auto';try{mode=localStorage.getItem('ofTouchMode')||'auto'}catch(e){}
@@ -202,7 +202,7 @@ window.addEventListener('orientationchange',cancelTouch);
 window.screen.orientation?.addEventListener('change',cancelTouch);
 new MutationObserver(()=>{buttons.forEach(x=>{const label=possession==='home'?x.a:x.d;if(x.b.textContent!==label)x.b.textContent=label});if(!match.classList.contains('active')||paused){release();buttons.forEach(x=>x.up())}}).observe(match,{attributes:true,attributeFilter:['class']});document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelTouch()});setInterval(()=>{if(!match.classList.contains('active')||paused){if(pointer!==null||held.size)release();buttons.forEach(x=>x.up());return}buttons.forEach(x=>{const label=possession==='home'?x.a:x.d;if(x.b.textContent!==label)x.b.textContent=label})},100);refresh();
 })();
-</script><script src="src/day2-modes.js?v=22"></script><script src="src/bonus-hub.js?v=20261203-16"></script><script src="src/clean-hub.js?v=22"></script><script src="src/day3.js?v=27"></script><script src="src/stadium3d.js?v=27"></script><style>
+</script><script src="src/day2-modes.js?v=22"></script><script src="src/bonus-hub.js?v=20261203-16"></script><script src="src/clean-hub.js?v=28"></script><script src="src/day3.js?v=27"></script><script src="src/stadium3d.js?v=27"></script><style>
 #match:fullscreen{display:block!important;width:100%;height:100%;padding:0;margin:0;background:#101722;overflow:hidden;position:relative;gap:0}
 #match:fullscreen > :not(.hud):not(#field):not(#ofPauseTools):not(#matchExitFull):not(.ofTouchControls):not(#ofGoal):not(#ofHalf):not(#ofResult):not(#ofBigCountdown):not(#ofMajorKeys):not(#ofMiniPause):not(#ofFinalReport):not(#ofHalfInterval):not(#replayEditor){display:none!important}
 #match:fullscreen > #field{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0;max-height:none!important;aspect-ratio:auto!important;margin:0!important}
@@ -231,4 +231,4 @@ function renderPrice(){const p=transferPrice(Number(select.value));output.textCo
 select.addEventListener('change',renderPrice);renderPrice();panel.lastElementChild.textContent='Match reward schedule: win '+matchReward('win')+', draw '+matchReward('draw')+', loss '+matchReward('loss')+' O-Coins. Completed matches earn local O-Coins in Personal records.';
 document.getElementById('home').append(panel);
 </script>
-<script type="module" src="src/ui/matchday.mjs?v=27c"></script><script type="module" src="src/ui/day21.mjs?v=26h"></script><script type="module" src="src/ui/season.mjs"></script><script type="module" src="src/ui/circuit.mjs?v=26h"></script><script type="module" src="src/ui/broadcast.mjs?v=27"></script><script src="src/cinema.js?v=match27"></script><link rel="stylesheet" href="src/ui/centre.css?v=27"><script type="module" src="src/ui/centre.mjs?v=27b"></script><script defer src="src/ui/arrival.js?v=1"></script></body></html>
+<script type="module" src="src/ui/matchday.mjs?v=27c"></script><script type="module" src="src/ui/day21.mjs?v=26h"></script><script type="module" src="src/ui/season.mjs"></script><script type="module" src="src/ui/circuit.mjs?v=26h"></script><script type="module" src="src/ui/broadcast.mjs?v=27"></script><script src="src/cinema.js?v=match27"></script><link rel="stylesheet" href="src/ui/centre.css?v=28"><script type="module" src="src/ui/centre.mjs?v=27b"></script><script defer src="src/ui/arrival.js?v=2"></script></body></html>

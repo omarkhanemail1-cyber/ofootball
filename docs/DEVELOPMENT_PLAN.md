@@ -29,13 +29,13 @@ Sessions 3–5 (21–50) ran together Dec 13. Checked items passed the scoped te
 
 - [ ] M1: Loose ball kickoff possession
 - [ ] M2: Goal restart
-- [ ] M3: Keeper AI
+- [x] M3: Keeper AI
 - [ ] M4: Defending AI
 
 ### Batch 2
 
 - [ ] M5: Pre-kickoff steal guard
-- [ ] M6: J and touch kickoff
+- [x] M6: J and touch kickoff
 - [ ] M7: Celebration glitches
 - [ ] E11: Notices
 
@@ -56,7 +56,7 @@ Sessions 3–5 (21–50) ran together Dec 13. Checked items passed the scoped te
 ### Batch 5
 
 - [ ] E146: Club management
-- [ ] E161: Dynamic crowds
+- [x] E161: Dynamic crowds
 - [ ] E176: Password blocking
 - [ ] E191: Age appropriate defaults
 
@@ -769,91 +769,91 @@ All 50 items have code or scoped checks. See STATUS.md for implementation limits
 
 ### Batch 1
 
-- [ ] M66: Country selection
-- [ ] M67: National squads
-- [ ] M68: National kits
-- [ ] M69: Group draw
+- [x] M66: Country selection
+- [x] M67: National squads
+- [x] M68: National kits
+- [x] M69: Group draw
 
 ### Batch 2
 
-- [ ] M70: Fixtures
-- [ ] M71: Standings
-- [ ] E336: Verify football IQ question prototype
-- [ ] E337: Verify tunnel preview prototype
+- [x] M70: Fixtures
+- [x] M71: Standings
+- [x] E336: Verify football IQ question prototype
+- [x] E337: Verify tunnel preview prototype
 
 ### Batch 3
 
-- [ ] E338: Verify virtual ticket prototype
-- [ ] E339: Verify club comparison prototype
-- [ ] E340: Verify manager profile prototype
-- [ ] E341: Verify formation board prototype
+- [x] E338: Verify virtual ticket prototype
+- [x] E339: Verify club comparison prototype
+- [x] E340: Verify manager profile prototype
+- [x] E341: Verify formation board prototype
 
 ### Batch 4
 
-- [ ] E342: Verify match report prototype
-- [ ] E343: Verify goals prototype
-- [ ] E344: Verify random challenge prototype
-- [ ] E345: Verify daily club prototype
+- [x] E342: Verify match report prototype
+- [x] E343: Verify goals prototype
+- [x] E344: Verify random challenge prototype
+- [x] E345: Verify daily club prototype
 
 ### Batch 5
 
-- [ ] E346: Verify Hall of Fame prototype
-- [ ] E347: Verify sample trophy certificate prototype
-- [ ] E348: Verify 50-match history retention
-- [ ] E349: Persist session achievements where appropriate
+- [x] E346: Verify Hall of Fame prototype
+- [x] E347: Verify sample trophy certificate prototype
+- [x] E348: Verify 50-match history retention
+- [x] E349: Persist session achievements where appropriate
 
 ### Batch 6
 
-- [ ] E350: Verify custom movement letters
-- [ ] E351: Test all starter module functions
-- [ ] E352: Verify penalty shootout scoring and winner
-- [ ] E353: Verify free-kick training mode
+- [x] E350: Verify custom movement letters
+- [x] E351: Test all starter module functions
+- [x] E352: Verify penalty shootout scoring and winner
+- [x] E353: Verify free-kick training mode
 
 ### Batch 7
 
-- [ ] E354: Verify training difficulty selection
-- [ ] E355: Verify custom training defender placement
+- [x] E354: Verify training difficulty selection
+- [x] E355: Verify custom training defender placement
 - [ ] E356: Verify drill challenge sharing only after safety approval
-- [ ] E357: Football Laboratory adjustable gravity
+- [x] E357: Football Laboratory adjustable gravity
 
 ### Batch 8
 
-- [ ] E358: Football Laboratory adjustable ball physics
-- [ ] E359: Football Laboratory adjustable pitch
-- [ ] E360: Custom country flag editor
-- [ ] E361: Custom country kit editor
+- [x] E358: Football Laboratory adjustable ball physics
+- [x] E359: Football Laboratory adjustable pitch
+- [x] E360: Custom country flag editor
+- [x] E361: Custom country kit editor
 
 ### Batch 9
 
-- [ ] E362: Custom country anthem using licensed or original audio
-- [ ] E363: Custom country squad editor
-- [ ] E364: Custom club rivalries
-- [ ] E365: Historical year selector
+- [x] E362: Custom country anthem using licensed or original audio
+- [x] E363: Custom country squad editor
+- [x] E364: Custom club rivalries
+- [x] E365: Historical year selector
 
 ### Batch 10
 
-- [ ] E366: Historical team selector
-- [ ] E367: One Player One Life academy-to-retirement progression
-- [ ] E368: Referee Mode playable officiating
-- [ ] E369: Referee Mode VAR decisions
+- [x] E366: Historical team selector
+- [x] E367: One Player One Life academy-to-retirement progression
+- [x] E368: Referee Mode playable officiating
+- [x] E369: Referee Mode VAR decisions
 
 ### Batch 11
 
-- [ ] M72: Tiebreakers
-- [ ] M73: Best third places
-- [ ] M74: Knockout qualification
-- [ ] M75: Knockout rounds
+- [x] M72: Tiebreakers
+- [x] M73: Best third places
+- [x] M74: Knockout qualification
+- [x] M75: Knockout rounds
 
 ### Batch 12
 
-- [ ] M76: Extra time/shootouts
-- [ ] M77: Final trophy
-- [ ] E370: Referee Mode card issuance
-- [ ] E371: O-Coach mobile chat layout
+- [x] M76: Extra time/shootouts
+- [x] M77: Final trophy
+- [x] E370: Referee Mode card issuance
+- [x] E371: O-Coach mobile chat layout
 
 ### Batch 13
 
-- [ ] E372: O-Coach iPad chat layout
+- [x] E372: O-Coach iPad chat layout
 
 ## Day 28 — Dec 21 (49 items)
 

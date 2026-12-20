@@ -193,4 +193,8 @@ Added separate playable [trailer and walkout](../tools/cinema/README.md) with th
 
 Local verification passed for 38 Node tests, tests/day22.py, native Chromium film controls, preview and prepared match flow, replay, skip, injected media failure, captions, direct trailer route and desktop and small viewport layouts. The offline verifier confirmed 960 and 360 uniformly spaced video frames at 24 fps, with audio and video tracks starting at zero and ending at 40 and 15 seconds respectively. The brief's camera recording was unavailable. Art is stylized and commentary is synthetic. Physical phones, external hardware and creative signoff remain open. No existing roadmap acceptance counts were changed.
 
-Opening update · 20 December 2026. The trailer now precedes each regular launch. Returning visitors see the slideshow without repeating setup.
+## Day 27 · Match centre and audio
+
+The account screen now precedes the 15-second walkout and slides. The ad is a separate file. Guest nicknames, local activity history and game preferences stay on this device. The match centre includes training, preset chat, rule-based coaching, trade quotes, controller help and settings for light, weather, voice and effects. Keep Google disabled until Supabase reports a configured provider.
+
+Browser checks in tests/cinema.py, tests/matchday27.py and tests/studio27.py cover opening layouts, sound playback, goal entry, history, studio modes and tournament progression using controlled scores. All 48 teams have game squads and palettes. Missing lineups use fictional players. Extra time and shootouts are simulations. The studio referee and career modes use scenarios and season choices. Device emulation does not establish hardware compatibility. Drill sharing remains disabled pending safety approval.

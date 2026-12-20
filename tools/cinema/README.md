@@ -2,9 +2,9 @@
 
 ## Play or install
 
-Open the game over HTTP(S). Select **Watch trailer · 40s** on the welcome screen or matchday hub. **Preview walkout · 15s** in the hub plays the opening without launching a fixture. A direct link ending in `?film=ad` or `?film=intro` launches the corresponding preview. A browser may require pressing Play to enable sound.
+Choose an account or play locally. Entering the stadium plays the 15-second lineup and walkout once before the slideshow. The original ceremonial music runs from 1 to 4 seconds. The teams wear fixed blue/red and white kits. Use `?film=intro` for a direct preview. The ad is available separately at `assets/cinema/ad.mp4`. Old ad query links now open the account screen.
 
-Choose a fixture and press **PLAY** on Kick Off to use the walkout in a real match. The existing match function runs once on completion, skip, Escape or media failure. The game clock stays stopped while the film is open. Replay rewinds the current film. Restarts, drills and modes that directly create their own match state retain their original start behavior. The cinematic has fixed blue/red and white costumes, independent of the selected clubs and kits.
+Run `python tools/cinema/calls.py` to rebuild the same-origin commentary bank from the nine recorded takes. Game settings control voice and match effects separately. Browser audio starts after interaction.
 
 The repository already includes the following files in their deployment locations.
 
@@ -62,5 +62,3 @@ node voice.mjs
 ```
 
 Review 0.wav through 8.wav, copy approved takes to tools/cinema/voice/ and rerun mixing and encoding. Real-device review should include low bandwidth, iOS hardware volume, commentary delivery, cinematic quality and continuity into both graphics modes.
-
-Opening update. Normal visits show the trailer first. If the browser blocks audible autoplay, the trailer retries muted with captions and an Unmute button. Skipping or finishing reveals the original welcome and device setup for new players, or the introduction slideshow for returning players. Explicit film links still open the selected preview.
