@@ -104,3 +104,7 @@ Migration 20261219000000_day26.sql is already applied. Never rerun it on the liv
 This supersedes the earlier note about Cloudflare availability. GitHub Pages is canonical. The ofootball-matchday Pages project serves a restricted public mirror using cloudflare/pages.mjs as _worker.js with an empty manifest and main branch. GitHub game changes flow through automatically. Re-upload the worker only for routing changes. Never forward private headers, cookies or the full URL. Authentication redirects still target GitHub Pages.
 
 The live database has 20261219000100_clubs.sql. Apply the three migrations in chronological order only on a new database. The authenticated of_club26 RPC permits numeric positions and controls between consenting pair members. Mute or block prevents room access. Shared cup results trust the captain, so retain the exhibition flag and keep rewards and ranking disabled. Run the separate production acceptance steps before checking E203. The club test uses PGlite and two browser contexts.
+
+## Match films · 20 December 2026
+
+Read [the build notes](../tools/cinema/README.md). Serve the two MP4s, English VTTs and supplied PNG with the game. Keep the synchronous startMatch API for modes that initialize their own match state. The prepared fixture button alone defers its call until the walkout exits. Do not start a clock in preview mode. Reproduce the UI checks with python tests/cinema.py against port 8081. The mirror worker needs the media paths in cloudflare/pages.mjs when restoring hosting.

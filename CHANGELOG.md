@@ -140,3 +140,7 @@ Verified Windows keyboard controls in Chrome and added two-way private preset de
 ## Private club follow-up
 
 Added the Cloudflare Pages mirror, invitation-only two-player clubs, live remote runner controls, persistent cup history and an opt-in match timing and touch check. GitHub Pages remains the primary game site.
+
+## 2026-12-20 — O FOOTBALL match films
+- Added the 40-second Feel Every Moment trailer and a separate 15-second kickoff walkout with original 3D action, soundtracks, synthetic commentary and English captions.
+- Added hub previews, standalone film URLs, playback controls, media failure recovery, Cloudflare media forwarding, build tools and browser checks.

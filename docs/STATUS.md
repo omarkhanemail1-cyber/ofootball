@@ -186,3 +186,9 @@ GitHub Pages run [50538511843](https://github.com/omarkhanemail1-cyber/ofootball
 186/200 scoped checks passed. E261, E290 and E205 now pass at prototype scope. E203 remains open for two real accounts. See DAYS23-26.md for the 14 outstanding checks. The Cloudflare mirror passed football26.py, including the reload checks. The club database migration is deployed. Verified RLS, anonymous function denial, authenticated function access and no authenticated direct reads. Two Chromium contexts passed the local SQL-backed club test. No production player accounts were created or used.
 
 GitHub Pages run 50654290143 deployed 7c9d2a5. The public index, club-live, device-check and matchday files on both hosts matched the repository byte for byte. All 38 Node tests passed.
+
+## Match films · 20 December 2026
+
+Added separate playable [trailer and walkout](../tools/cinema/README.md) with the supplied cover logo, original 3D action, synthesized scores, effects, generic synthetic commentary and English captions. Use the home previews or the Play button on a prepared fixture. A portrait trailer shortcut is on the rotation prompt.
+
+Local verification passed for 38 Node tests, tests/day22.py, native Chromium film controls, preview and prepared match flow, replay, skip, injected media failure, captions, direct trailer route and desktop and small viewport layouts. The offline verifier confirmed 960 and 360 uniformly spaced video frames at 24 fps, with audio and video tracks starting at zero and ending at 40 and 15 seconds respectively. The brief's camera recording was unavailable. Art is stylized and commentary is synthetic. Physical phones, external hardware and creative signoff remain open. No existing roadmap acceptance counts were changed.
