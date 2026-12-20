@@ -19,7 +19,14 @@ with ThreadingHTTPServer(('127.0.0.1',0),SimpleHTTPRequestHandler) as server, sy
     page.route('**/api/preset',send)
     page.route('**/api/inbox',lambda route:route.fulfill(json={'text':'Well played!'}) if not sent else route.fulfill(status=403))
     page.goto('http://127.0.0.1:'+str(server.server_port))
-    page.evaluate("""ofWelcome.style.display='none';show('home');
+    page.evaluate("""ofWelcome.style.display='none';show('home')""")
+    page.get_by_role('button',name='Safe chat',exact=True).click()
+    assert page.locator('#centrePanel input,#centrePanel textarea,#centrePanel [contenteditable]').count()==0
+    for phrase in ('Good game!','Nice pass!','Well played!'):
+        page.locator('#centrePanel').get_by_text(phrase,exact=True).click()
+        assert 'Practice teammate' in page.locator('#centrePanel [role=log]').inner_text()
+    assert not sent
+    page.evaluate("""centrePanel.close();
        document.querySelector('[data-category="1"]').click();
        for(const title of ['Sign in and privacy','Football phrases'])
          [...document.querySelectorAll('details')].find(d=>d.firstElementChild.textContent===title).open=true""")

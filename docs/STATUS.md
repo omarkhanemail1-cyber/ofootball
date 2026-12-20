@@ -198,3 +198,13 @@ Local verification passed for 38 Node tests, tests/day22.py, native Chromium fil
 The account screen now precedes the 15-second walkout and slides. The ad is a separate file. Guest nicknames, local activity history and game preferences stay on this device. The match centre includes training, preset chat, rule-based coaching, trade quotes, controller help and settings for light, weather, voice and effects. Keep Google disabled until Supabase reports a configured provider.
 
 Browser checks in tests/cinema.py, tests/matchday27.py and tests/studio27.py cover opening layouts, sound playback, goal entry, history, studio modes and tournament progression using controlled scores. All 48 teams have game squads and palettes. Missing lineups use fictional players. Extra time and shootouts are simulations. The studio referee and career modes use scenarios and season choices. Device emulation does not establish hardware compatibility. Drill sharing remains disabled pending safety approval.
+
+## Stadium audio and Day 19 follow-up
+
+Game settings now save separate commentary, effects and crowd volume levels on this browser. Crowd intensity tracks proximity to goal. Effects mute includes the referee and crowd. Menu sounds, the optional broadcast theme and movie audio have separate controls. The Big Five collection uses the shared jackpot rules.
+
+Serve the repository on port 8081. Run `python tests/mix.py` and `python tests/matchday27.py`. The mixer test also passed on GitHub Pages. The deployed game files matched GitHub on both public hosts. Run legacy browser checks via `python tests/after_trailer.py session1`, replacing session1 with session2, day20_match, day21_extra or phrases as needed. That wrapper skips account setup in disposable profiles.
+
+The session2 run verified six categories, penalty strength, valid away colours, four visible hairstyle variants, 90–94 price tiers, saved Arsenal selections and one reward per result. Kit checks verify rendering only. The five-win fixture test verified the one-time jackpot after reload. All 38 Node tests passed. Local practice has three fixed choices and no text entry. HTTP tests rejected password-like strings and enforced private defaults and consent with test identities. Live two-account play and physical controller and phone checks remain open.
+
+The targeted Session 1 checks passed again. Run `python tests/fixture_clock.py` for the full classic match. Automated keyboard inputs played both halves without editing the score or clock. The test run ended 2–5 with exactly one result event and one recorded match. Scores vary.

@@ -20,45 +20,45 @@ Items remain unchecked until the relevant acceptance checks pass. STATUS.md reco
 | 30 | Dec 23 | 49 |
 
 ## Day 19 — Dec 12 (50 items)
-Session 1 (M1–M7, E11, E26, E41) passed targeted classic browser checks on Dec 13. See STATUS.md for scope. Leave acceptance unchecked pending full gameplay verification.
-Session 2 (E56, E71, E86, E101, E116, E131, E146, E161, E176, E191) has targeted tests in STATUS.md. Online safeguards are isolated pending backend integration. Acceptance remains open.
+Session 1 (M1–M7, E11, E26, E41) passed targeted classic browser checks on Dec 13. See STATUS.md for scope. A full three-minute classic fixture also passed with normal clock progression, halftime and one recorded result.
+Session 2 passed the menu, penalty, palette, appearance, economy and saved lineup checks. E176 and E191 cover local preset-only practice and the tested HTTP service. No free text is enabled. See STATUS.md for production limitations.
 
 Sessions 3–5 (21–50) ran together Dec 13. Checked items passed the scoped tests in STATUS.md. E206 and E266 need hardware. E177 and E192 passed local HTTP policy tests on Day 20. E207 moved into Settings & Support on Dec 14.
 
 ### Batch 1
 
-- [ ] M1: Loose ball kickoff possession
-- [ ] M2: Goal restart
+- [x] M1: Loose ball kickoff possession
+- [x] M2: Goal restart
 - [x] M3: Keeper AI
-- [ ] M4: Defending AI
+- [x] M4: Defending AI
 
 ### Batch 2
 
-- [ ] M5: Pre-kickoff steal guard
+- [x] M5: Pre-kickoff steal guard
 - [x] M6: J and touch kickoff
-- [ ] M7: Celebration glitches
-- [ ] E11: Notices
+- [x] M7: Celebration glitches
+- [x] E11: Notices
 
 ### Batch 3
 
-- [ ] E26: Personal records
-- [ ] E41: Flags
-- [ ] E56: NEW ERA menu prototypes audit
-- [ ] E71: Penalty power
+- [x] E26: Personal records
+- [x] E41: Flags
+- [x] E56: NEW ERA menu prototypes audit
+- [x] E71: Penalty power
 
 ### Batch 4
 
-- [ ] E86: Away kits all teams
-- [ ] E101: Four hairstyles visual test
-- [ ] E116: Economy module integration
-- [ ] E131: Rating 90–94 pricing
+- [x] E86: Away kits all teams
+- [x] E101: Four hairstyles visual test
+- [x] E116: Economy module integration
+- [x] E131: Rating 90–94 pricing
 
 ### Batch 5
 
-- [ ] E146: Club management
+- [x] E146: Club management
 - [x] E161: Dynamic crowds
-- [ ] E176: Password blocking
-- [ ] E191: Age appropriate defaults
+- [x] E176: Password blocking
+- [x] E191: Age appropriate defaults
 
 ### Batch 6
 

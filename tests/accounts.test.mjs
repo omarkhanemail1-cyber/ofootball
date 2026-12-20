@@ -73,7 +73,7 @@ for(const provider of ['google','apple','facebook','instagram'])test(provider+' 
   const session=async()=>await (await request('session',{headers})).json();
   assert.equal((await session()).signedIn,provider);
   const send=body=>request('preset',{method:'POST',headers,body});
-  for(const text of ['123456','+1 555 010 0000','12 Example Street','住所','nice-pass\n55555','１２３４５６'])
+  for(const text of ['password: example','nice-pass\npassword: example','p a s s w o r d','contraseña','كلمة المرور','123456','+1 555 010 0000','12 Example Street','住所','nice-pass\n55555','１２３４５６'])
     assert.equal((await send(text)).status,403);
   blocked=true;assert.equal((await send('nice-pass')).status,403);
   blocked=false;assert.equal((await send('nice-pass')).status,200);
