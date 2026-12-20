@@ -127,6 +127,7 @@
  addButton('#filmBar','Watch trailer · 40s','ad');
  addButton('#filmBar','Preview walkout · 15s','intro');
  addButton('#ofWelcome .actions','Watch trailer · 40s','ad');
+ addButton('#ofRotateGate','Watch trailer · 40s','ad');
  document.querySelector('#preparedKickoff .primary').onclick = () => playFilm('intro', () => startMatch());
  const film = new URLSearchParams(location.search).get('film');
  if (film === 'ad' || film === 'intro') playFilm(film);

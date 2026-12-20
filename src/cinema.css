@@ -31,3 +31,4 @@
 #filmBar {display:flex;justify-content:center;gap:8px;margin:10px 0;flex-wrap:wrap}
 #filmBar button {font-size:13px;letter-spacing:.02em;padding:9px 14px;border:1px solid #52676d;color:white;background:#0a1c2c;border-radius:24px}
 #filmBar button:hover {border-color:#b7ff45;color:#b7ff45}
+body:not(:has(#home.active)) #ofRotateGate button {display:none}
