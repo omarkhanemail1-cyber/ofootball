@@ -120,7 +120,7 @@ function side(offset,dir){
 }
 const audioPanel=panel(5,'Broadcast sound & accessibility','sound26');
 const captions=choice(audioPanel,'Commentary',['Standard','Two commentators']);
-const music=choice(audioPanel,'Audio',['Off','Original theme','Goal chant','Theme and chant']);
+const music=choice(audioPanel,'Audio',['Off','Original theme','Goal chant','Theme and chant','YouTube Mix ↻']);
 add(audioPanel,'p','Original instrumental theme and a two-part stadium refrain. Captions work with audio muted.');
 const label=add($('match'),'p');label.hidden=true;label.setAttribute('aria-live','polite');
 let audio,loop;
@@ -162,8 +162,36 @@ function notes(sequence,chant=false){
   }
  });
 }
+let radio;
+function openMix(){
+ radio=add(document.body,'aside');
+ radio.id='ofMix';
+ radio.style.cssText='position:fixed;top:8px;right:8px;z-index:2147483646;background:#10192c;color:white;padding:6px;border-radius:10px;width:min(356px,94vw);box-sizing:border-box;box-shadow:0 4px 20px #0006';
+ const bar=add(radio,'div');
+ bar.style.cssText='display:flex;align-items:center;justify-content:space-between;margin-bottom:4px';
+ const link=add(bar,'a','↻ Open mix on YouTube');
+ link.href='https://www.youtube.com/watch?v=x0MznxmUBK0&list=RDx0MznxmUBK0&start_radio=1';
+ link.target='_blank';link.rel='noopener';link.style.color='#93edff';
+ const stop=button(bar,'Stop',()=>{
+  music.selectedIndex=0;
+  music.onchange();
+ });
+ stop.style.cssText='width:auto;padding:5px 10px';
+ const frame=add(radio,'iframe');
+ frame.title='O-Football YouTube Mix';
+ frame.allow='autoplay; encrypted-media; picture-in-picture';
+ frame.referrerPolicy='strict-origin-when-cross-origin';
+ frame.style.cssText='display:block;width:100%;height:200px;border:0';
+ frame.src='https://www.youtube.com/embed/x0MznxmUBK0?listType=playlist&list=RDx0MznxmUBK0&loop=1&autoplay=1&playsinline=1';
+}
 music.onchange=async()=>{
  clearInterval(loop);
+ radio?.remove();
+ if(music.selectedIndex===4){
+  openMix();
+  await audio?.suspend();
+  return;
+ }
  if(!music.selectedIndex){await audio?.suspend();return}
  audio??=new AudioContext();await audio.resume();
  const theme=()=>{if(!document.hidden&&music.selectedIndex%2)notes([294,0,370,440,494,440,0,370,330,294,247,0,330,370,247,0])};
@@ -185,7 +213,7 @@ setInterval(()=>{
   else {side(0,false);side(480,true)}
  }
  const key=score.join(',');
- if(prior&&prior!==key&&music.selectedIndex>=2)notes([196,196,247,294,0,294,247,196],true);
+ if(prior&&prior!==key&&[2,3].includes(music.selectedIndex))notes([196,196,247,294,0,294,247,196],true);
  prior=key;
 },66);
 const subs=add($('field'),'div');subs.id='bench26';subs.hidden=true;

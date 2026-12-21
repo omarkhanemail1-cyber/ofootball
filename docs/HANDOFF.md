@@ -136,3 +136,5 @@ The 21 earlier acceptance items still need independent evidence. Physical device
 ## O FOOTBALL · Overhead kick ad
 
 The standalone 40-second spot features a straight dribble, a closing defender who slips and recovers, a pass out wide, the return cross and an overhead goal. A knee slide, folded arms, a shush, fireworks and a typed invitation to ofootball.pages.dev close the film. New synthesized calls use the original commentary voice. See tools/cinema/README.md for the renderer and audio sources. The walkout and account-first game launch stay unchanged.
+
+YouTube radio uses an external iframe in src/ui/broadcast.mjs. Test over HTTP with a referrer, allow www.youtube.com frames, and check playback and repeat manually. Use the direct link if the mix cannot embed. No music files are stored.
