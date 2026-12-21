@@ -21,11 +21,11 @@ with sync_playwright() as pw:
   p.fill('#nickname','Star_10')
   p.click('#profileForm button')
   assert p.inner_text('#hello')=='Hi, Star_10!'
-  if w==844:p.route('**/intro.mp4',lambda route:route.abort())
+  if w==844:p.route('**/intro.mp4*',lambda route:route.abort())
   p.click('#enterStadium')
   if w!=844:
    p.wait_for_function("document.querySelector('#ofCinema video')?.currentTime>.12")
-   assert r("document.querySelector('video').duration===15")
+   assert r("document.querySelector('video').duration===40")
    p.click('#ofCinema .toggle')
    p.click('#ofCinema .sound')
    p.click('#ofCinema .cc')
@@ -41,6 +41,13 @@ with sync_playwright() as pw:
   p.click('#centrePlay')
   assert p.is_visible('#centrePanel canvas')
   p.click('#centrePanel .centreTop button')
+  p.reload()
+  p.click('#localPlay')
+  p.click('#enterStadium')
+  assert r('!ofCinema.open && ofWelcome.hidden')
+  if w==1280:
+   p.goto(url+'?film=intro')
+   assert r('ofCinema.open')
   print('Launch passed',w,flush=True)
   p.close()
  assert not errors,errors

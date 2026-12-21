@@ -16,5 +16,5 @@ $('ofNext').onclick=()=>{if(step===-1){age=$('ofAge').value;device=$('ofDevice')
 $('ofBack').onclick=()=>{step=Math.max(-2,step-1);render()};$('ofSkip').onclick=close;
 const home=document.querySelector('#home .actions');const replay=document.createElement('button');replay.textContent='Replay introduction';replay.onclick=()=>{step=0;render()};home.append(replay);
 const mute=document.createElement('button');mute.textContent='Button sounds: On';mute.onclick=()=>{enabled=!enabled;mute.textContent='Button sounds: '+(enabled?'On':'Off')};home.append(mute);
-let seen=false;try{seen=localStorage.getItem('ofIntroDone')==='1'}catch(e){}if(seen)step=0;render();
+let seen=false;try{seen=localStorage.getItem('ofIntroDone')==='1'}catch(e){}if(!seen)render();
 })();

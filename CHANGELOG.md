@@ -162,3 +162,12 @@ Added 44 clubs and nine national selections, updated Cameroon and replaced fallb
 ## O FOOTBALL · Overhead kick ad
 
 The standalone 40-second spot features a straight dribble, a closing defender who slips and recovers, a pass out wide, the return cross and an overhead goal. A knee slide, folded arms, a shush, fireworks and a typed invitation to ofootball.pages.dev close the film. New synthesized calls use the original commentary voice. See tools/cinema/README.md for the renderer and audio sources. The walkout and account-first game launch stay unchanged.
+
+## Stadium walkout
+
+- Extended the original walkout with a 25-second kickoff, right-wing attack, cutback,
+  shot, keeper dive and celebration. Updated the captions, score and playback clock.
+- Remember the first stadium entry per Supabase player or per guest browser.
+  Direct film previews remain available.
+- Keep OAuth on the originating game host and make configured sign-in buttons
+  available while the Instagram configuration check finishes.

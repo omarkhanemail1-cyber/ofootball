@@ -4,7 +4,7 @@ import {GoTrueClient} from '../../assets/vendor/auth.mjs';
 const base='https://aargjpbariyrboeqalrm.supabase.co';
 // Public browser identifier. Never use a secret or service role key here.
 const apikey='sb_publishable_35eY8cW6f9kv16Qq3fx1vA_Ih2zQBhs';
-const redirectTo='https://omarkhanemail1-cyber.github.io/ofootball/';
+const redirectTo=new URL('./',location.href).href;
 const labels={google:'Google',apple:'Apple',facebook:'Facebook',instagram:'Instagram (professional)'};
 const pending='of.auth.pending',igKey='of.instagram.session';
 
@@ -47,7 +47,24 @@ export async function cloudAccount({panel,status,add,button}){
   }catch{message='Sign-in cancelled or expired. Try again. ';}
  }
 
- function signed(name,ig=false){
+ function signed(name,ig=false,session){
+  if(session?.user?.id){
+   box.introAccount={
+    id:session.user.id,
+    async claim(signal){
+     const {data}=await auth.getSession();
+     if(data.session?.user.id!==session.user.id)throw Error();
+     const response=await fetch(base+'/rest/v1/rpc/of_claim_intro',{
+      method:'POST',headers:{apikey,Authorization:'Bearer '+data.session.access_token,
+       'Content-Type':'application/json'},body:'{}',signal
+     });
+     if(!response.ok)throw Error();
+     const first=await response.json();
+     if(typeof first!=='boolean')throw Error();
+     return first;
+    }
+   };
+  }
   controls.replaceChildren();
   status.textContent='Signed in with '+name;
   note.textContent='This session stays in this tab. Cloud backup is optional for Supabase accounts.';
@@ -60,6 +77,7 @@ export async function cloudAccount({panel,status,add,button}){
    location.reload();
   });
   function expired(){
+   delete box.introAccount;
    status.textContent='Guest mode · Session ended.';
    note.textContent='Reload after your match to sign in again.';
    controls.replaceChildren();
@@ -79,7 +97,7 @@ export async function cloudAccount({panel,status,add,button}){
  const {data}=await auth.getSession();
  if(data.session){
   const {data:{user}}=await auth.getUser();
-  if(user)return signed(labels[user.app_metadata.provider]||'email');
+  if(user)return signed(labels[user.app_metadata.provider]||'email',false,data.session);
  }
  const response=await fetch(base+'/auth/v1/settings',{headers:{apikey},signal:AbortSignal.timeout(9000)});
  if(!response.ok)throw Error();
@@ -107,15 +125,17 @@ export async function cloudAccount({panel,status,add,button}){
     const credentials={email:email.value.trim(),password:password.value};
     const result=create?await auth.signUp({...credentials,options:{emailRedirectTo:redirectTo}}):await auth.signInWithPassword(credentials);
     if(result.error)throw result.error;
-    if(result.data.session)return signed('email');
+    if(result.data.session)return signed('email',false,result.data.session);
     sessionStorage.setItem(pending,JSON.stringify({provider:'email',time:Date.now()}));
     note.textContent='Check your email to confirm, then return here to sign in.';
    }catch{note.textContent=create?'Account creation failed. Check your email and password or retry later.':'Check your email, password and email confirmation, then retry.';}
    finally{password.value='';login.disabled=signup.disabled=false;}
   };
  }
- const ig=await instagram({}).catch(()=>null);
+ const instagramSettings=instagram({}).catch(()=>null);
  for(const [provider,name] of Object.entries(labels)){
+  const ig=provider==='instagram'?await instagramSettings:null;
+  if(box.introAccount)return;
   const active=provider==='instagram'?ig?.enabled&&ig.id:external[provider]===true;
   const b=button(controls,active?'Sign in with '+name:name+' · '+(provider==='instagram'&&!ig?'Unavailable':'Setup pending'),async()=>{
    const state=crypto.randomUUID();

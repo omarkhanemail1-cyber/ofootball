@@ -223,3 +223,15 @@ The standalone 40-second spot features a straight dribble, a closing defender wh
 
 ## O-Football radio
 Settings & Support → Broadcast sound & accessibility → Audio → YouTube Mix ↻ loads the owner’s radio mix on demand. Chromium checked player creation and Stop. Live audio and repeat remain unverified. YouTube controls mix availability and order.
+
+## 40-second game introduction
+
+Opening video frames match the original 15 seconds. The remaining 600 frames
+are new. Verified the 960 timestamps, stereo stream duration and captions.
+The separate ad was left untouched. Chromium passed first entry, repeat entry,
+manual preview, skip and failed-video fallback across desktop and mobile layouts.
+The Supabase receipt was applied and tested with a rolled-back first and second
+claim. Browser fixtures verified account separation, second-device behavior,
+email flow and Google PKCE redirect construction. All 39 Node tests passed.
+Google, Apple and Facebook remain disabled in live provider settings. Real
+social login is unverified. See BUGS.md for configuration requirements.

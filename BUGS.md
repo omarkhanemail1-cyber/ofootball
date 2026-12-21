@@ -22,3 +22,8 @@ Owner reports penalty practice is random button guessing and cone dribbling is n
 - Master plan task 6: through-pass could initiate a home kickoff, and an older pass wrapper had a separate release path. Home kickoff now uses one ordinary-pass path.
 
 - Day 1 open acceptance work includes the attacking-direction switch at halftime, offsides beyond the targeted receiver and substitution continuity. The [Day 1 review](docs/STATUS.md#seven-day-schedule--day-1-review) tracks remaining playtests.
+
+- Social sign-in is blocked by provider configuration. Live Supabase settings
+  reported Google, Apple and Facebook disabled. Email is enabled. See
+  src/online/README.md for the required OAuth configuration. Confirm real
+  sign-in on both hosts after the provider credentials and redirect URLs are set.
