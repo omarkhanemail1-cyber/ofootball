@@ -4,7 +4,7 @@
 
 Choose an account or play locally. Entering the stadium plays the 15-second lineup and walkout once before the slideshow. The original ceremonial music runs from 1 to 4 seconds. The teams wear fixed blue/red and white kits. Use `?film=intro` for a direct preview. The ad is available separately at `assets/cinema/ad.mp4`. Old ad query links now open the account screen.
 
-Run `python tools/cinema/calls.py` to rebuild the same-origin commentary bank from the nine recorded takes. Game settings control voice and match effects separately. Browser audio starts after interaction.
+Run `python tools/cinema/calls.py` to rebuild the same-origin commentary bank from the first nine recorded takes. Game settings control voice and match effects separately. Browser audio starts after interaction.
 
 The repository already includes the following files in their deployment locations.
 
@@ -44,7 +44,7 @@ node --test tests/*.test.mjs
 
 The stage is an original animated 3D scene with procedural geometry, joint poses, stadium, crowd, pitch, ball and moving net. It uses stylized characters and a point crowd. No match footage, club crests, celebrity likenesses or third-party music are included. The written timing sheet drives the cameras. The screen recording mentioned in the brief was unavailable for comparison.
 
-The scores, crowd textures and effects are synthesized in mix.py. The shot leaves at 26.41 seconds, the score changes at 27.27, the call starts at 27.33 and the net flexes at 27.43. The intro whistle starts at 13.68. The two cuts have independent arrangements and captions. To change lines, update the generator, mix and VTT together.
+The scores, crowd textures and effects are synthesized in mix.py. The bicycle kick connects at 26.41 seconds. The call starts at 26.47, the score changes at 27.27 and the net flexes at 27.43. The scorer slides at the corner, folds his arms and shushes. Gold and blue fireworks precede the typed end card. The final address is `ofootball.pages.dev`. The intro whistle starts at 13.68. The two cuts have independent arrangements and captions. To change lines, update the generator, mix and VTT together.
 
 ## Optional speech regeneration
 
@@ -61,4 +61,4 @@ done
 node voice.mjs
 ```
 
-Review 0.wav through 8.wav, copy approved takes to tools/cinema/voice/ and rerun mixing and encoding. Real-device review should include low bandwidth, iOS hardware volume, commentary delivery, cinematic quality and continuity into both graphics modes.
+Review 0.wav through 12.wav, copy approved takes to tools/cinema/voice/ and rerun mixing and encoding. Real-device review should include low bandwidth, iOS hardware volume, commentary delivery, cinematic quality and continuity into both graphics modes.

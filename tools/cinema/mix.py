@@ -68,6 +68,14 @@ def voice(i,s):
     active = np.where(abs(x)>.025)[0]
     x = x[max(0,active[0]-900):active[-1]+2400]
     x = .41*np.tanh(2.35*x)
+    if ad:
+        # Make room for the call, with a soft attack and release.
+        start=round(s*rate)
+        end=start+len(x)
+        ramp=round(.1*rate)
+        mix[start-ramp:start] *= np.linspace(1,.63,ramp)[:,None]
+        mix[start:end] *= .63
+        mix[end:end+2*ramp] *= np.linspace(.63,1,2*ramp)[:,None]
     put(s,x)
     for delay in [.053,.091,.139,.213]:
         put(s+delay,x*.083,rng.uniform(-1,1))
@@ -93,7 +101,7 @@ for kind,duration in [('intro',15),('ad',40)]:
                     hit(a,.19)
                 t = clock(.18)
                 put(a,(.078 if j in [2,6] else .032)*noise(t,850 if j%2==0 else 6300,12000)*np.exp(-24*t),.29)
-        for s in [10.42,11.45,12.41,13.45,14.27,15.57,16.46,19.54,21.8,23.7,24.45,25.36,26.41,35.91]:
+        for s in [10.42,11.45,12.41,13.45,14.27,15.57,16.46,17.83,18.7,20.23,21.11,22.32,26.41]:
             hit(s,.68 if s==26.41 else .28,True)
         t = clock(.53)
         put(27.43,noise(t,410,7000)*np.exp(-t*10)*(.11+.08*np.cos(t*140)),.33)
@@ -102,8 +110,16 @@ for kind,duration in [('intro',15),('ad',40)]:
             put(s,(noise(t,310,3100)*.039+.061*np.sin(tau*(75*t+98*t*t/d)))*(t/d)**2,-.27)
         for j,m in enumerate([62,69,76,74]):
             note(37.13+j*.32,m,1.8,.16,(-1)**j*.26,True)
-        for i,s in enumerate([18.8,21.93,23.72,25.77,27.33,29.48,31.49]):
+        for i,s in [(0,12.12),(9,15.17),(1,18.97),(11,22.57),(10,26.47),(4,28.20),(6,30.21),(12,32.52)]:
             voice(i,s)
+        # The defender skids, then the scorer slides on wet grass.
+        for onset,length in [(14.98,.59),(29.94,1.14)]:
+            t=clock(length)
+            put(onset,.113*noise(t,380,3800)*np.sin(np.pi*(t/length)**.42)**1.8,-.22)
+        for j in range(len('go to ofootball.pages.dev')):
+            t=clock(.052)
+            put(37.25+(j+1)*1.56/25,.085*noise(t,900,6200)*np.exp(-96*t),.12)
+
     else:
         for j,root in enumerate([40,36,43,38]):
             for k,n in enumerate([0,12,19,26]):
