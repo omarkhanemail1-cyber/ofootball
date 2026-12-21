@@ -158,3 +158,7 @@ Added persistent voice, crowd and effects levels, a crowd loop that responds to 
 ## Squad coverage and mobile display
 
 Added 44 clubs and nine national selections, updated Cameroon and replaced fallback World Cup squads with published tournament listings. Added a top face button skill move, adaptive graphics, frame-time reporting and a fullscreen fix for already-expanded mobile browsers. Unified 3D crowd sound with the game mixer.
+
+## O FOOTBALL · Overhead kick ad
+
+The standalone 40-second spot features a straight dribble, a closing defender who slips and recovers, a pass out wide, the return cross and an overhead goal. A knee slide, folded arms, a shush, fireworks and a typed invitation to ofootball.pages.dev close the film. New synthesized calls use the original commentary voice. See tools/cinema/README.md for the renderer and audio sources. The walkout and account-first game launch stay unchanged.
