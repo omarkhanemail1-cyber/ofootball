@@ -2,7 +2,7 @@
 
 ## Play or install
 
-Choose an account or play locally. Entering the stadium plays the 15-second lineup and walkout once before the slideshow. The original ceremonial music runs from 1 to 4 seconds. The teams wear fixed blue/red and white kits. Use `?film=intro` for a direct preview. The ad is available separately at `assets/cinema/ad.mp4`. Old ad query links now open the account screen.
+Choose an account or play locally. Entering the stadium plays the 40-second walkout and opening attack once before the slideshow. The original ceremonial music runs from 1 to 4 seconds. The teams wear fixed blue/red and white kits. Use `?film=intro` for a direct preview. The ad is available separately at `assets/cinema/ad.mp4`. Old ad query links now open the account screen.
 
 Run `python tools/cinema/calls.py` to rebuild the same-origin commentary bank from the first nine recorded takes. Game settings control voice and match effects separately. Browser audio starts after interaction.
 
@@ -62,3 +62,14 @@ node voice.mjs
 ```
 
 Review 0.wav through 12.wav, copy approved takes to tools/cinema/voice/ and rerun mixing and encoding. Real-device review should include low bandwidth, iOS hardware volume, commentary delivery, cinematic quality and continuity into both graphics modes.
+
+For a bitstream copy of the opening 360 video frames, use the original
+15-second intro from commit 2e36fec or the current intro as the first input.
+With the server running and an empty frame directory, run
+
+    python tools/cinema/render.py "$frames" extension 1280
+    python tools/cinema/mix.py "$frames"
+    sh tools/cinema/extend.sh assets/cinema/intro.mp4 "$frames" "$frames/long.mp4"
+
+The new movement starts on the kickoff, with the wide pass at 20 seconds,
+cutback at 29, strike at 32.6 and goal at 33.7. The audio is re-encoded.

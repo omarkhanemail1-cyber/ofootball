@@ -138,3 +138,31 @@ for kind,duration in [('intro',15),('ad',40)]:
     mix = np.tanh(mix*1.47)*.934
     mix[-2400:] *= np.linspace(1,0,2400)[:,None]
     wavfile.write(Path(sys.argv[1])/(kind+'.wav'),rate,(mix*32767).astype('int16'))
+
+# Independent second movement. Keep the original seed and mixes intact.
+ad=False
+mix=np.zeros((40*rate,2))
+for side in (-.86,.86):
+    t=clock(25)
+    level=np.interp(t,[0,.35,6,12,15,17.3,18.5,18.75,22,25],[0,.8,.95,1,1.4,.28,.12,2.8,2,.84])
+    put(15,(.021*noise(t,180,650)+.013*noise(t,670,3200))*level,side)
+for bar,root in enumerate([38,34,36,33,38,41,36,34,33,38,41,45]):
+    s=15+bar*2
+    if bar==9: continue
+    for j in range(8):
+        at=s+j*.25
+        if at>=32.5 and at<34: continue
+        if j%4==0 or (bar>=5 and j%2==0): hit(at,.20)
+        note(at,root+[12,19,24,27,31,24,19,24][j],.46,.047,(-1)**j*.48,True)
+    for n in (0,7,12): note(s,root+n,1.86,.052,.1)
+for at in [15,16.1,17.2,18.3,19.2,20,22,23.1,24,25,26.2,27.3,28.2,29,31.5,32.6]:
+    hit(at,.61 if at in (20,29,32.6) else .29,True)
+hit(33.7,.64)
+for at in [34.1,34.7,35.8,37.2]: whistle(at,.49,.024,.46)
+for i,at in [(1,20.42),(11,29.17),(4,33.79),(6,36.1)]: voice(i,at)
+hit(39,.51)
+mix=np.tanh(mix*1.47)*.934
+mix[-24000:]*=np.linspace(1,0,24000)[:,None]
+path=Path(sys.argv[1])/'intro.wav'
+mix[:15*rate]=wavfile.read(path)[1]/32767
+wavfile.write(path,rate,(mix*32767).astype('int16'))

@@ -16,11 +16,11 @@
        <button class="exit">${ad?'Skip to game':'Skip walkout'} →</button></header>
      <div class="picture">
        <video playsinline preload="auto" poster="assets/cinema/orbit.png" aria-labelledby="filmTitle">
-         <track kind="captions" label="English" srclang="en" src="${file}.vtt">
+         <track kind="captions" label="English" srclang="en" src="${file}.vtt?v=40">
        </video>
        <output role="status">Loading film…</output>
      </div>
-     <progress aria-label="Playback" max="${ad?40:15}" value="0"></progress>
+     <progress aria-label="Playback" max="40" value="0"></progress>
      <footer>
        <button class="toggle">Play</button><button class="replay">Replay</button>
        <button class="sound">Mute</button><input aria-label="Volume" type="range" min="0" max="1" step=".05">
@@ -110,10 +110,10 @@
    video.ontimeupdate = () => {
      if (done) return;
      get('progress').value = video.currentTime;
-     get('#filmTime').textContent = '0:' + String(Math.floor(video.currentTime)).padStart(2,'0') + (ad?' / 0:40':' / 0:15');
+     get('#filmTime').textContent = '0:' + String(Math.floor(video.currentTime)).padStart(2,'0') + ' / 0:40';
    };
    dialog.showModal();
-   video.src = file + '.mp4';
+   video.src = file + '.mp4?v=40';
    sound();
    setCC();
    video.ontimeupdate();

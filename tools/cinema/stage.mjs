@@ -140,7 +140,7 @@ function player(i,x,z,yaw,pose='idle',phase=0,k=0){
  kneel?.534+.40*rise:slip?.93-.57*fall:slide?.22:dive?.76+.78*sin(k*PI)-.52*k*k:keeper?.71:.934;
  const hip=ground+lift+speed*.045*(-cos(phase*2));
  const lean=kneel?-.23*(1-rise):slip?.45*fall:slide?-.96:keeper?.3:run?.25:walk?.08:shoot?.22:.015;
- root.position.set(x,hip,z);root.rotation.set(dive?-k*1.47:slip?.65*fall:0,-yaw,bike?1.55*ease(k/.58):0,'YXZ');
+ root.position.set(x,hip,z);root.rotation.set(dive?(yaw===-PI?1:-1)*k*1.47:slip?.65*fall:0,-yaw,bike?1.55*ease(k/.58):0,'YXZ');
  root.scale.setScalar(.978+.017*(i%4));root.updateMatrix();
  const shadow=shadows[i];shadow.visible=true;shadow.position.set(x,.02,z);shadow.scale.set(2.15,1.19,1);
  const at=(h,side=0,fwd=0)=>V(h*sin(lean)+fwd,h*cos(lean),side);
@@ -419,6 +419,52 @@ function finale(t){
  }
  ctx.restore();
 }
+// Kickoff, right wing overlap, cutback and a far-post finish.
+function attack(u){
+ const x= min(44,2.5*u), z=-2.8*sin(PI*clamp(u/16));
+ const w=-7+min(49,3.5*u), lane=12+3*sin(u*.34);
+ const pass=clamp((u-5)/2), back=clamp((u-14)/2.5), shot=clamp((u-17.6)/1.1);
+ const dive=clamp((u-17.88)/1.04), joy=u-19;
+ const a=x+.54,b=w+.54;
+ let bx=a+(b-a)*pass*(1-back),bz=z+(lane-z)*pass*(1-back);
+ let by=.14+.44*sin(PI*pass)+1.14*sin(PI*back)+.065*abs(sin(6*u));
+ if(u>=17.6){
+  bx=44.54+9.6*shot-.75*ease(joy);
+  bz=-3.06*shot;by=.14+1.77*shot+.26*sin(PI*shot)-1.77*clamp((u-18.7)/.8)**2;
+  ripple(u-18.7);
+ }
+ kick(bx,by,bz,u*25);
+ player(11,52.12,1.02*pass*(1-back)-1.94*dive,-PI,dive?'dive':'idle',u,dive);
+ player(1,-51.6,0,0);
+ const cx=x+max(0,joy)*.18,cz=z+max(0,joy)*1.55;
+ player(0,cx,cz,joy>0?1.26:1.1*ease((u-4.5)/.5)*(1-ease(u-5)),
+ joy>0?'cheer':u>17?'shoot':u>4.6&&u<5.2?'shoot':'run',u*10,u>17?ease((u-17.1)/.65):ease((u-4.6)/.54));
+ player(2,w,lane,-1.6*ease(u-13),u<13.6?'run':u<14.5?'shoot':joy>0?'cheer':'idle',u*11,ease((u-13.6)/.55));
+ for(let i=3;i<=10;i++){
+  const depth=(i%3)*11;
+  player(i,-7-depth+min(40,u*2.4),(i%2?-1:1)*(5+i*1.6),0,u<17?'run':'idle',u*9+i);
+ }
+ for(let i=12;i<=21;i++){
+  const j=i-12,dx=j===0?9.7:7+(j%3)*11;
+  const dz=j===0?0:(j%2?-1:1)*(5+(j+1)*1.6);
+  const retreat=ease((u-10)/7);
+  const line=[43,41,46,35,39,47,33,38,45,32][j];
+  const side=[3,11,5,-7,13,-10,8,-17,16,-15][j];
+  const px=dx+(46-dx)*clamp(u/17)+(line-46)*retreat;
+  const pz=dz+(j===0?2.6:j===1?10-dz:-.36*dz)*ease(u/16);
+  player(i,px,pz+(side-pz)*retreat,u<17?0:PI,u<17?'run':'idle',u*9+i);
+ }
+ if(u<3)cam([7+u,24-5*u,34-7*u],[x,0,z],45);
+ else if(u<5)cam([x+3,.68,3+z],[x+.35,.64,z],34);
+ else if(u<8)cam([bx-6,10,23],[bx,0,bz],46);
+ else if(u<11)cam([w+3,1.3,lane+4],[w,.9,lane],31);
+ else if(u<14)cam([w-6,5,lane+3],[w+3,1,7],52);
+ else if(u<16.5)cam([35+2*(u-14),8,19],[42,1,6],49);
+ else if(u<17.6)cam([x-4,1.35,2.2],[x+2,.9,-.48],39);
+ else if(u<19.2)cam([49,2.5,9-(u-17.6)*2],[bx,1,bz],49);
+ else if(u<23)cam([cx-.85+.64*cos(joy*.95),1.1,cz+3.4],[cx,1.24,cz],34);
+ else cam([57,10+(u-23)*8,32],[41,3,2],54);
+}
 function paint(kind,t){
  sparks.forEach((m,i)=>{
   m.visible=kind==='ad'&&t>=29&&t<37;
@@ -451,7 +497,7 @@ function paint(kind,t){
     player(i,sign*(.8*n),-.22*n,PI/2+sign*.24,t>.8?'cheer':'idle',6*t+i);
    }
    cam([1.3-.5*t,1.16+.16*t,4.9+.33*t],[0,1.33+.17*q,0],32);
-  }else if(!ad)walkout(t);
+  }else if(kind==="intro"&&t>=15)attack(t-15);else if(!ad)walkout(t);
   else if(t<10){
    walkout(0);
    const flight=ease(b/6);
@@ -471,6 +517,6 @@ function paint(kind,t){
   }
   if(b<.55){ctx.fillStyle='rgba(0,0,0,'+(1-clamp(b/.55))+')';ctx.fillRect(0,0,1280,720)}
  }
- if(ad&&t>39.72){ctx.fillStyle='rgba(0,0,0,'+clamp((t-39.72)/.28)+')';ctx.fillRect(0,0,1280,720)}
+ if(t>39.72){ctx.fillStyle='rgba(0,0,0,'+clamp((t-39.72)/.28)+')';ctx.fillRect(0,0,1280,720)}
 }
 window.take=(kind,t)=>{paint(kind,t);return out.toDataURL('image/jpeg',.95).split(',')[1]};
