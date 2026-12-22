@@ -182,7 +182,7 @@ function unlock(){
  try{
   context??=new (window.AudioContext||window.webkitAudioContext)();
   if(context.state!=='running')context.resume().catch(()=>{});
-  ready??=fetch('assets/matchday/calls.json').then(r=>r.json()).then(lines=>Promise.all(lines.map(b64=>
+  ready??=fetch('assets/matchday/calls.json?v=42').then(r=>r.json()).then(lines=>Promise.all(lines.map(b64=>
    context.decodeAudioData(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)).buffer)))).then(data=>bank=data).catch(()=>{ready=null});
  }catch{voice.textContent='Commentary unavailable'}
 }
@@ -200,7 +200,12 @@ window.addEventListener('match-call',e=>{
  if(!match.classList.contains('active'))return;
  if(e.detail===4||performance.now()-last>2000)call(e.detail);
 });
-window.addEventListener('of-reset',()=>{if(match.classList.contains('active')&&!training)call(8)});
+let kickoffs=0;
+window.addEventListener('of-reset',()=>{
+ late=false;pass=null;
+ if(match.classList.contains('active')&&!training)call([8,10,9][kickoffs++%3]);
+});
+window.addEventListener('goal-replay',()=>call(15));
 let pass,late=false;
 setInterval(()=>{
  if(!match.classList.contains('active')||paused||training||document.hidden)return;
@@ -215,14 +220,18 @@ setInterval(()=>{
    line.voice=speechSynthesis.getVoices().find(v=>v.localService&&v.lang.startsWith('en'));
    line.volume=levels.Commentary/100;line.pitch=attack?1.18:1;line.rate=attack?1.12:1;
    if(!speechSynthesis.speaking)speechSynthesis.speak(line);
-  }else if(attack&&possession==='home')call(1);
+  }else if(attack&&possession==='home')call(1);else if(seconds<25)call(9);
  }
  if(!late&&seconds>=matchDuration*.9&&seconds<matchDuration&&score[0]===score[1]&&!goalCelebration){
-  late=true;if(performance.now()-last>4000)call(0);
+  late=true;if(performance.now()-last>4000)call(11);
  }
  if(flight!==pass){
   pass=flight;
-  if(pass?.kind==='pass'&&pass.tx>70&&pass.side==='home'&&performance.now()-last>5500)call(1);
+  if(pass?.kind==='pass'&&performance.now()-last>5500){
+   const wide=pass.ty<20||pass.ty>80;
+   const pressing=pass.side==='home'?pass.tx>70:pass.tx<30;
+   call(pressing&&seconds>matchDuration*.96?12:wide?13:pressing&&pass.side==='home'?1:14);
+  }
  }
 },180);
 function viewport(){

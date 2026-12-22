@@ -94,6 +94,7 @@ function ofAddHighlights(parent,events=ofMatchEvents){
   };
   select.onchange=()=>load(select.selectedIndex);
   next.onclick=()=>load((index+1)%clips.length);
+  if(clips.some(c=>c.type==='goal'))window.dispatchEvent(new Event('goal-replay'));
   load(0);play();
  };
 }

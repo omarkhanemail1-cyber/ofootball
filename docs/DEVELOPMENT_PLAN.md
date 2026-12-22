@@ -868,21 +868,21 @@ Coverage update for earlier items E80, E294 and E295. All 48 World Cup selection
 
 ### Batch 2
 
-- [ ] E377: O-Coach formation advice
+- [x] E377: O-Coach formation advice
 - [ ] E378: O-Coach training advice
 - [ ] E379: O-Coach purchase consultation
 - [ ] E380: O-Coach final owner confirmation for transactions
 
 ### Batch 3
 
-- [ ] E381: Transfer market original player card design
+- [x] E381: Transfer market original player card design
 - [ ] E382: Transfer market licensed player photos or approved alternatives
-- [ ] E383: Transfer market card positions
-- [ ] E384: Transfer market card ratings
+- [x] E383: Transfer market card positions
+- [x] E384: Transfer market card ratings
 
 ### Batch 4
 
-- [ ] E385: Transfer market card prices
+- [x] E385: Transfer market card prices
 - [ ] E386: Transfer market Recommended tab
 - [ ] E387: Transfer market My Players tab
 - [ ] E388: Transfer market Watchlist tab
@@ -912,7 +912,7 @@ Coverage update for earlier items E80, E294 and E295. All 48 World Cup selection
 
 - [ ] E401: Transfer market market value
 - [ ] E402: Transfer market lowest and highest prices
-- [ ] M78: WC save/load
+- [x] M78: WC save/load
 - [ ] M79: WC simulation/stats
 
 ### Batch 9
@@ -926,13 +926,13 @@ Coverage update for earlier items E80, E294 and E295. All 48 World Cup selection
 
 - [ ] E403: Transfer market price history graph
 - [ ] E404: Birthday year range 1950 through current year
-- [ ] E405: Birthday reject future dates
+- [x] E405: Birthday reject future dates
 - [ ] E406: Birthday annual year range rollover
 
 ### Batch 11
 
 - [ ] E407: Recurring New Year event
-- [ ] E408: Card rating cap 99
+- [x] E408: Card rating cap 99
 - [ ] E409: Card low and premium tiers
 - [ ] E410: Champions League themed card packs proposal review
 

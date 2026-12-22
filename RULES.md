@@ -54,3 +54,5 @@ Maintain CHANGELOG.md, BUGS.md, IDEAS.md, DECISIONS.md, BACKUP.md and FEATURES.m
 - 2026-11-25: Owner added rule 27, requiring adherence to all project rules.
 
 - 2026-11-28: Owner requests 13 additional clubs and three additional countries per development day, including kits, sponsors where applicable, lineups and ratings. Count previously completed teams separately.
+
+- 2026-12-21: Guest match progress and transfers should last only for the session. Keep gameplay controls clear of the pause and fullscreen controls. Preserve child safety restrictions in friend and chat features.

@@ -152,3 +152,6 @@ The extended advertisement reuses the existing match animation and adds a rain s
 
 ## Music playback
 Quick access Music uses a looping Audio element. Rebuild assets/cinema/music.mp4 with ffmpeg -i assets/cinema/floodlights.mp3 -vn -c:a aac -b:a 128k -movflags +faststart assets/cinema/music.mp4. The mirror loads this asset from GitHub Pages. User files use session-only object URLs.
+
+## Matchday checks · December 22
+Serve the repository at localhost port 8042 and run `python tools/matchday_check.py` using Chromium and Playwright. For the mocked account fixture use port 8081 and run `python tests/entry.py`. Run `node --test tests/*.test.mjs` for the unit suite. See STATUS.md for the limits of these checks. Rebuild match commentary with `python tools/cinema/calls.py` from the original voice takes.

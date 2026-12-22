@@ -241,3 +241,11 @@ The extended advertisement reuses the existing match animation and adds a rain s
 
 ## Background music
 Replaced the radio iframe with Quick access Music On/Off. Chromium checked AAC MP4 playback, wraparound, pause and local MP4 selection. The included track is Under the Floodlights. The YouTube radio mix is not bundled.
+
+## Matchday branch · December 21–22
+
+Chromium checks covered a World Cup group save and resume, replay controls with sample positions, the typed formation question, a legend purchase and sale, preservation of a guest's pre-existing wallet, and touch control placement at 844×390, 390×844 and 1024×768. WebGL initialized. The check instruments audio source playback and cannot judge the mix by ear. The sign-in fixture used simulated providers. All 41 Node tests passed, including date boundaries, positions, rating limits, costs and transaction reversal.
+
+Use Matchday shortcuts → AI Coach for local keyword advice and the most recent 30 session results. Trades & values opens a fixed-price exhibition market with a session watchlist and receipts. The two-friend cup under competitions is a two-leg, shared-device mode. The guest option skips progress writes for the wallet, match history, career, circuit, season, transfers and cup. Device settings and the walkout preference can persist. Remote authentication and family controls are separate.
+
+Open work includes real-device controls and voice testing, full tournament recovery tests, live Google OAuth, separate-device head-to-head play with team choice, safe username discovery, supervised messaging, conversational AI coaching and a player-to-player order book. Friend search currently covers private nicknames for existing friends only. Preserve invite, mute, block and report protections. Do not treat local coach responses as AI moderation. Google was disabled in the public provider settings during the initial check.
