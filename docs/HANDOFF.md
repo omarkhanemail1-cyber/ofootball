@@ -138,3 +138,12 @@ The 21 earlier acceptance items still need independent evidence. Physical device
 The standalone 40-second spot features a straight dribble, a closing defender who slips and recovers, a pass out wide, the return cross and an overhead goal. A knee slide, folded arms, a shush, fireworks and a typed invitation to ofootball.pages.dev close the film. New synthesized calls use the original commentary voice. See tools/cinema/README.md for the renderer and audio sources. The walkout and account-first game launch stay unchanged.
 
 YouTube radio uses an external iframe in src/ui/broadcast.mjs. Test over HTTP with a referrer, allow www.youtube.com frames, and check playback and repeat manually. Use the direct link if the mix cannot embed. No music files are stored.
+
+## First stadium entry and 40-second walkout
+
+Use tools/cinema/README.md for rebuilding the film. Keep the advertising cut independent.
+Serve the repository on port 8081 and run python tests/cinema.py, python tests/entry.py
+and python tests/after_trailer.py cloud_account. The entry test uses mock provider
+responses. A real Google login requires provider configuration in src/online/README.md.
+Apply the intro_receipts migration when restoring a Supabase project. It was applied
+to the current project. Do not put account IDs or nicknames in URLs.

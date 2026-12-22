@@ -2,6 +2,7 @@
  const $=id=>document.getElementById(id);
  const gate=$('arrival'),google=$('firstGoogle'),email=$('firstEmail'),hint=$('loginHint');
  const username=$('nickname');
+ let account=null;
  let saved='',guest=false,restore=null;
  try{saved=localStorage.getItem('ofNickname')||'';guest=localStorage.getItem('ofFamilyGuest')==='yes'}catch{}
  function fullscreen(){
@@ -44,10 +45,30 @@
   if(!window.ofGuest)try{localStorage.setItem('ofNickname',name)}catch{}
   saved=name;greet(name);
  };
- $('enterStadium').onclick=()=>{
+ let entering=false;
+ $('enterStadium').onclick=async()=>{
+  if(entering)return;
+  entering=true;
+  $('enterStadium').disabled=true;
+  const key='ofWalkout.'+(account?.id||'guest');
+  let first=true;
+  try{first=localStorage.getItem(key)!=='1'}catch{}
+  if(account){
+   $('enterStadium').textContent='Entering stadium…';
+   try{
+    const timeout=AbortSignal.timeout(2500);
+    const claimed=await Promise.race([
+     account.claim(timeout),
+     new Promise(resolve=>timeout.addEventListener('abort',()=>resolve(true),{once:true}))
+    ]);
+    first=first&&claimed;
+   }catch{} // A network outage must not prevent local play.
+  }
+  try{localStorage.setItem(key,'1')}catch{}
+  if(!first)$('ofWelcome').hidden=true;
   gate.remove();
   document.body.classList.remove('arriving');
-  if(!document.getElementById('ofCinema')?.open)window.dispatchEvent(new Event('of-walkout'));
+  if(first)window.dispatchEvent(new Event('of-walkout'));
  };
  $('emailBack').onclick=()=>{restore?.();restore=null;step('accountStep')};
  email.onclick=()=>{
@@ -66,10 +87,15 @@
   const provider=buttons.find(b=>b.textContent==='Sign in with Google');
   google.disabled=!provider||provider.disabled;
   google.onclick=()=>provider?.click();
+  const notice=box.querySelector('[role=status]')?.textContent||'';
   email.disabled=!box.querySelector('form');
-  const label=provider?'Choose your sign-in method.':email.disabled?'Account service is connecting. Guest play is available.':'Google sign-in is not configured. Email and guest play are available.';
+  let label='Choose your sign-in method.';
+  if(!provider)label=email.disabled?'Account service is connecting. Guest play is available.':
+   'Google sign-in is not configured. Email and guest play are available.';
+  if(/cancelled|expired|unavailable/i.test(notice))label=notice;
   if(hint.textContent!==label)hint.textContent=label;
-  if(buttons.some(b=>b.textContent==='Sign out')){
+  if(buttons.some(b=>b.textContent==='Sign out')&&$('nameStep').hidden&&$('greeting').hidden){
+   account=box.introAccount;
    watch.disconnect();profile();
   }
  }

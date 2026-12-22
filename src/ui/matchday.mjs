@@ -180,7 +180,7 @@ window.addEventListener('of-result',({detail:r})=>{
 import {classicHub} from './studio.mjs?v=27';
 classicHub({section,button,add,read,save,names});
 
-import {accountPanel} from './accounts.mjs?v=27';
+import {accountPanel} from './accounts.mjs?v=40';
 accountPanel({section,add,button});
 
 import {leaderboard} from '../systems/leaderboard.mjs';

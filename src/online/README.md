@@ -33,3 +33,20 @@ In Supabase Authentication, set the Site URL and allow the exact redirect https:
 Instagram uses a separate OAuth flow. Register https://omarkhanemail1-cyber.github.io/ofootball/ as the Instagram redirect URI. Configure instagram_business_basic, eligible professional testers and required Meta approvals. Set INSTAGRAM_APP_ID and INSTAGRAM_APP_SECRET in Supabase Edge Function secrets. The deployed of-instagram function exchanges the one-use code and validates the user ID with Meta. It signs a one-hour session independent of Supabase Auth users. Signing out removes the token from this tab. It expires server-side after one hour. The function uses OAuth code or signed session validation instead of a pre-existing Supabase JWT. Keep the origin and redirect fixed to the published game.
 
 Rebuild the vendored SDK with npm ci and npm run build inside scripts/auth-build. The license is assets/vendor/auth.LICENSE. Run node --test tests/*.test.mjs with Node 24 for the TypeScript function fixture. Serve the root on port 8081 and run python tests/cloud_account.py for browser fixtures.
+
+### Stadium entry and OAuth redirects
+
+The live browser returns to its own game directory to keep the PKCE verifier in the
+same tab and origin. Allow both https://ofootball.pages.dev/ and
+https://omarkhanemail1-cyber.github.io/ofootball/ in Supabase Auth URL Configuration.
+Use the Supabase callback above in Google Cloud. Enable Google with its web client ID
+and secret in Supabase Auth Providers, then test a real redirect on each host.
+Only store credentials in provider settings. The front-end reads provider availability
+from Auth settings. A mock OAuth redirect test cannot confirm that a provider is enabled.
+
+Authenticated Supabase users claim their walkout once via of_claim_intro. The only
+stored field is the account UUID. Simultaneous inserts are serialized by the primary
+key, with ownership enforced by row-level security. Guest and non-Supabase play
+use a browser flag. If the server is unreachable, local storage is the fallback.
+A first visit while offline may replay on a different device until the claim syncs
+on another connected entry. Clearing guest browser data resets local playback.

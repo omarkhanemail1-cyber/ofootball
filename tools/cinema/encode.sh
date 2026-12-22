@@ -1,8 +1,7 @@
 #!/bin/sh
 set -eu
 for kind in intro ad; do
- duration=15
- if [ "$kind" = ad ]; then duration=40; fi
+ duration=40
  if [ -n "${2:-}" ] && [ "$2" != "$kind" ]; then continue; fi
  ffmpeg -loglevel error -y -framerate 24 -i "$1/$kind%04d.jpg" -i "$1/$kind.wav" \
   -c:v libx264 -threads 2 -crf 23 -preset veryfast -pix_fmt yuv420p \

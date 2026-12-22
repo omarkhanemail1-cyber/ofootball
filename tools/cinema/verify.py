@@ -5,7 +5,7 @@ import subprocess
 from pathlib import Path
 from fractions import Fraction
 
-for kind, seconds in [('intro', 15), ('ad', 40)]:
+for kind, seconds in [('intro', 40), ('ad', 40)]:
     movie = Path('assets/cinema') / (kind+'.mp4')
     data = json.loads(subprocess.check_output([
         'ffprobe', '-v', 'error', '-show_streams', '-show_packets',
