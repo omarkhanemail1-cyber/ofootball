@@ -52,7 +52,7 @@ t=clock(.48)
 kick=np.sin(tau*(49*t+1.83*(1-np.exp(-t*66))))*np.exp(-10*t)+.11*air(t,1500,6400)*np.exp(-125*t)
 snare=(.6*np.sin(tau*191*t)*np.exp(-29*t)+.36*air(t,1300,9400)*np.exp(-17*t))
 hat=air(t,6900,14300)
-# D minor, B flat, F and C. The response resolves to the tonic in the last bar.
+# D minor, B flat, F and C with A major for tension.
 harmony={38:[53,57,62,64],34:[53,58,62,65],29:[53,57,60,65],36:[52,55,60,62],33:[52,57,61,64]}
 motif=[
  [(0,69,1.4),(1.5,72,.48),(2,74,.91),(3,76,.45),(3.5,77,.46)],
@@ -99,6 +99,46 @@ for bar in range(48):
             play(s,n-12,length*B,.073,'lead',.17)
         if bar in (18,19,22,23,38,39,42,43,44,45):
             play(s,n+12,length*B+.32,.068,'bell',-.42)
+# Driving low strings and offbeat bass through the challenge.
+for bar in range(8,35):
+    if bar in (24,25):continue
+    root=33 if bar in (15,31,34) else [38,34,29,36][bar%4]
+    for j in range(16):
+        s=(4*bar+j/4)*B
+        play(s,root+12+(7 if j%4==3 else 0),.115,.128 if j%3==0 else .074,'string',.36*(-1)**j)
+        if j%4==2:play(s,root,.19,.122,'low')
+        if j%4==0:put(s,kick*.12)
+drive=mix
+mix=np.zeros_like(drive)
+# Relative major. Share chords through the overlap, then open out to F
+# under the goal, replay, cup and fireworks.
+for bar in range(26,48):
+    start=4*bar*B
+    root=[38,34,29,36][bar%4] if bar<34 else [34,36,29,36,38,34,29,36,34,29,34,36,29,29][bar-34]
+    if bar==31:root=33
+    chord=harmony[root]
+    for i,n in enumerate(chord):
+        play(start,n,2.5,.105,'wash',(i-1.5)*.5)
+    play(start,root,1.55,.172,'low')
+    if bar<47:
+        for j in [0,4,7]:put(start+B*j/2,kick*.34)
+        for j in [1,3]:
+            put(start+B*j,snare*.245)
+            put(start+B*j+.024,snare*.14,-.48)
+        for j,i in enumerate([0,2,1,3,2,1,3,2]):
+            play(start+B*j/2,chord[i]+12,.53,.105,'string',(-1)**j*.55)
+    tune={29:[77,76,72,69],36:[67,72,76,79],34:[74,77,81,77],38:[81,79,77,74],33:[76,73,69,76]}[root]
+    if bar==47:tune=[77]
+    for j,n in enumerate(tune):
+        s=start+[0,1,1.5,3][j]*B
+        d=1.65 if bar==47 else [1,.5,1.5,1][j]*B
+        play(s,n,d+.6,.18,'bell',.17)
+        play(s,n-12,d,.112,'lead',-.18)
+        if bar>=36:play(s,n+12,d+.41,.054,'bell',-.47)
+# 26.25 second equal-power transition. Keep the new melody clear at the goal.
+fade=np.clip((clock(90)-48.75)/26.25,0,1)
+angle=(np.pi/2*fade**2*(3-2*fade))[:,None]
+mix=(drive*np.cos(angle)+mix*np.sin(angle)).astype('f')
 for beat in (8,16,24,32,36,40,44):
     start=beat*4*B
     t=clock(1.7)
