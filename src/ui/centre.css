@@ -85,3 +85,20 @@ body.of-dark-home #home .of-category-grid button{background:#12263a!important;co
 #match #ofMajorKeys{top:auto;bottom:9px}
 #match #matchExitFull{z-index:110}
 #home .matchStar,#ofCategoryArea details.card>summary::before{content:"";display:inline-block;width:1.35em;height:1.35em;vertical-align:middle;margin-right:.5em;border-radius:50%;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%23edf9ff'/%3E%3Cpath fill='%23043969' d='M20 5L24 15L35 17L26 24L29 34L20 28L11 34L14 24L5 17L16 15Z'/%3E%3Ccircle cx='20' cy='20' r='4' fill='%235bf3cc'/%3E%3C/svg%3E")}
+.eventGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px}
+.eventGrid article,.jackpotFilm{color:white;border:1px solid #84b2ca;padding:18px;border-radius:18px;background:radial-gradient(ellipse at 10% 10%,#28665c,transparent 65%),#142241}
+.eventGrid article{background-size:160% 160%;animation:eventLight 6s ease-in-out infinite alternate}
+.eventGrid small{font-weight:800;letter-spacing:.1em;color:#c8fd85}
+@keyframes eventLight{to{background-position:100% 80%}}
+.jackpotFilm{text-align:center;max-width:min(92vw,440px);max-height:92dvh;overflow:auto}
+.jackpotFilm::backdrop{background:#061520df}
+.tokenStage{height:260px;display:grid;place-items:center}
+.tokenStage>*{grid-area:1/1}
+.tokenStage span{background:linear-gradient(145deg,#fff3b0,#e29625);color:#38230d;border:3px solid #ffe091;border-radius:50%;width:54px;line-height:48px;font-weight:900;animation:fuse 2.2s both}
+.tokenStage b{font-size:80px;animation:revealPrize 1.2s 2s both}
+.tokenStage b:nth-of-type(2){animation-delay:3.1s}
+.tokenStage b:last-child{animation:openChest 1s 4.2s both}
+@keyframes fuse{0%,45%{transform:translate(var(--x),var(--y))}65%{transform:translate(var(--x),calc(var(--y) - 10px))}100%{opacity:0;transform:scale(.2)}}
+@keyframes revealPrize{0%,100%{opacity:0;transform:scale(.4)}45%,65%{opacity:1;transform:rotate(12deg)}}
+@keyframes openChest{from{opacity:0;transform:translateY(20px) scale(.5)}to{opacity:1;filter:drop-shadow(0 0 25px gold)}}
+@media(prefers-reduced-motion:reduce){.eventGrid article,.tokenStage>*{animation:none!important}.tokenStage>*:not(:last-child){display:none}}

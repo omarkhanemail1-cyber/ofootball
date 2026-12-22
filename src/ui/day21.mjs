@@ -108,6 +108,7 @@ window.addEventListener('of-result',({detail:r})=>{
   if(canClaimJackpot(data.badges)){
    day16Records.coins+=JACKPOT.coins;day16Records.tokens+=JACKPOT.tokens;day16Records.gems+=JACKPOT.gems;
    session.add('Jackpot');
+   jackpotFilm();
   }
   persist();
  }
@@ -204,3 +205,53 @@ directory.ontoggle=()=>{
 };
 
 window.addEventListener('guest-start',()=>{Object.assign(data,{badges:[],titles:0,sponsor:sponsors[0]});render()});
+
+import {calendarEvents,challenges} from '../systems/events.mjs';
+const calendarPanel=panel(1,'Seasonal challenges','eventCards');
+const earned=new Set();
+const eventGrid=add(calendarPanel,'div');
+eventGrid.className='eventGrid';
+function showEvents(){
+ eventGrid.replaceChildren();
+ const now=new Date(),events=calendarEvents(now);
+ if(!events.length)add(eventGrid,'p','No active challenge today.');
+ for(const name of events){
+  const tile=add(eventGrid,'article');
+  add(tile,'small',earned.has(name)?'✓ COMPLETE':'MATCH CHALLENGE');
+  add(tile,'h3',name);
+  add(tile,'p',challenges[name][0]);
+  button(tile,name==='World Cup'?'Choose country':'Choose teams',()=>name==='World Cup'?$('ofCupEntry').click():show('leagues'));
+ }
+}
+calendarPanel.addEventListener('toggle',showEvents);
+add(calendarPanel,'p','Free challenges for this session. Lunar events follow your device calendar and may vary by region.');
+window.addEventListener('of-result',({detail:r})=>{
+ for(const name of calendarEvents(new Date())){
+  if(challenges[name][1]({...r,national:window.ofCupTeam?.()===r.home}))earned.add(name);
+ }
+ showEvents();
+});
+showEvents();
+
+function jackpotFilm(){
+ const dialog=add(document.fullscreenElement||document.body,'dialog');
+ dialog.className='jackpotFilm';
+ const stage=add(dialog,'div');stage.className='tokenStage';
+ five.forEach((team,i)=>{
+  const badge=add(stage,'span',team.split(' ').map(word=>word[0]).join(''));
+  badge.title=team;
+  const angle=i*2*Math.PI/5-Math.PI/2;
+  badge.style.setProperty('--x',Math.cos(angle)*98+'px');
+  badge.style.setProperty('--y',Math.sin(angle)*98+'px');
+ });
+ for(const symbol of ['💎','🔑','🎁']){
+  const icon=add(stage,'b',symbol);icon.setAttribute('aria-hidden','true');
+ }
+ add(dialog,'h2','Big Five complete');
+ add(dialog,'p',JACKPOT.coins.toLocaleString()+' O-Coins · '+JACKPOT.tokens.toLocaleString()+' O-Tokens · '+JACKPOT.gems.toLocaleString()+' gems');
+ button(dialog,'Close',()=>dialog.close());
+ dialog.onclose=()=>dialog.remove();dialog.showModal();
+}
+const replayPrize=button(career,'Replay Big Five celebration',jackpotFilm);
+replayPrize.hidden=!canClaimJackpot(data.badges);
+window.addEventListener('of-wallet',()=>replayPrize.hidden=!canClaimJackpot(data.badges));

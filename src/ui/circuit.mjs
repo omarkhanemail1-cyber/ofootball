@@ -22,6 +22,9 @@ const freshCircuit=JSON.stringify(state);
 try{Object.assign(state,JSON.parse(localStorage.getItem(key)))}catch{}
 const box=panel(2,'League seasons & knockout cups','circuit26');
 const modes={
+ 'Nations League · European league':['England','France','Spain','Germany','Italy','Portugal','Netherlands','Belgium'],
+ 'Europa League · club cup':['Roma','Lille','Aston Villa','Real Betis','Freiburg','Bologna','Nice','Lyon'],
+ 'Conference League · club cup':['Crystal Palace','Fiorentina','Strasbourg','Mainz 05','Celta Vigo','Rennes','Torino','Brighton'],
  'Women · English league':groups26['eng.w.1'],
  'Women · American league':groups26['usa.nwsl'],
  'Women · European club cup':[...groups26['eng.w.1'].slice(0,4),...groups26['uefa.wchampions']],
@@ -38,8 +41,8 @@ mode.onchange=()=>{
  club.replaceChildren();
  for(const name of modes[mode.value])club.add(new Option(name,name));
 };
-mode.onchange();
-add(box,'p','Play as the home side. Other games are simulated. League standings use points, goal difference and goals scored. Drawn cup games go to a replay.');
+mode.value='Women · English league';mode.onchange();
+add(box,'p','These are custom competition draws. Play as the home side. Other games are simulated. League standings use points, goal difference and goals scored. Drawn cup games go to a replay.');
 const status=add(box,'p'),board=add(box,'ol');
 board.style.cssText='max-height:230px;overflow:auto;text-align:left';
 let pending=null;

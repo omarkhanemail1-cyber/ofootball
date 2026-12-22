@@ -165,61 +165,70 @@ function notes(sequence,chant=false){
 // The Pages mirror only forwards selected film paths. Load music from the upstream host.
 const soundtrack=new Audio();
 soundtrack.preload='none';
-soundtrack.loop=true;
 soundtrack.volume=.45;
-soundtrack.src=location.hostname==='ofootball-matchday.pages.dev'
- ? 'https://omarkhanemail1-cyber.github.io/ofootball/assets/cinema/music.mp4'
- : 'assets/cinema/music.mp4';
+const tracks=[
+ ['Under the Floodlights',location.hostname==='ofootball-matchday.pages.dev'
+  ? 'https://omarkhanemail1-cyber.github.io/ofootball/assets/cinema/music.mp4'
+  : 'assets/cinema/music.mp4'],
+ ['Terraces','assets/matchday/terraces.mp3']
+];
+let position=0,requested=false;
 const toggle=button(document.querySelector('#ofQuickTools .of-category-grid')||audioPanel,'',()=>{
- if(soundtrack.paused) startTrack();
- else soundtrack.pause();
+ requested=!requested;
+ syncTrack();
 });
 toggle.id='ofMusic';
 toggle.style.setProperty('--tile','#116d65');
 add(toggle,'span','♫').setAttribute('aria-hidden','true');
 const state=add(toggle,'strong');
-function syncTrack(){
- state.textContent=soundtrack.paused?'Music Off':'Music On';
- toggle.setAttribute('aria-pressed',String(!soundtrack.paused));
-}
-soundtrack.onplay=syncTrack;
-soundtrack.onpause=()=>{syncTrack();info.textContent='Music paused.'};
-syncTrack();
-const pick=add(audioPanel,'input');
-pick.type='file';
-pick.accept='audio/*,video/mp4,.mp4';
-pick.hidden=true;
-button(audioPanel,'Choose MP4 or audio file',()=>pick.click());
-const info=add(audioPanel,'p','Music loops without video. Your chosen file stays on this device until reload.');
+const info=add(audioPanel,'output');
 info.setAttribute('role','status');
-let localTrack;
-pick.onchange=()=>{
- const file=pick.files[0];
- if(!file)return;
- soundtrack.pause();
- if(localTrack)URL.revokeObjectURL(localTrack);
- soundtrack.src=localTrack=URL.createObjectURL(file);
- pick.value='';
- startTrack();
-};
-async function startTrack(){
- if(music.selectedIndex%2){
-  music.selectedIndex--;
-  music.onchange();
- }
- try{
-  await soundtrack.play();
-  info.textContent=localTrack?'Playing your file on repeat.':'Playing Under the Floodlights on repeat.';
- }catch(error){
-  if(error.name==='AbortError')return;
-  syncTrack();
-  state.textContent='Music unavailable';
-  info.textContent='Could not play this file. Choose another file with an audio track.';
- }
+const volume=add(add(audioPanel,'label','Home music volume '),'input');
+volume.type='range';volume.max=100;volume.value=45;
+volume.oninput=()=>soundtrack.volume=+volume.value/100;
+const mute=button(audioPanel,'Mute music',()=>{
+ soundtrack.muted=!soundtrack.muted;
+ mute.textContent=soundtrack.muted?'Unmute music':'Mute music';
+});
+function nextTrack(){
+ position=(position+1)%tracks.length;
+ soundtrack.src=tracks[position][1];
+ syncTrack();
 }
+button(audioPanel,'Skip track',()=>{requested=true;nextTrack()});
+soundtrack.onended=nextTrack;
+const pick=add(audioPanel,'input');
+pick.type='file';pick.multiple=true;pick.accept='audio/*,video/mp4,.mp4';pick.hidden=true;
+button(audioPanel,'Choose MP4 or audio file',()=>pick.click());
+pick.onchange=()=>{
+ if(!pick.files.length)return;
+ for(const file of pick.files)tracks.push([file.name,URL.createObjectURL(file)]);
+ position=tracks.length-pick.files.length-1;
+ requested=true;nextTrack();pick.value='';
+};
+const radio=add(audioPanel,'a','Open YouTube Mix ↗');
+radio.href='https://www.youtube.com/watch?v=x0MznxmUBK0&list=RDx0MznxmUBK0&start_radio=1';
+radio.target='_blank';radio.rel='noopener noreferrer';
+function syncTrack(){
+ const hold=document.hidden||$('match').classList.contains('active');
+ state.textContent=requested?'Music On':'Music Off';
+ toggle.setAttribute('aria-pressed',String(requested));
+ info.textContent=(requested&&!hold?'Playing · ':'Paused · ')+tracks[position][0];
+ if(!requested||hold){soundtrack.pause();return}
+ if(music.selectedIndex%2){music.selectedIndex--;music.onchange()}
+ if(!soundtrack.src)soundtrack.src=tracks[position][1];
+ soundtrack.play().catch(error=>{
+  if(error.name==='AbortError')return;
+  requested=false;state.textContent='Music Off';toggle.setAttribute('aria-pressed','false');
+  info.textContent='Playback unavailable. Try Skip track or choose a local file.';
+ });
+}
+new MutationObserver(syncTrack).observe($('match'),{attributes:true,attributeFilter:['class']});
+document.addEventListener('visibilitychange',syncTrack);
+syncTrack();
 music.onchange=async()=>{
  clearInterval(loop);
- if(music.selectedIndex%2)track.pause();
+ if(music.selectedIndex%2){requested=false;syncTrack()}
  if(!music.selectedIndex){await audio?.suspend();return}
  audio??=new AudioContext();await audio.resume();
  const theme=()=>{if(!document.hidden&&music.selectedIndex%2)notes([294,0,370,440,494,440,0,370,330,294,247,0,330,370,247,0])};

@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {quote} from '../src/systems/orders.mjs';
+import {calendarEvents} from '../src/systems/events.mjs';
+import {legends} from '../src/systems/transfers.mjs';
+import {transferPrice} from '../src/systems/economy.mjs';
+test('group orders use the price schedule, one per card, and atomic settlement',()=>{
+ const ids=legends.slice(0,3).map(p=>p.id);
+ const wallet={coins:15000000,signings:[]};
+ const offer=quote(wallet,ids,'buy','coins',14999999);
+ assert.equal(offer.matched,false);
+ assert.equal(wallet.coins,15000000);
+ const purchase=quote(wallet,ids,'buy','coins',15000000);
+ assert.equal(purchase.matched,true);assert.equal(purchase.updated.coins,0);
+ assert.throws(()=>quote(wallet,[ids[0],ids[0]],'buy','coins',null));
+ assert.throws(()=>quote(wallet,[...ids,'legend-7'],'buy','coins',null));
+ assert.throws(()=>quote(purchase.updated,ids,'sell','tokens',null));
+ const sale=quote(purchase.updated,ids,'sell','coins',null);
+ assert.equal(sale.total,15000000);assert.equal(sale.updated.coins,wallet.coins);
+ assert.equal(sale.updated.signings.length,0);
+ assert.equal(transferPrice(60).coins,25000);
+});
+test('calendar across civil, Chinese and Umm al-Qura boundaries',()=>{
+ for(const [date,name] of [
+  ['2026-12-25','Christmas'],['2026-04-05','Easter'],['2027-03-28','Easter'],
+  ['2027-01-01','New Year'],['2028-01-01','New Year'],['2026-02-17','Lunar New Year'],
+  ['2026-03-05','Ramadan'],['2026-03-21','Eid'],['2026-07-01','World Cup'],
+  ['2026-01-09','Winter'],['2026-08-31','Summer']]){
+  assert.ok(calendarEvents(new Date(date+'T12:00')).includes(name),name);
+ }
+ assert.ok(!calendarEvents(new Date(2027,6,1)).includes('World Cup'));
+});

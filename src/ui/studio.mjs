@@ -1,3 +1,4 @@
+import {quote as quoteOrder} from '../systems/orders.mjs';
 import {classics,legends,purchase,release} from '../systems/transfers.mjs?v=26';
 import {transferPrice} from '../systems/economy.mjs';
 
@@ -142,6 +143,8 @@ export function classicHub({section,button,add,read,save,names}){
     field.onchange=drawCards;return field;
   }
   const view=filter('Collection',['Recommended','My Players','Watchlist']);
+  const leagueFilter=filter('Playing career',['All leagues','La Liga','Serie A','Premier League']);
+  const clubs=[[1],[1],[1],[1,2],[1,2,3],[1,2],[2],[2]];
   const role=filter('Position',['All positions','GK','DF','MF','FW']);
   const rating=filter('Minimum rating',['All ratings','94','95','96']);
   const max=filter('Maximum O-Coins',['Any price','5000000','10000000']);
@@ -153,6 +156,54 @@ export function classicHub({section,button,add,read,save,names}){
     const line=add(history,'li','Completed · '+text);
     history.prepend(line);
   }
+  const basket=new Set(),fills=[];
+  const deal=add(filters,'details');add(deal,'summary','Buy or sell a group');
+  const count=add(deal,'p','Select players below. One copy per player.');
+  const side=add(deal,'select'),currency=add(deal,'select');
+  side.setAttribute('aria-label','Order type');currency.setAttribute('aria-label','Payment currency');
+  for(const name of ['buy','sell'])side.add(new Option(name));
+  for(const name of ['coins','tokens'])currency.add(new Option(name));
+  const limit=add(deal,'input');limit.type='number';limit.min=0;
+  limit.placeholder='Optional total offer';limit.setAttribute('aria-label','Total offer');
+  add(deal,'p','Buy at or below your offer. Sell at or above it. Unmatched orders expire immediately. Prices are fixed by rating.');
+  const decision=add(deal,'output');decision.setAttribute('role','status');
+  function selection(){
+   count.textContent='Quantity '+basket.size+' · '+legends.filter(p=>basket.has(p.id)).map(p=>p.name).join(', ');
+  }
+  button(deal,'Review order',()=>{
+   try{
+    const q=quoteOrder(day16Records,[...basket],side.value,currency.value,limit.value===''?null:+limit.value);
+    const description=side.value+' · '+q.fills.map(f=>f.name).join(', ')+' · '+q.total.toLocaleString()+' O-'+currency.value;
+    if(!q.matched){
+     decision.textContent='Offer expired. Listed total '+q.total.toLocaleString();
+     history.prepend(add(history,'li','Expired · '+description));return;
+    }
+    if(!confirm('Confirm '+description+'?')){decision.textContent='Cancelled';return}
+    if(!window.ofGuest)localStorage.setItem(day16RecordsKey,JSON.stringify(q.updated));
+    day16Records=q.updated;fills.push(...q.fills);receipt(description);
+    basket.clear();selection();decision.textContent='Completed';day16RenderRecords();
+   }catch(error){decision.textContent=error.message}
+  });
+  button(deal,'Clear selection',()=>{basket.clear();selection();drawCards()});
+  const valueBox=add(filters,'details');
+  add(valueBox,'summary','Market value & session prices');
+  const values=add(valueBox,'p'),chart=add(valueBox,'canvas');
+  chart.width=460;chart.height=100;chart.style.maxWidth='100%';
+  function recordPrice(id,currency){
+   const p=legends.find(p=>p.id===id);
+   fills.push({id,currency,unit:transferPrice(p.rating)[currency]});
+  }
+  function pricesFor(p){
+   const prices=fills.filter(f=>f.id===p.id&&f.currency==='coins').map(f=>f.unit);
+   const value=transferPrice(p.rating).coins;
+   values.textContent=p.name+' · '+value.toLocaleString()+' O-Coins'+(prices.length?
+     ' · Low '+Math.min(...prices).toLocaleString()+' · High '+Math.max(...prices).toLocaleString()+' · '+prices.length+' trades':' · No coin trades yet');
+   chart.hidden=!prices.length;chart.setAttribute('aria-label',values.textContent);
+   const ctx=chart.getContext('2d');ctx.clearRect(0,0,460,100);
+   const series=prices.slice(-40);
+   ctx.fillStyle='#8de6cb';
+   series.forEach((n,i)=>ctx.fillRect(i*460/series.length,100-96*n/10000000,Math.min(36,450/series.length),96*n/10000000));
+  }
   const watched=new Set(),cards=add(filters,'div');
   cards.className='legendGrid';
   search.oninput=drawCards;
@@ -161,6 +212,7 @@ export function classicHub({section,button,add,read,save,names}){
     const owned=id=>day16Records.signings.includes(id);
     const cost=p=>transferPrice(p.rating).coins;
     const rows=legends.filter(p=>p.name.toLowerCase().includes(search.value.trim().toLowerCase())
+      &&(!leagueFilter.selectedIndex||clubs[legends.indexOf(p)].includes(leagueFilter.selectedIndex))
       &&(!role.selectedIndex||p.position===role.value)
       &&(!rating.selectedIndex||p.rating>=+rating.value)
       &&(!max.selectedIndex||cost(p)<=+max.value)
@@ -178,6 +230,11 @@ export function classicHub({section,button,add,read,save,names}){
       add(pick,'strong',p.rating+'  ·  '+p.position);
       add(pick,'b',p.name);
       add(pick,'small',owned(p.id)?'In squad':cost(p).toLocaleString()+' O-Coins');
+      const select=button(tile,basket.has(p.id)?'✓ Selected':'+ Order',()=>{
+        if(basket.has(p.id))basket.delete(p.id);else basket.add(p.id);
+        selection();deal.open=true;drawCards();
+      });
+      select.setAttribute('aria-pressed',basket.has(p.id));
       button(tile,watched.has(p.id)?'★ Watching':'☆ Watch',()=>{
         if(watched.has(p.id))watched.delete(p.id);else watched.add(p.id);
         drawCards();
@@ -191,6 +248,7 @@ export function classicHub({section,button,add,read,save,names}){
       const updated=purchase(day16Records,chosen,currency);
       if(!confirm('Sign '+chosen.name+' for '+transferPrice(chosen.rating)[currency].toLocaleString()+' O-'+currency+'?'))return;
       if(!window.ofGuest)localStorage.setItem(day16RecordsKey,JSON.stringify(updated));
+      recordPrice(chosen.id,currency);
       receipt('Signed '+chosen.name+' · '+transferPrice(chosen.rating)[currency].toLocaleString()+' O-'+currency);
       day16Records=updated;
       day16RenderRecords();
@@ -208,6 +266,9 @@ export function classicHub({section,button,add,read,save,names}){
       const updated=release(day16Records,outgoing.value,trade?player.value:null);
       if(!confirm((trade?'Trade ':'Sell ')+outgoing.selectedOptions[0].text+'?'))return;
       if(!window.ofGuest)localStorage.setItem(day16RecordsKey,JSON.stringify(updated));
+      const method=day16Records.receipts[outgoing.value];
+      recordPrice(outgoing.value,method);
+      if(trade)recordPrice(player.value,method);
       receipt((trade?'Traded ':'Sold ')+outgoing.selectedOptions[0].text+(trade?' for '+player.selectedOptions[0].text:''));
       day16Records=updated;day16RenderRecords();notice.textContent='Transfer completed.';
     }catch(e){notice.textContent=e instanceof DOMException?'Cannot save transfer.':e.message}
@@ -226,6 +287,7 @@ export function classicHub({section,button,add,read,save,names}){
   function refresh(){
     drawCards();
     const r=day16Records,p=legends[player.selectedIndex],prices=transferPrice(p.rating);
+    pricesFor(p);
     balance.textContent=r.coins.toLocaleString()+' O-Coins · '+r.tokens.toLocaleString()+' O-Tokens';
     buttons[0].textContent='Pay '+prices.coins.toLocaleString()+' O-Coins';
     buttons[1].textContent='Pay '+prices.tokens.toLocaleString()+' O-Tokens';
@@ -250,6 +312,6 @@ export function classicHub({section,button,add,read,save,names}){
   }
   player.onchange=()=>{notice.textContent='';refresh();};
   outgoing.onchange=refresh;
-  window.addEventListener('guest-start',()=>{watched.clear();history.replaceChildren();refresh()});
+  window.addEventListener('guest-start',()=>{basket.clear();fills.length=0;selection();watched.clear();history.replaceChildren();refresh()});
   window.addEventListener('of-wallet',refresh);refresh();
 }

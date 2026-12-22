@@ -16,6 +16,7 @@ for(const name of countries){
  generatedTeams.add(name);
 }
 let cup=null;
+window.ofCupTeam=()=>cup?.playing?cup.team:null;
 const saveKey='ofWorldCup28';
 function restoreCup(){
  if(window.ofGuest)return;
