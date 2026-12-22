@@ -25,7 +25,15 @@ try{
   playedClubs=new Set(data.clubs);form=data.form.slice(-5);history.push(...data.history.slice(-50));
  }
 }catch{}
+window.addEventListener('guest-start',()=>{
+ recorded=false;
+ streak=best=total=wins=draws=losses=goalsFor=goalsAgainst=cleanSheets=0;
+ biggest=lastMatch=null;
+ playedClubs.clear();form.length=history.length=0;
+ renderHistory();
+});
 function rememberResults(){
+ if(window.ofGuest)return;
  try{localStorage.setItem(memoryKey,JSON.stringify({streak,best,total,wins,draws,losses,goalsFor,goalsAgainst,cleanSheets,biggest,clubs:[...playedClubs],form,history}))}catch{}
 }
 function renderHistory(){const el=$('ofHistory');el.replaceChildren();make('p',total+' played · '+wins+' wins · '+draws+' draws · '+losses+' losses',el);make('p','Winning streak: '+streak+' · Best: '+best,el);const stat=$('ofCareerStats');stat.textContent='Goals scored: '+goalsFor+' · Conceded: '+goalsAgainst+' · Clean sheets: '+cleanSheets+' · Win rate: '+(total?Math.round(wins/total*100):0)+'%';const ach=$('ofAchievements');ach.replaceChildren();for(const [label,done] of [['First win',wins>=1],['Hat-trick of wins',best>=3],['Ten goals',goalsFor>=10],['Clean sheet',cleanSheets>=1],['Five matches',total>=5]])make('p',(done?'✓ ':'🔒 ')+label,ach);$('ofForm').textContent=form.join(' · ')||'No results yet';$('ofRecords').textContent='Biggest win: '+(biggest?biggest.label:'None')+' · Clubs used: '+playedClubs.size+' · Goals per match: '+(total?(goalsFor/total).toFixed(1):'0');$('ofChallenges').textContent='Complete a match: '+Math.min(total,1)+'/1 · Score three goals: '+Math.min(goalsFor,3)+'/3 · Win two matches: '+Math.min(wins,2)+'/2';$('ofRematch').disabled=!lastMatch;if(!history.length)make('p','Finish a match to see your result here.',el);history.slice().reverse().forEach(r=>make('p',r,el))}

@@ -424,13 +424,21 @@ function sound(type){
  }catch{/* Playback can be restricted until a gesture. */}
 }
 window.addEventListener('match-sound',event=>sound(event.detail));
+let scoringClub='';
+window.addEventListener('scoring-club',event=>{scoringClub=event.detail});
 window.addEventListener('match-call',event=>{if(event.detail!==4)return;
  sound('goal');
  if(!effects||!context||document.hidden)return;
- [392,494,587,784,0,587,784,988,1175].forEach((hz,i)=>{
+ const signature=Array.from(scoringClub).reduce((n,c)=>(n*31+c.codePointAt(0))%36,0);
+ const melodies=[
+  [392,494,587,784,0,587,784,988,1175],
+  [392,392,587,0,494,587,784,0,784],
+  [784,587,494,392,0,494,587,784,988]
+ ];
+ melodies[signature%3].forEach((hz,i)=>{
   if(!hz)return;
   const tone=context.createOscillator(),gain=context.createGain(),t=context.currentTime+.15*i;
-  tone.type='triangle';tone.frequency.value=hz;
+  tone.type='triangle';tone.frequency.value=hz*2**(Math.floor(signature/3)/12);
   gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.15,t+.025);
   gain.gain.exponentialRampToValueAtTime(.001,t+.5);
   tone.connect(gain).connect(channel('Effects'));tone.start(t);tone.stop(t+.52);

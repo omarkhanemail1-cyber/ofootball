@@ -17,11 +17,12 @@ with sync_playwright() as w:
    }""")
    assert 'Brazil · Group match 1' in p.text_content('#cupContent')
    p.evaluate("""()=>{
-    const clip=[{p:[[50,50]],b:[55,50]},{p:[[52,50]],b:[60,51]}];
+    const clip=[55,60].map(x=>({p:Array.from({length:22},(_,i)=>[10+3*i,50]),b:[x,50],height:0,colors:[['#123456','#456789'],['#fff','#777']]}));
     ofAddHighlights(document.body,[{minute:1,type:'goal',name:'Test',clip}]);
     document.body.lastElementChild.click();
    }""")
-   for i in range(4):p.select_option('[aria-label="Replay camera"]',index=i)
+   print("3D available",p.evaluate("prepareHighlightCamera()"))
+   for i in range(4):p.select_option('#replayEditor [aria-label="Replay camera"]',index=i)
    p.evaluate("document.querySelector('#replayEditor').close()")
   p.evaluate("""()=>{document.querySelector('#localPlay').click();document.querySelector('#arrival').remove();document.body.classList.remove('arriving');show('home');document.querySelectorAll('dialog[open]').forEach(d=>d.close());document.querySelector('#centreNav button:nth-child(1)');[...document.querySelectorAll('#centreNav button')].find(x=>x.textContent==='AI Coach').click()}""")
   p.fill('[aria-label="Ask your coach"]','What formation?')

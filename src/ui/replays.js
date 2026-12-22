@@ -34,13 +34,18 @@ function ofAddHighlights(parent,events=ofMatchEvents){
   angle.setAttribute('aria-label','Replay camera');
   for(const name of ['Director','Wide','Follow ball','Behind goal'])angle.add(new Option(name));
   canvas.after(angle);angle.onchange=draw;
+  if(clips.some(e=>e.clip[0].colors))window.prepareHighlightCamera?.().then(ok=>{
+   if(ok&&panel.open)draw();
+  });
   function draw(){
    const e=clips[index],sample=e.clip[frame];
    label.textContent=e.minute+'′ · '+e.type.toUpperCase()+' · '+e.name;
    duration.value=((cuts[index][1]-cuts[index][0]+1)/10).toFixed(1)+' s';
    ctx.fillStyle='#247344';ctx.fillRect(0,0,700,450);
-   ctx.save();
+
    const mode=angle.selectedIndex|| (frame<cuts[index][1]*.45?1:frame<cuts[index][1]*.8?2:3);
+   if(window.drawHighlightCamera?.(ctx,e.clip,frame,['','broadcast','follow','behind'][mode]))return;
+   ctx.save();
    const bx=sample.b[0]*7,by=sample.b[1]*4.5;
    if(mode===2){
     ctx.translate(-Math.min(420,Math.max(0,bx*1.6-350)),-Math.min(270,Math.max(0,by*1.6-225)));
