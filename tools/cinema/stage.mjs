@@ -2,7 +2,7 @@
 import * as T from '../../assets/vendor/three/build/three.module.min.js';
 const W=+(new URLSearchParams(location.search).get('w')||1280),H=W*9/16;
 const out=document.querySelector('canvas');out.width=W;out.height=H;
-const ctx=out.getContext('2d'),R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+const ctx=out.getContext('2d'),R=new T.WebGLRenderer({antialias:W<1920,preserveDrawingBuffer:true});
 R.setSize(W,H);
 const S=new T.Scene(),C=new T.PerspectiveCamera(42,W/H,.04,340);
 const {sin,cos,PI,max,min,abs}=Math,tau=PI*2;
@@ -131,7 +131,7 @@ function player(i,x,z,yaw,pose='idle',phase=0,k=0){
  const shorts=ref||keeper?0x101624:white?0xe4effb:0x091c73;
  const skin=[0xb86846,0x693b2c,0xdc936b,0x7d462d,0xe8b08c,0x975236][i%6];
  const hair=i%6===4?0x6f4829:0x19151b;
- const run=pose==='run',walk=pose==='walk',cheer=pose==='cheer',slide=pose==='slide',dive=pose==='dive',shoot=pose==='shoot';
+ const run=['run','scissors','cut','flick'].includes(pose),walk=pose==='walk',cheer=pose==='cheer',slide=pose==='slide',dive=pose==='dive',shoot=pose==='shoot';
  const bike=pose==='bike',kneel=pose==='kneel',slip=pose==='slip';
  const rise=1-ease(k/.081)+ease((k-.46)/.37),fall=ease((k-.12)/.42)*(1-ease((k-.58)/.42));
  const stride=sin(phase),speed=run?1:walk?.45:0;
@@ -174,6 +174,20 @@ function player(i,x,z,yaw,pose='idle',phase=0,k=0){
   if(!dive&&!cheer&&!bike)ankle.y=max(-hip+.07,ankle.y);
   if(slip){knee.y=max(knee.y,.08-hip)}
   if(kneel){ankle.y=-hip+.084}
+  if(pose==='scissors'){
+   const f=clamp(2*k-(s===1?0:1)),sweep=sin(PI*f);
+   ankle.set(.046+.58*sweep,-hip+.098+.236*sweep,s*(.17-.31*sin(tau*f)));
+   knee.set(.18+.22*sweep,-.34,s*.15+ankle.z*.42);
+  }else if(pose==='cut'&&s===1){
+   ankle.set(.36,-hip+.127,.11+.39*sin(tau*k));
+   knee.set(.33,-.34,ankle.z*.59);
+  }else if(pose==='flick'){
+   const flip=ease((k-.56)/.44);
+   ankle.set(s===1?-.04-.32*flip:.1,-hip+.094+(s===1?.46*flip:0),s*.12);
+   knee.set(.14,-.38+.11*flip,s*.1);
+  }else if(pose==='gate'){
+   ankle.set(.06,-hip+.095,s*.39);knee.set(.16,-.37,s*.25);
+  }
   if(slide){ankle.y=-.14;knee.y=0}
   limb(a,knee,.091,skin);limb(a,a.clone().lerp(knee,.69),.116,shorts);
   limb(knee,ankle,.072,white?shirt:shorts);
@@ -185,7 +199,11 @@ function player(i,x,z,yaw,pose='idle',phase=0,k=0){
   const shoulder=at(.515,s*.218);
   let elbow=shoulder.clone().add(V(-.067-.244*sw*speed,-.273+.1*speed,s*.09));
   let wrist=elbow.clone().add(V(.12+.111*speed,-.212+.217*speed,s*.012));
-  if(bike||slip||kneel){
+  if(pose==='disbelief'){
+   const f=ease((phase/7.6-28.41)/.66);
+   elbow.lerp(shoulder.clone().add(V(.17,.116,s*.197)),f);
+   wrist.lerp(head.clone().add(V(.017,.048,s*.145)),f);
+  }else if(bike||slip||kneel){
    elbow=shoulder.clone().add(V(.04,-.11,s*.27));
    wrist=elbow.clone().add(V(.09,-.04,s*.24));
    if(kneel){
@@ -465,6 +483,82 @@ function attack(u){
  else if(u<23)cam([cx-.85+.64*cos(joy*.95),1.1,cz+3.4],[cx,1.24,cz],34);
  else cam([57,10+(u-23)*8,32],[41,3,2],54);
 }
+// One continuous counterattack, from the centre circle to the keeper's gloves.
+function showcase(t){
+ const x=min(41.26,1.7*t),phase=t*7.6;
+ const side=.94*ease((t-5.5)/1.05)-1.95*ease((t-8.39)/1.12)+1.1*ease((t-11.37)/1.15);
+ const s=side+1.31*ease((t-13.95)/.88)-1.31*ease((t-15)/1.24)-1.24*ease((t-20)/1.5)+1.15*ease((t-21.8)/1.63);
+ const spin=ease((t-10.25)/1.67);
+ let pose='run',k=0,yaw=tau*spin;
+ let bx=x+.53+.115*sin(phase),bz=s+.1*sin(phase/2),by=.119+.057*abs(cos(phase));
+ if(t>=3.33&&t<5.65){
+  pose='scissors';k=(t-3.33)/2.32;
+  bx=x+.46;bz=s+.045*sin(k*tau*2);by=.12;
+ }else if(t>=7&&t<9.56){
+  pose='cut';k=(t-7)/2.56;
+  bz=s+.43*sin(PI*k*2);bx=x+.48;
+ }else if(t>=10.25&&t<11.92){
+  bx=x+.46*cos(yaw);bz=s+.46*sin(yaw);
+ }else if(t>=13.5&&t<16.6){
+  const q=ease((t-13.5)/3.1);
+  bx=x+.54+1.33*sin(q*PI);bz=side;by=.124;
+ }else if(t>=18.73&&t<20.18){
+  k=(t-18.73)/1.45;pose='flick';
+  bx=x+.54-.79*ease(k*1.48);bz=s;by=.12+.49*ease((k-.56)/.44);
+ }else if(t>=20.18&&t<24.25){
+  const f=(t-20.18)/4.07;
+  bx=34.056+8.05*f;by=.61+.17*f+2.31*4*f*(1-f);bz=.086*(1-f);
+ }
+ if(t>23.74){pose='shoot';k=ease((t-23.74)/.7)*(1-ease((t-24.41)/.6))}
+ if(t>=25.01)pose=t>28.41?'disbelief':'idle';
+ if(t>=24.25){
+  const a=clamp((t-24.25)/2.17),h=clamp((t-26.42)/2.7);
+  bx=42.106+9.92*a+3.3*h;by=.78+1.27*a+.19*sin(PI*a)+1.32*h+2.07*sin(PI*h);bz=2.01*a+5.84*h;
+  yaw=.18;
+ }
+ player(0,x,s,yaw,pose,phase,k);
+ kick(bx,by,bz,t*15);
+ // Approach and turn rather than shadowing the dribbler.
+ for(const [id,when,lane] of [[15,5.96,-.35],[16,9.18,1.12],[17,11.71,-1.17],[18,14.55,.09],[19,21.42,.06]]){
+  const u=t-when;
+  if(u < -10||u>7)continue;
+  const gate=id===18&&abs(u)<.79;
+  const dx=when*1.7+(id===18?1.36:id===19?.54:.6)+max(0,-u-.45)*.88+max(u-1.04,0)*1.14;
+  const dz=lane+min(4,max(-u-.4,0))*(id%2?.42:-.44)+.28*ease(u-1);
+  player(id,dx,dz,PI+PI*ease((u+.18)/1.15),gate?'gate':'run',phase+id);
+ }
+ for(const i of [1,4,7,13,14,20]){
+  const dir=i%2?1:-1;
+  player(i,min(48,x+(i<11?-1:4)+i%4),dir*(7.9+i%4*2+(i===14||i===20?6:0))+sin(t+i),0,'run',phase+i);
+ }
+ const dive=ease((t-25.47)/1.78);
+ player(11,52.08,.18+1.61*dive,PI,dive?'dive':'idle',phase,dive);
+ if(t<3.33)cam([x+3.6,4.41-.88*t,6.2],[x+.34,.7,0],36,-.018);
+ else if(t<5.67)cam([x+2.64,.42,1.84],[x+.23,.46,s],28,.018);
+ else if(t<7)cam([x+3.5,1.26,3.61],[x,.87,s],33);
+ else if(t<9.55)cam([x+2.51,.64,s-2.49],[x+.29,.58,s],31,-.021);
+ else if(t<12.68){
+  const a=.45+.74*(t-9.55);
+  cam([x+4.72*cos(a),1.52+.77*sin(t-9.55),s+4.72*sin(a)],[x,.86,s],31);
+ }else if(t<15.8)cam([x+2.3,.53,5.77],[x+.86,.82,.58],28,-.021);
+ else if(t<18.73)cam([x-3,7,11],[x+2,.5,.25],39);
+ else if(t<20.18)cam([x-1.56,.43,-1.74],[x,.36,s],33);
+ else if(t<23.74)cam([x+.86,1.09,-8.71],[x+.62,1.51,s*.4],29,.028);
+ else if(t<24.84)cam([41.87,1.12,3.32],[41.55,.96,0],34,-.025);
+ else if(t<26.93)cam([46.6,.86,-2.13],[52.15,1.23,1.32],42);
+ else if(t<28.42)cam([46.2,1.64,11.3],[52.86,2.42+1.29*ease(t-27),4.35],45);
+ else cam([44.3,1.77,1.45],[41.13,1.32,0],26-.97*(t-28.42));
+}
+function replay(t){
+ rush(t);
+ if(t<26.67){
+  const a=.78+(t-25.75)*.75;
+  cam([44.1+4.6*cos(a),1.36,4.6*sin(a)-.65],[44.33,1.51,-.61],41);
+ }else{
+  cam([48.1,1.08,-1.98],[52.25,1.57,1.32],49-9*(t-26.67));
+ }
+}
+
 function paint(kind,t){
  sparks.forEach((m,i)=>{
   m.visible=kind==='ad'&&t>=29&&t<37;
@@ -477,7 +571,7 @@ function paint(kind,t){
  ctx.setTransform(W/1280,0,0,W/1280,0,0);
  if(brandShot)brand(t>=37?t-37:t,t>=37);
  else{
-  const b=ad?t-4:t,light=.125+.875*ease(b/1.8);
+  const b=kind==='skills'||kind==='cup'?6:ad?t-4:t,light=.125+.875*ease(b/1.8);
   sky.intensity=1.45*light;key.intensity=2.25*light;rim.intensity=2.7*light;
   lamps.forEach(([lamp,s],i)=>{lamp.visible=s.visible=b>(i%6)*.16});
   flags.forEach((f,i)=>f.rotation.z=sin(i+t*(t>27?9:4))*.45);
@@ -488,7 +582,9 @@ function paint(kind,t){
   crowd.scale.set(1,1,1);crowd.material.size=1.3;
   for(const batch of batches)batch.count=0;
   shadows.forEach(m=>m.visible=false);ball.visible=true;ripple(-1);
-  if(kind==='cup'){
+  if(kind==='skills')showcase(t);
+  else if(kind==='replay')replay(t);
+  else if(kind==='cup'){
    const q=ease((t-.65)/1.1);
    ball.visible=false;
    player(0,0,0,PI/2,'lift',t,1.41*q-.22+.035*sin(t*5));
@@ -507,6 +603,22 @@ function paint(kind,t){
   R.render(S,C);ctx.drawImage(R.domElement,0,0,1280,720);
   const vignette=ctx.createRadialGradient(640,350,180,640,350,760);
   vignette.addColorStop(0,'#00152900');vignette.addColorStop(1,'#0109179c');ctx.fillStyle=vignette;ctx.fillRect(0,0,1280,720);
+  if(kind==='replay'){
+   ctx.fillStyle='#001724ee';ctx.fillRect(50,46,174,44);
+   text('REPLAY   /   0.45×',137,75,17,'#c1ff4a');
+  }
+  if(kind==='skills'){
+   const wash=ctx.createLinearGradient(0,0,0,720);
+   wash.addColorStop(0,'#0643894a');wash.addColorStop(1,'#03265608');
+   ctx.fillStyle=wash;ctx.fillRect(0,0,1280,720);
+   ctx.strokeStyle='#d3faff52';ctx.lineWidth=1;
+   ctx.beginPath();
+   for(let i=0;i<385;i++){
+    const x=(i*707.29+1400-t*43)%1400,y=(i*147.87+t*(426+i%7*24))%760;
+    ctx.moveTo(x,y);ctx.lineTo(x-2,y+7+i%6);
+   }
+   ctx.stroke();
+  }
   if(ad&&t>=34.02)finale(t-34.02);
   if(kind==="intro"&&t>3&&t<7){ctx.globalAlpha=ease(t-3)*ease(7-t);ctx.drawImage(logo,48,44,130,76);ctx.globalAlpha=1}
   if(ad&&t>=18&&t<33){

@@ -171,3 +171,6 @@ The standalone 40-second spot features a straight dribble, a closing defender wh
   Direct film previews remain available.
 - Keep OAuth on the originating game host and make configured sign-in buttons
   available while the Instagram configuration check finishes.
+## Under the Floodlights
+
+The extended advertisement reuses the existing match animation and adds a rain sequence, overhead replay, cup presentation, original 128 BPM instrumental and continuous match commentary. The MP4, instrumental MP3 and English VTT live under assets/cinema/floodlights. See tools/cinema/README.md for the exact filenames and rebuild steps. The earlier clips and game launch flow are unchanged.

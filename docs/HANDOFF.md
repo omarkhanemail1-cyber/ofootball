@@ -147,3 +147,6 @@ and python tests/after_trailer.py cloud_account. The entry test uses mock provid
 responses. A real Google login requires provider configuration in src/online/README.md.
 Apply the intro_receipts migration when restoring a Supabase project. It was applied
 to the current project. Do not put account IDs or nicknames in URLs.
+## Under the Floodlights
+
+The extended advertisement reuses the existing match animation and adds a rain sequence, overhead replay, cup presentation, original 128 BPM instrumental and continuous match commentary. The MP4, instrumental MP3 and English VTT live under assets/cinema/floodlights. See tools/cinema/README.md for the exact filenames and rebuild steps. The earlier clips and game launch flow are unchanged.
