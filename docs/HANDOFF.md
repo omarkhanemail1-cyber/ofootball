@@ -155,3 +155,4 @@ Quick access Music uses a looping Audio element. Rebuild assets/cinema/music.mp4
 
 ## Matchday checks · December 22
 Serve the repository at localhost port 8042 and run `python tools/matchday_check.py` using Chromium and Playwright. For the mocked account fixture use port 8081 and run `python tests/entry.py`. Run `node --test tests/*.test.mjs` for the unit suite. See STATUS.md for the limits of these checks. Rebuild match commentary with `python tools/cinema/calls.py` from the original voice takes.
+The header music switch supersedes Quick access. Run python tools/cinema/matchday_music.py with NumPy and FFmpeg to regenerate song1–5. The playlist order and gesture fallback live in src/ui/broadcast.mjs.

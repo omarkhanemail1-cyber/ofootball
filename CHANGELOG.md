@@ -174,3 +174,5 @@ The standalone 40-second spot features a straight dribble, a closing defender wh
 ## Under the Floodlights
 
 The extended advertisement reuses the existing match animation and adds a rain sequence, overhead replay, cup presentation, original 128 BPM instrumental and continuous match commentary. The MP4, instrumental MP3 and English VTT live under assets/cinema/floodlights. See tools/cinema/README.md for the exact filenames and rebuild steps. The earlier clips and game launch flow are unchanged.
+
+Under the Floodlights now blends the driving match score into an F major celebration from 48.75 to 75 seconds. The picture and commentary timings are unchanged.

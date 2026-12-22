@@ -164,25 +164,80 @@ function notes(sequence,chant=false){
 }
 // The Pages mirror only forwards selected film paths. Load music from the upstream host.
 const soundtrack=new Audio();
+const titles=['Under the Floodlights','Turnstiles','Blue Hour','Counterattack','Sun Terrace','Final Whistle'];
+const base=location.hostname==='ofootball-matchday.pages.dev'
+ ? 'https://omarkhanemail1-cyber.github.io/ofootball/assets/cinema/' : 'assets/cinema/';
+let index=0,enabled=true,waiting=false,failures=0;
+try{enabled=localStorage.getItem('ofMusic')!=='off'}catch{}
 soundtrack.preload='none';
 soundtrack.volume=.45;
-const tracks=[
- ['Under the Floodlights',location.hostname==='ofootball-matchday.pages.dev'
-  ? 'https://omarkhanemail1-cyber.github.io/ofootball/assets/cinema/music.mp4'
-  : 'assets/cinema/music.mp4'],
- ['Terraces','assets/matchday/terraces.mp3']
-];
-let position=0,requested=false;
-const toggle=button(document.querySelector('#ofQuickTools .of-category-grid')||audioPanel,'',()=>{
- requested=!requested;
- syncTrack();
+function loadSong(){
+ soundtrack.src=base+(index?'song'+index:'music')+'.mp4';
+}
+loadSong();
+const toggle=button(document.querySelector('header'),'',()=>{
+ setMusic(!enabled||waiting);
 });
 toggle.id='ofMusic';
-toggle.style.setProperty('--tile','#116d65');
-add(toggle,'span','♫').setAttribute('aria-hidden','true');
-const state=add(toggle,'strong');
-const info=add(audioPanel,'output');
+const homeButton=toggle.previousElementSibling;
+function placeMusic(){
+ const arriving=document.body.classList.contains('arriving');
+ if(arriving)document.body.append(toggle);
+ else homeButton.before(toggle);
+ toggle.style.position=arriving?'fixed':'';
+ toggle.style.top='max(10px,env(safe-area-inset-top))';
+ toggle.style.right='12px';
+ toggle.style.zIndex='100005';
+}
+toggle.style.cssText='width:auto;min-height:38px;padding:8px 12px;border-radius:20px;white-space:nowrap;font-size:13px';
+placeMusic();
+new MutationObserver(placeMusic).observe(document.body,{attributeFilter:['class']});
+function syncTrack(){
+ toggle.textContent=waiting?'♫ Play music':enabled?'♫ Music On':'♫ Music Off';
+ toggle.style.background=enabled&&!waiting?'#08725e':'#26354b';
+ toggle.style.color='white';
+ toggle.setAttribute('aria-pressed',String(enabled&&!waiting));
+ toggle.title=localTrack?'Your file':titles[index];
+}
+function setMusic(on){
+ enabled=on;
+ waiting=false;
+ try{localStorage.setItem('ofMusic',on?'on':'off')}catch{}
+ if(on)startTrack();
+ else{
+  soundtrack.pause();
+  info.textContent='Music paused.';
+ }
+ syncTrack();
+}
+function unlock(event){
+ if(waiting&&enabled&&!toggle.contains(event.target))startTrack();
+}
+for(const type of ['click','keydown','touchend'])document.addEventListener(type,unlock,true);
+soundtrack.onended=()=>{
+ if(!enabled||localTrack)return;
+ index=(index+1)%titles.length;
+ loadSong();
+ startTrack();
+};
+const pick=add(audioPanel,'input');
+pick.type='file';
+pick.accept='audio/*,video/mp4,.mp4';
+pick.hidden=true;
+button(audioPanel,'Choose MP4 or audio file',()=>pick.click());
+const info=add(audioPanel,'p','Music loops without video. Your chosen file stays on this device until reload.');
 info.setAttribute('role','status');
+let localTrack;
+pick.onchange=()=>{
+ const file=pick.files[0];
+ if(!file)return;
+ soundtrack.pause();
+ if(localTrack)URL.revokeObjectURL(localTrack);
+ soundtrack.src=localTrack=URL.createObjectURL(file);
+ pick.value='';
+ soundtrack.loop=true;
+ setMusic(true);
+};
 const volume=add(add(audioPanel,'label','Home music volume '),'input');
 volume.type='range';volume.max=100;volume.value=45;
 volume.oninput=()=>soundtrack.volume=+volume.value/100;
@@ -190,45 +245,57 @@ const mute=button(audioPanel,'Mute music',()=>{
  soundtrack.muted=!soundtrack.muted;
  mute.textContent=soundtrack.muted?'Unmute music':'Mute music';
 });
-function nextTrack(){
- position=(position+1)%tracks.length;
- soundtrack.src=tracks[position][1];
- syncTrack();
-}
-button(audioPanel,'Skip track',()=>{requested=true;nextTrack()});
-soundtrack.onended=nextTrack;
-const pick=add(audioPanel,'input');
-pick.type='file';pick.multiple=true;pick.accept='audio/*,video/mp4,.mp4';pick.hidden=true;
-button(audioPanel,'Choose MP4 or audio file',()=>pick.click());
-pick.onchange=()=>{
- if(!pick.files.length)return;
- for(const file of pick.files)tracks.push([file.name,URL.createObjectURL(file)]);
- position=tracks.length-pick.files.length-1;
- requested=true;nextTrack();pick.value='';
-};
+button(audioPanel,'Skip track',()=>{
+ if(localTrack){
+  URL.revokeObjectURL(localTrack);localTrack=null;soundtrack.loop=false;
+ }
+ index=(index+1)%titles.length;
+ loadSong();setMusic(true);
+});
 const radio=add(audioPanel,'a','Open YouTube Mix ↗');
 radio.href='https://www.youtube.com/watch?v=x0MznxmUBK0&list=RDx0MznxmUBK0&start_radio=1';
 radio.target='_blank';radio.rel='noopener noreferrer';
-function syncTrack(){
- const hold=document.hidden||$('match').classList.contains('active');
- state.textContent=requested?'Music On':'Music Off';
- toggle.setAttribute('aria-pressed',String(requested));
- info.textContent=(requested&&!hold?'Playing · ':'Paused · ')+tracks[position][0];
- if(!requested||hold){soundtrack.pause();return}
- if(music.selectedIndex%2){music.selectedIndex--;music.onchange()}
- if(!soundtrack.src)soundtrack.src=tracks[position][1];
- soundtrack.play().catch(error=>{
-  if(error.name==='AbortError')return;
-  requested=false;state.textContent='Music Off';toggle.setAttribute('aria-pressed','false');
-  info.textContent='Playback unavailable. Try Skip track or choose a local file.';
- });
+function holdMusic(){return document.hidden||$('match').classList.contains('active')}
+function resumeHomeMusic(){
+ if(holdMusic())soundtrack.pause();
+ else if(enabled&&soundtrack.paused)startTrack();
 }
-new MutationObserver(syncTrack).observe($('match'),{attributes:true,attributeFilter:['class']});
-document.addEventListener('visibilitychange',syncTrack);
+new MutationObserver(resumeHomeMusic).observe($('match'),{attributeFilter:['class']});
+document.addEventListener('visibilitychange',resumeHomeMusic);
+async function startTrack(){
+ if(holdMusic())return;
+ if(music.selectedIndex%2){
+  music.selectedIndex--;
+  music.onchange();
+ }
+ try{
+  await soundtrack.play();
+  waiting=false;
+  failures=0;
+  syncTrack();
+  info.textContent=localTrack?'Playing your file on repeat.':'Now playing '+titles[index];
+ }catch(error){
+  if(error.name==='AbortError'||!enabled)return;
+  if(error.name==='NotAllowedError'){
+   waiting=true;
+   syncTrack();
+   return;
+  }
+  if(!localTrack&&++failures<titles.length){
+   soundtrack.onended();
+   return;
+  }
+  failures=0;
+  enabled=false;
+  syncTrack();
+  info.textContent='Music unavailable. Try another audio file.';
+ }
+}
 syncTrack();
+if(enabled)startTrack();
 music.onchange=async()=>{
  clearInterval(loop);
- if(music.selectedIndex%2){requested=false;syncTrack()}
+ if(music.selectedIndex%2)setMusic(false);
  if(!music.selectedIndex){await audio?.suspend();return}
  audio??=new AudioContext();await audio.resume();
  const theme=()=>{if(!document.hidden&&music.selectedIndex%2)notes([294,0,370,440,494,440,0,370,330,294,247,0,330,370,247,0])};
