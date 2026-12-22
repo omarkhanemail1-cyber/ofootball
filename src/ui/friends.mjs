@@ -28,7 +28,7 @@ export function privatePlay({auth,base,apikey,controls,add,button}){
  let revision,active,pending;
  async function rpc(op,payload={},endpoint='of_game22'){
   const {data:{session}}=await auth.getSession();
-  if(!session||!area.isConnected)throw Error();
+  if(window.ofGuest||!session||!area.isConnected)throw Error();
   const response=await fetch(base+'/rest/v1/rpc/'+endpoint,{
    method:'POST',headers:{apikey,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},
    body:JSON.stringify({op,payload}),signal:AbortSignal.timeout(12000)
@@ -89,7 +89,15 @@ export function privatePlay({auth,base,apikey,controls,add,button}){
   });
  });
  const progress=new Map();
+ const filter=add(area,'input');
+ filter.type='search';filter.placeholder='Find a friend by nickname';
+ filter.setAttribute('aria-label','Search existing friends');
+ const aliases=new Map();
  const list=add(area,'div');
+ function search(){
+  for(const card of list.children)card.hidden=!card.dataset.name?.includes(filter.value.toLowerCase().trim());
+ }
+ filter.oninput=search;
  action(area,'Refresh friends',refresh);
  const retry=action(area,'Retry score',submit);
  retry.hidden=true;
@@ -104,7 +112,16 @@ export function privatePlay({auth,base,apikey,controls,add,button}){
   for(const row of rows){
    const {id,challenge}=row;
    const card=add(list,'article');card.className='card';
-   add(card,'h4','Friend '+id.slice(0,8));
+   const handle='Friend '+id.slice(0,8);
+   add(card,'h4',handle);
+   const alias=add(card,'input');alias.maxLength=18;alias.placeholder='Private nickname';
+   alias.setAttribute('aria-label','Nickname for '+handle);
+   alias.value=aliases.get(id)||'';
+   alias.oninput=()=>{
+    aliases.set(id,alias.value);
+    card.dataset.name=(handle+' '+alias.value).toLowerCase();
+   };
+   alias.oninput();search();
    const command=op=>async()=>{await rpc(op,{id,challenge});await refresh()};
    action(card,'Report friend',async()=>{
     if(confirm('Send the account pair and time for manual review?')){

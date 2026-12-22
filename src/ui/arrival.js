@@ -28,8 +28,12 @@
   if(saved)greet(saved);
   else{step('nameStep');username.focus({preventScroll:true})}
  }
- $('nameBack').onclick=()=>step('accountStep');
- $('localPlay').onclick=profile;
+ $('nameBack').onclick=()=>window.ofGuest?location.reload():step('accountStep');
+ $('localPlay').onclick=()=>{
+  window.ofGuest=true;
+  window.dispatchEvent(new Event('guest-start'));
+  saved='';username.value='';profile();
+ };
  $('editNickname').onclick=()=>{step('nameStep');username.focus()};
  $('profileForm').onsubmit=e=>{
   e.preventDefault();
@@ -37,7 +41,7 @@
   if(!/^[\p{L}\p{N}_-]{2,18}$/u.test(name)){
    $('nameHint').textContent='Use 2–18 letters, numbers, underscores or hyphens.';return;
   }
-  try{localStorage.setItem('ofNickname',name)}catch{}
+  if(!window.ofGuest)try{localStorage.setItem('ofNickname',name)}catch{}
   saved=name;greet(name);
  };
  $('enterStadium').onclick=()=>{
@@ -78,7 +82,7 @@
   watch.observe($('emailBox'),{childList:true,subtree:true});update();
   setTimeout(()=>{if(email.disabled&&google.disabled)hint.textContent='Account service unavailable. Continue as a guest or retry later.'},12000);
  }
- if(saved){username.value=saved;$('localPlay').textContent='Continue as '+saved}
+ $('localPlay').textContent='Play as guest · no progress saved'
  if(new URLSearchParams(location.search).get('film')==='intro'){
   gate.remove();document.body.classList.remove('arriving');window.dispatchEvent(new Event('of-walkout'));
  }

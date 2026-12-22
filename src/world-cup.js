@@ -16,6 +16,29 @@ for(const name of countries){
  generatedTeams.add(name);
 }
 let cup=null;
+const saveKey='ofWorldCup28';
+function restoreCup(){
+ if(window.ofGuest)return;
+ try{
+  const saved=JSON.parse(localStorage.getItem(saveKey));
+  const {order,state}=saved;
+  if(!Array.isArray(order)||order.length!==48||!countries.every(t=>order.includes(t))||
+     !countries.includes(state.team)||!Array.isArray(state.history)||!Array.isArray(state.brackets)||
+     !Number.isInteger(state.stage)||state.stage< -1||state.stage>4||
+     !Number.isInteger(state.day)||state.day<0||state.day>3||
+     !countries.every(t=>Number.isInteger(state.table[t].pts)))return;
+  const prior=groups.flat();
+  groups.forEach((g,i)=>g.splice(0,4,...order.slice(i*4,i*4+4)));
+  cup={...state,playing:false};
+  try{if(!cup.done&&!fixture()?.includes(cup.team))throw Error()}
+  catch{cup=null;groups.forEach((g,i)=>g.splice(0,4,...prior.slice(i*4,i*4+4)))}
+ }catch{}
+}
+window.addEventListener('guest-start',()=>{
+ cup=null;next.hidden=true;
+ groups.forEach((g,i)=>g.splice(0,4,...originalDraw[i]));
+});
+
 const panel=document.createElement('section');panel.id='cup';panel.className='screen';panel.innerHTML='<div class="eyebrow">INTERNATIONAL FOOTBALL</div><h1>World Cup</h1><div id="cupContent" class="card"></div>';document.querySelector('main').append(panel);
 document.getElementById('ofCupEntry').onclick=()=>{show('cup');render()};
 const next=document.createElement('button');next.textContent='Finish match / view tournament';next.hidden=true;document.querySelector('#match .actions').append(next);
@@ -54,6 +77,12 @@ function resolve(p,g){
  p.winner=p.teams[Number(pens[1]>pens[0])];
 }
 function render(){const el=document.getElementById('cupContent');el.replaceChildren();const add=(tag,t,parent=el)=>{const n=document.createElement(tag);n.textContent=t;parent.append(n);return n};const btn=(t,fn)=>{const b=add('button',t);b.onclick=fn;return b};if(!cup){
+ if(!window.ofGuest){
+  try{if(localStorage.getItem(saveKey))btn('Resume saved World Cup',()=>{
+   restoreCup();
+   if(cup)render();else add('p','This save could not be restored.');
+  })}catch{}
+ }
  const draw=add('details','');add('summary','Custom World Cup draw',draw);
  add('p','Swap two countries or shuffle all 48. Select your team below to begin.',draw);
  const picks=[0,1].map(i=>{
@@ -76,6 +105,15 @@ function render(){const el=document.getElementById('cupContent');el.replaceChild
  });
  control('Restore original draw',()=>arrange(originalDraw.flat()));
  add('p','Choose one of 48 countries. Top two in each group and eight best third-place teams qualify.');groups.forEach((g,i)=>{const d=add('details','');d.open=true;add('summary','Group '+String.fromCharCode(65+i),d);g.forEach(c=>{const b=add('button',c,d);b.onclick=()=>begin(c);});});return;}
+if(!window.ofGuest){
+ const feedback=add('output','');
+ btn('Save tournament',()=>{
+  try{
+   localStorage.setItem(saveKey,JSON.stringify({order:groups.flat(),state:{...cup,playing:false}}));
+   feedback.textContent='Tournament saved on this device.';
+  }catch{feedback.textContent='Unable to save on this device.'}
+ });
+}
 if(generatedTeams.has(cup.team))add('p','Fictional squad · generated for this tournament');
 add('h2',cup.team+' · '+(cup.done?'Tournament complete':cup.stage<0?'Group match '+(cup.day+1):rounds[cup.stage]));
 for(const [i,g] of groups.entries()){const d=add('details','');d.open=g.includes(cup.team);add('summary','Group '+String.fromCharCode(65+i),d);const table=add('table','',d);const row=vals=>{const tr=add('tr','',table);vals.forEach(v=>add('td',String(v),tr));};row(['Team','P','GD','Pts']);g.slice().sort(rank).forEach(t=>{const x=cup.table[t];row([t,x.p,x.gf-x.ga,x.pts]);});}

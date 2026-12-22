@@ -4,7 +4,9 @@ import {GoTrueClient} from '../../assets/vendor/auth.mjs';
 const base='https://aargjpbariyrboeqalrm.supabase.co';
 // Public browser identifier. Never use a secret or service role key here.
 const apikey='sb_publishable_35eY8cW6f9kv16Qq3fx1vA_Ih2zQBhs';
-const redirectTo='https://omarkhanemail1-cyber.github.io/ofootball/';
+// PKCE must finish on the origin that holds the verifier.
+const redirectTo=location.origin==='https://ofootball.pages.dev'
+ ? location.origin+'/' : 'https://omarkhanemail1-cyber.github.io/ofootball/';
 const labels={google:'Google',apple:'Apple',facebook:'Facebook',instagram:'Instagram (professional)'};
 const pending='of.auth.pending',igKey='of.instagram.session';
 

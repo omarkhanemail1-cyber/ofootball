@@ -30,11 +30,29 @@ function ofAddHighlights(parent,events=ofMatchEvents){
    select.add(new Option(e.minute+'′ '+e.type+' · '+e.name,i));
    return [0,e.clip.length-1];
   });
+  const angle=document.createElement('select');
+  angle.setAttribute('aria-label','Replay camera');
+  for(const name of ['Director','Wide','Follow ball','Behind goal'])angle.add(new Option(name));
+  canvas.after(angle);angle.onchange=draw;
   function draw(){
    const e=clips[index],sample=e.clip[frame];
    label.textContent=e.minute+'′ · '+e.type.toUpperCase()+' · '+e.name;
    duration.value=((cuts[index][1]-cuts[index][0]+1)/10).toFixed(1)+' s';
    ctx.fillStyle='#247344';ctx.fillRect(0,0,700,450);
+   ctx.save();
+   const mode=angle.selectedIndex|| (frame<cuts[index][1]*.45?1:frame<cuts[index][1]*.8?2:3);
+   const bx=sample.b[0]*7,by=sample.b[1]*4.5;
+   if(mode===2){
+    ctx.translate(-Math.min(420,Math.max(0,bx*1.6-350)),-Math.min(270,Math.max(0,by*1.6-225)));
+    ctx.scale(1.6,1.6);
+   }else if(mode===3){
+    ctx.translate(350,225);ctx.rotate(bx>350?Math.PI/2:-Math.PI/2);
+    ctx.scale(1.4,1.4);ctx.translate(bx>350?-545:-155,-225);
+   }
+   for(let i=0;i<10;i+=2){ctx.fillStyle='#ffffff0c';ctx.fillRect(70*i,0,70,450)}
+   ctx.strokeStyle='white';ctx.lineWidth=2;
+   for(const x of [12,578])ctx.strokeRect(x,110,110,230);
+   for(const x of [1,688])ctx.strokeRect(x,188,11,74);
    ctx.strokeStyle='white';ctx.strokeRect(12,12,676,426);
    ctx.beginPath();ctx.moveTo(350,12);ctx.lineTo(350,438);ctx.stroke();
    ctx.beginPath();ctx.arc(350,225,55,0,Math.PI*2);ctx.stroke();
@@ -43,7 +61,7 @@ function ofAddHighlights(parent,events=ofMatchEvents){
     ctx.fillStyle=i<11?'#36a5ff':'#ff6262';
     ctx.beginPath();ctx.arc(x*7,y*4.5,7,0,Math.PI*2);ctx.fill();
    });
-   ctx.fillStyle='white';ctx.beginPath();ctx.arc(sample.b[0]*7,sample.b[1]*4.5,4,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='white';ctx.beginPath();ctx.arc(sample.b[0]*7,sample.b[1]*4.5,4,0,Math.PI*2);ctx.fill();ctx.restore();
   }
   function load(i){
    index=i;select.selectedIndex=i;

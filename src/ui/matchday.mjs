@@ -27,7 +27,7 @@ function read(key,fallback){
   try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}
 }
 function save(key,value){
-  try{localStorage.setItem(key,JSON.stringify(value));return true;}catch{return false;}
+  try{if(window.ofGuest)return false;localStorage.setItem(key,JSON.stringify(value));return true;}catch{return false;}
 }
 const settings=section(5,'Controller guide');
 add(settings,'p','Standard controller · left stick or D-pad to move · A pass / switch · B shoot / tackle · X through ball · Y skill · RT sprint · Start pause');
@@ -208,3 +208,5 @@ stadiumBuilder({section,add,button,read,save});
 import {deviceCheck,matchCheck} from './device-check.mjs?v=29';
 matchCheck({section,add,button});
 deviceCheck({section,add,button});
+
+window.addEventListener('guest-start',()=>{bestResults=[];season=null;displayRanks();render()});

@@ -21,7 +21,7 @@ const state={results:[],heroes:{},managers:{},calls:0,correct:0,goal:null,remind
 const centre=panel(1,'Season records & reminders','records22');
 const record=add(centre,'p'),log=add(centre,'ol'),notice=add(centre,'p');
 function save(){
- try{localStorage.setItem(key,JSON.stringify(state))}
+ try{if(window.ofGuest)return false;localStorage.setItem(key,JSON.stringify(state))}
  catch{notice.textContent='Storage full or unavailable. Changes last for this session.'}
 }
 const reminder=choice(centre,'In-game break reminder',['Off','15 minutes','30 minutes','60 minutes']);
@@ -170,3 +170,5 @@ window.addEventListener('of-result',({detail:r})=>{
  }
  save();queueMicrotask(records);
 });
+
+window.addEventListener('guest-start',()=>{Object.assign(state,{results:[],heroes:{},managers:{},calls:0,correct:0,goal:null});records()});

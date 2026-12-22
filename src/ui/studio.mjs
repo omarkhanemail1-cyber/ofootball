@@ -132,12 +132,66 @@ export function classicHub({section,button,add,read,save,names}){
   const balance=add(market,'p'),player=add(market,'select');
   player.setAttribute('aria-label','Legend to sign');
   for(const p of legends)player.add(new Option(p.name+' · '+p.rating,p.id));
+  const filters=add(market,'div');
+  player.before(filters);
+  const search=add(filters,'input');
+  search.type='search';search.placeholder='Find a legend';search.setAttribute('aria-label','Player name');
+  function filter(label,values){
+    const field=add(filters,'select');field.setAttribute('aria-label',label);
+    for(const value of values)field.add(new Option(value));
+    field.onchange=drawCards;return field;
+  }
+  const view=filter('Collection',['Recommended','My Players','Watchlist']);
+  const role=filter('Position',['All positions','GK','DF','MF','FW']);
+  const rating=filter('Minimum rating',['All ratings','94','95','96']);
+  const max=filter('Maximum O-Coins',['Any price','5000000','10000000']);
+  const sort=filter('Sort by',['Top rated','Lowest price','Name']);
+  const orders=add(market,'details');
+  add(orders,'summary','My orders · this session');
+  const history=add(orders,'ol');
+  function receipt(text){
+    const line=add(history,'li','Completed · '+text);
+    history.prepend(line);
+  }
+  const watched=new Set(),cards=add(filters,'div');
+  cards.className='legendGrid';
+  search.oninput=drawCards;
+  function drawCards(){
+    cards.replaceChildren();
+    const owned=id=>day16Records.signings.includes(id);
+    const cost=p=>transferPrice(p.rating).coins;
+    const rows=legends.filter(p=>p.name.toLowerCase().includes(search.value.trim().toLowerCase())
+      &&(!role.selectedIndex||p.position===role.value)
+      &&(!rating.selectedIndex||p.rating>=+rating.value)
+      &&(!max.selectedIndex||cost(p)<=+max.value)
+      &&(!view.selectedIndex||(view.selectedIndex===1?owned(p.id):watched.has(p.id))));
+    rows.sort((a,b)=>sort.selectedIndex===2?a.name.localeCompare(b.name):sort.selectedIndex?cost(a)-cost(b):b.rating-a.rating);
+    if(!rows.length)add(cards,'p','No matching players.');
+    for(const p of rows){
+      const tile=add(cards,'article');
+      const pick=button(tile,'',()=>{
+        player.value=p.id;
+        if(owned(p.id))outgoing.value=p.id;
+        refresh();
+      });
+      pick.setAttribute('aria-pressed',player.value===p.id);
+      add(pick,'strong',p.rating+'  ·  '+p.position);
+      add(pick,'b',p.name);
+      add(pick,'small',owned(p.id)?'In squad':cost(p).toLocaleString()+' O-Coins');
+      button(tile,watched.has(p.id)?'★ Watching':'☆ Watch',()=>{
+        if(watched.has(p.id))watched.delete(p.id);else watched.add(p.id);
+        drawCards();
+      });
+    }
+  }
   const notice=add(market,'output');
   const buttons=['coins','tokens'].map(currency=>button(market,'',()=>{
     const chosen=legends[player.selectedIndex];
     try{
       const updated=purchase(day16Records,chosen,currency);
-      localStorage.setItem(day16RecordsKey,JSON.stringify(updated));
+      if(!confirm('Sign '+chosen.name+' for '+transferPrice(chosen.rating)[currency].toLocaleString()+' O-'+currency+'?'))return;
+      if(!window.ofGuest)localStorage.setItem(day16RecordsKey,JSON.stringify(updated));
+      receipt('Signed '+chosen.name+' · '+transferPrice(chosen.rating)[currency].toLocaleString()+' O-'+currency);
       day16Records=updated;
       day16RenderRecords();
       notice.textContent=chosen.name+' joined Legends XI.';
@@ -153,7 +207,8 @@ export function classicHub({section,button,add,read,save,names}){
     try{
       const updated=release(day16Records,outgoing.value,trade?player.value:null);
       if(!confirm((trade?'Trade ':'Sell ')+outgoing.selectedOptions[0].text+'?'))return;
-      localStorage.setItem(day16RecordsKey,JSON.stringify(updated));
+      if(!window.ofGuest)localStorage.setItem(day16RecordsKey,JSON.stringify(updated));
+      receipt((trade?'Traded ':'Sold ')+outgoing.selectedOptions[0].text+(trade?' for '+player.selectedOptions[0].text:''));
       day16Records=updated;day16RenderRecords();notice.textContent='Transfer completed.';
     }catch(e){notice.textContent=e instanceof DOMException?'Cannot save transfer.':e.message}
   }
@@ -169,6 +224,7 @@ export function classicHub({section,button,add,read,save,names}){
     register('Legends XI',squad,['#311665','#f2c74d']);start('Legends XI','Barcelona');
   });
   function refresh(){
+    drawCards();
     const r=day16Records,p=legends[player.selectedIndex],prices=transferPrice(p.rating);
     balance.textContent=r.coins.toLocaleString()+' O-Coins · '+r.tokens.toLocaleString()+' O-Tokens';
     buttons[0].textContent='Pay '+prices.coins.toLocaleString()+' O-Coins';
@@ -194,5 +250,6 @@ export function classicHub({section,button,add,read,save,names}){
   }
   player.onchange=()=>{notice.textContent='';refresh();};
   outgoing.onchange=refresh;
+  window.addEventListener('guest-start',()=>{watched.clear();history.replaceChildren();refresh()});
   window.addEventListener('of-wallet',refresh);refresh();
 }

@@ -61,7 +61,7 @@ const career=panel(1,'Career, sponsors & Mystery Match','career21');
 const wallet=add(career,'p'),stats=add(career,'p'),achievements=add(career,'p');
 const warning=add(career,'small');
 function persist(){
- try{localStorage.setItem(key,JSON.stringify(data));}catch{warning.textContent='Career available this session only.';}
+ try{if(window.ofGuest)return false;localStorage.setItem(key,JSON.stringify(data));}catch{warning.textContent='Career available this session only.';}
 }
 const offers=choose(career,'Sponsor',sponsors,s=>{data.sponsor=s;persist();render()});
 offers.value=data.sponsor;
@@ -97,6 +97,8 @@ window.addEventListener('of-cup-win',()=>{data.titles++;persist();render()});
 window.addEventListener('of-reset',()=>{mystery=null});
 window.addEventListener('of-result',({detail:r})=>{
  const win=r.homeGoals>r.awayGoals;
+ const reward=rewardForMatch?.(win?'win':r.homeGoals===r.awayGoals?'draw':'loss');
+ if(reward)add(finalScoreCard,'p','+'+reward+' O-Coins'+(window.ofGuest?' · Guest session only':''));
  session.add('Full time');
  if(win)session.add('Winner');
  if(!r.awayGoals)session.add('Clean sheet');
@@ -200,3 +202,5 @@ directory.ontoggle=()=>{
   });
  }
 };
+
+window.addEventListener('guest-start',()=>{Object.assign(data,{badges:[],titles:0,sponsor:sponsors[0]});render()});

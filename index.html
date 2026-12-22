@@ -200,7 +200,7 @@ window.addEventListener('blur',cancelTouch);
 window.addEventListener('pagehide',cancelTouch);
 window.addEventListener('orientationchange',cancelTouch);
 window.screen.orientation?.addEventListener('change',cancelTouch);
-new MutationObserver(()=>{buttons.forEach(x=>{const label=possession==='home'?x.a:x.d;if(x.b.textContent!==label)x.b.textContent=label});if(!match.classList.contains('active')||paused){release();buttons.forEach(x=>x.up())}}).observe(match,{attributes:true,attributeFilter:['class']});document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelTouch()});setInterval(()=>{if(!match.classList.contains('active')||paused){if(pointer!==null||held.size)release();buttons.forEach(x=>x.up());return}buttons.forEach(x=>{const label=possession==='home'?x.a:x.d;if(x.b.textContent!==label)x.b.textContent=label})},100);refresh();
+new MutationObserver(()=>{buttons.forEach(x=>{x.b.hidden=possession!=='home'&&x.a==='Through';const label=possession==='home'?x.a:x.d;if(x.b.textContent!==label)x.b.textContent=label});if(!match.classList.contains('active')||paused){release();buttons.forEach(x=>x.up())}}).observe(match,{attributes:true,attributeFilter:['class']});document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelTouch()});setInterval(()=>{if(!match.classList.contains('active')||paused){if(pointer!==null||held.size)release();buttons.forEach(x=>x.up());return}buttons.forEach(x=>{x.b.hidden=possession!=='home'&&x.a==='Through';const label=possession==='home'?x.a:x.d;if(x.b.textContent!==label)x.b.textContent=label})},100);refresh();
 })();
 </script><script src="src/day2-modes.js?v=22"></script><script src="src/bonus-hub.js?v=20261203-16"></script><script src="src/clean-hub.js?v=28"></script><script src="src/day3.js?v=27"></script><script src="src/stadium3d.js?v=29"></script><style>
 #match:fullscreen{display:block!important;width:100%;height:100%;padding:0;margin:0;background:#101722;overflow:hidden;position:relative;gap:0}
@@ -231,4 +231,28 @@ function renderPrice(){const p=transferPrice(Number(select.value));output.textCo
 select.addEventListener('change',renderPrice);renderPrice();panel.lastElementChild.textContent='Match reward schedule: win '+matchReward('win')+', draw '+matchReward('draw')+', loss '+matchReward('loss')+' O-Coins. Completed matches earn local O-Coins in Personal records.';
 document.getElementById('home').append(panel);
 </script>
-<script type="module" src="src/ui/matchday.mjs?v=29"></script><script type="module" src="src/ui/day21.mjs?v=28"></script><script type="module" src="src/ui/season.mjs"></script><script type="module" src="src/ui/circuit.mjs?v=26h"></script><script type="module" src="src/ui/broadcast.mjs?v=28"></script><script src="src/cinema.js?v=match27"></script><link rel="stylesheet" href="src/ui/centre.css?v=28"><script type="module" src="src/ui/centre.mjs?v=29"></script><script defer src="src/ui/arrival.js?v=2"></script></body></html>
+<script type="module" src="src/ui/matchday.mjs?v=29"></script><script type="module" src="src/ui/day21.mjs?v=28"></script><script type="module" src="src/ui/season.mjs"></script><script type="module" src="src/ui/circuit.mjs?v=26h"></script><script type="module" src="src/ui/broadcast.mjs?v=28"></script><script src="src/cinema.js?v=match27"></script><link rel="stylesheet" href="src/ui/centre.css?v=28"><script type="module" src="src/ui/centre.mjs?v=29"></script><script defer src="src/ui/arrival.js?v=2"></script><style>
+#expandPitch,#match #matchExitFull,#match #ofMiniPause{
+ position:absolute!important;top:max(6px,env(safe-area-inset-top))!important;
+ bottom:auto!important;right:max(8px,env(safe-area-inset-right))!important;
+ width:44px!important;height:44px!important;min-width:0;padding:0!important;
+ background:#071928da;color:white;border:1px solid #ffffff45;border-radius:14px;
+ z-index:110;font-size:23px;touch-action:manipulation}
+#match #ofMiniPause{right:calc(58px + env(safe-area-inset-right))!important;font-size:13px}
+#match:is(:fullscreen,.ofPseudoFullscreen) #expandPitch{display:none}
+@media(any-pointer:coarse),(max-width:900px){
+ #match #ofMajorKeys{display:none!important}
+ #match #ofTouchActions{bottom:max(12px,env(safe-area-inset-bottom));right:max(12px,env(safe-area-inset-right))}
+ #match #ofTouchOverlay{--control:clamp(44px,15vmin,66px)}
+ #match #ofTouchActions button[hidden]{display:none!important}
+}
+.legendGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:10px;margin:14px 0}
+.legendGrid article{background:linear-gradient(145deg,#214666,#0b1b30 75%);border:1px solid #54738d;border-radius:16px;padding:6px}
+#legendMarket .legendGrid button{display:grid;gap:7px;width:100%;justify-content:center;margin:0;background:transparent;border:0;color:white;padding:9px 3px}
+#legendMarket .legendGrid strong{font-size:21px;color:#ffe298}
+#legendMarket .legendGrid button[aria-pressed=true]{outline:2px solid #bcfa55;border-radius:12px}
+#legendMarket :is(input,select){max-width:100%;padding:9px;margin:3px 0}
+#centrePanel form:has([aria-label="Ask your coach"]){display:flex;gap:8px;margin:10px 0}
+#centrePanel [aria-label="Ask your coach"]{flex:1;min-width:0;font-size:16px;padding:10px;border-radius:10px}
+#coachFeed{overflow-wrap:anywhere}
+</style></body></html>

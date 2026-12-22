@@ -576,6 +576,12 @@ document.addEventListener("keyup",e=>{if(actionKey(e)==="o"&&finesseStart){const
 document.addEventListener("keyup",e=>{if(actionKey(e)==="k"&&chargeStart){const power=Math.min(1,(performance.now()-chargeStart)/900);chargeStart=0;if(!paused&&!restartMode&&seconds<matchDuration&&document.getElementById("match").classList.contains("active"))strikeDirectional(power);}},true);
 window.addEventListener("blur",()=>{finesseStart=0;});
 const controlHint=document.createElement("p");extraPanel.prepend(controlHint);
+const expandPitch=document.createElement('button');
+expandPitch.id='expandPitch';
+expandPitch.textContent='⛶';
+expandPitch.setAttribute('aria-label','Fullscreen match');
+expandPitch.onclick=()=>fullButton.click();
+document.getElementById('field').append(expandPitch);
 const fullButton=document.createElement("button");fullButton.textContent="Fullscreen";fullButton.onclick=async()=>{const m=document.getElementById('match');const full=document.fullscreenElement||document.webkitFullscreenElement;
 if(full===m)return;
 if(full===document.documentElement){m.classList.add('ofPseudoFullscreen');return}
@@ -826,7 +832,7 @@ const officialClubRows={"Barcelona":"1 GK Joan García|2 DF João Cancelo|3 DF A
 const originalRoster=ofRoster;ofRoster=function(team){return officialClubRows[team]?officialClubRows[team].split("|").map(v=>{const [number,position,...name]=v.split(" ");return {number:Number(number),position,name:name.join(" ")};}):originalRoster(team);};
 for(const club of Object.keys(officialClubRows))nationalRatings[club]=ofRoster(club).map(p=>p.position==="GK"?82:83);
 let myClubPrefs={};try{myClubPrefs=JSON.parse(localStorage.getItem("ofMyClub")||"{}")||{};}catch(e){};
-function saveMyClub(){try{localStorage.setItem("ofMyClub",JSON.stringify(myClubPrefs));}catch(e){}}
+function saveMyClub(){try{if(!window.ofGuest)localStorage.setItem("ofMyClub",JSON.stringify(myClubPrefs));}catch(e){}}
 const myClubLineup=renderLineup;renderLineup=function(){myClubLineup();const panel=document.createElement("div");panel.className="card";const title=document.createElement("h3");title.textContent="My Club · "+homeClub;panel.append(title);const keep=document.createElement("button");keep.textContent="Save as my club";keep.onclick=()=>{myClubPrefs.club=homeClub;myClubPrefs.league=league;saveMyClub();keep.textContent="Club saved";};panel.append(keep);const pool=nationalSquad(homeClub);const xi=chooseNationalXI(homeClub);const picks=[];xi.forEach((p,i)=>{const sel=document.createElement("select");pool.filter(q=>q.position===p.position).forEach(q=>sel.add(new Option(q.number+" "+q.name,q.number)));sel.value=String(p.number);picks.push(sel);panel.append(sel);});const bench=document.createElement("div");bench.textContent="Eligible substitutes";const checks=pool.map(p=>{const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.checked=(myClubPrefs.bench?.[homeClub]||pool.map(q=>q.number)).includes(p.number);l.append(c,document.createTextNode(p.name+" "));bench.append(l);return [p,c];});panel.append(bench);const dur=document.createElement("select");[3,5,10,15,20].forEach(n=>dur.add(new Option(n+" minutes",n*60)));dur.value=String(myClubPrefs.duration||matchDuration);panel.append(dur);const apply=document.createElement("button");apply.textContent="Save lineup, bench & duration";apply.onclick=()=>{const nums=picks.map(p=>Number(p.value));if(new Set(nums).size!==nums.length){say("Choose different players for every position.");return;}myClubPrefs.xi={...myClubPrefs.xi,[homeClub]:nums};myClubPrefs.bench={...myClubPrefs.bench,[homeClub]:checks.filter(([p,c])=>c.checked&&!nums.includes(p.number)).map(([p])=>p.number)};myClubPrefs.duration=Number(dur.value);matchDuration=myClubPrefs.duration;saveMyClub();apply.textContent="Saved";};panel.append(apply);lineupGrid.prepend(panel);};
 const defaultXI=chooseNationalXI;chooseNationalXI=function(club){const pool=nationalSquad(club),saved=myClubPrefs.xi?.[club],result=saved?.map(n=>pool.find(p=>p.number===n));return result?.length===11&&result.every(Boolean)?result:defaultXI(club);};
 
@@ -1067,7 +1073,7 @@ const d5Render=renderLineup;renderLineup=function(){if(!d5Teams.has(homeClub))re
   if(new Set(numbers).size!==11){save.textContent="Choose 11 different players";return;}
   const prefs={...myClubPrefs,formation:formation.value,club:homeClub,league,xi:{...myClubPrefs.xi,[homeClub]:numbers}};
   try{
-   localStorage.setItem("ofMyClub",JSON.stringify(prefs));
+   if(!window.ofGuest)localStorage.setItem("ofMyClub",JSON.stringify(prefs));
    myClubPrefs=prefs;
    save.textContent="Club and XI saved";
   }catch{save.textContent="Storage unavailable — try again";}
@@ -1524,7 +1530,7 @@ const foulReset=resetMatch;resetMatch=function(){matchFoul=null;freeKickState=nu
 
 /* Match discipline: persistent bookings and dismissal without changing roster indices. */
 let disciplineCards=Array(22).fill(0),cardEvent=null;
-const cardNotice=document.createElement('div');cardNotice.style.cssText='position:absolute;top:16%;left:50%;transform:translateX(-50%);z-index:45;background:#101827;color:white;padding:12px 18px;border-radius:8px;font:bold 16px system-ui;display:none;pointer-events:none';document.getElementById('match').append(cardNotice);
+const cardNotice=document.createElement('div');cardNotice.style.cssText='position:absolute;top:14%;left:max(8px,env(safe-area-inset-left));max-width:46%;z-index:85;background:#101827;color:white;padding:12px 18px;border-radius:8px;font:bold 16px system-ui;display:none;pointer-events:none';cardNotice.setAttribute('role','status');document.getElementById('field').append(cardNotice);
 // Persistent booking summary, separate from the temporary referee notification.
 const bookingSummary=document.createElement('div');
 bookingSummary.style.cssText='padding:8px 12px;margin:8px 0;background:#172342;border-radius:8px;color:#ffe17a;font:600 12px system-ui';
@@ -1774,6 +1780,14 @@ say=function(message){
 const day16RecordsKey="ofPersonalRecordsV1";
 let rewardForMatch;
 let day16Records={conceded:0,xp:0,gems:0,coins:0,tokens:0,signings:[],played:0,wins:0,draws:0,losses:0,goals:0,bestMargin:0,mostGoals:0,cleanSheets:0};
+const emptyWallet=JSON.stringify(day16Records);
+window.addEventListener('guest-start',()=>{
+ myClubPrefs={};
+ day16Records=JSON.parse(emptyWallet);
+ day16RenderRecords();
+ day16RecordPanel.querySelector('small').textContent='Guest · Match records and transfers disappear on reload.';
+ window.dispatchEvent(new Event('of-wallet'));
+});
 try{const saved=JSON.parse(localStorage.getItem(day16RecordsKey)||"null");if(saved){
  for(const k of Object.keys(day16Records))if(k!=="signings"&&Number.isSafeInteger(saved[k])&&saved[k]>=0)day16Records[k]=saved[k];
  if(saved.receipts&&typeof saved.receipts==='object')day16Records.receipts=Object.fromEntries(Object.entries(saved.receipts).filter(([id,c])=>/^legend-\d+$/.test(id)&&['coins','tokens'].includes(c)));
@@ -1799,7 +1813,7 @@ tick=function(...args){
   if(score[1]===0)r.cleanSheets++;
   if(rewardForMatch)r.coins+=rewardForMatch(outcome);
   day16RenderRecords();
-  try{localStorage.setItem(day16RecordsKey,JSON.stringify(r));}
+  try{if(!window.ofGuest)localStorage.setItem(day16RecordsKey,JSON.stringify(r));}
   catch{day16RecordPanel.querySelector("small").textContent="Storage unavailable. This result is only in memory.";}
  }
  return result;
@@ -1910,4 +1924,19 @@ document.addEventListener('keyup',e=>{
  }
  challengePower=power;
  try{tackle()}finally{challengePower=0}
+});
+
+// Keep controls fixed to the pitch when the camera pans or zooms.
+window.addEventListener('DOMContentLoaded',()=>{
+ const pitch=document.getElementById('field');
+ pitch.append(expandPitch,cardNotice);
+ const screen=document.getElementById('match');
+ let playing=false;
+ new MutationObserver(()=>{
+  const active=screen.classList.contains('active');
+  if(active&&!playing&&matchMedia('(any-pointer:coarse)').matches&&!document.fullscreenElement?.matches('#match')){
+   screen.classList.add('ofPseudoFullscreen');
+  }
+  playing=active;
+ }).observe(screen,{attributes:true,attributeFilter:['class']});
 });

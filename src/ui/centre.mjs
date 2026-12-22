@@ -85,11 +85,31 @@ if(authPanel){new MutationObserver(syncAuth).observe(authPanel,{childList:true,s
 button($('ofCategoryArea').children[4],'Football studio',()=>workshop({panel,button,add,read,save,dialog,reveal}));
 
 
+const coachHistory=[],results=[];
+window.addEventListener('guest-start',()=>{coachHistory.length=results.length=0});
+window.addEventListener('of-result',({detail:r})=>{
+ results.push(r.home+' '+r.homeGoals+'–'+r.awayGoals+' '+r.away);
+ if(results.length>30)results.shift();
+});
 function coach(){
  const body=panel('O-Coach');
  add(body,'p','Offline tactical assistant · Advice uses your match stats and practice results. No messages leave this device.');
  const log=add(body,'div');log.id='coachFeed';log.setAttribute('role','log');
  const choices=add(body,'div');
+ const manager=add(body,'select');
+ manager.setAttribute('aria-label','Fictional coach');
+ for(const name of ['Mark Ferguson','Mia Cruz'])manager.add(new Option(name));
+ const form=add(body,'form'),input=add(form,'input');
+ input.placeholder='Ask about tactics, a game or a transfer';
+ input.maxLength=150;input.required=true;
+ input.setAttribute('aria-label','Ask your coach');
+ add(form,'button','Ask');
+ form.onsubmit=event=>{
+  event.preventDefault();
+  if(input.value.trim())respond(input.value.trim());
+  input.value='';
+ };
+ for(const line of coachHistory)add(log,'p',line);
  const respond=q=>{
    const share=stats.totalTime?Math.round(100*stats.homeTime/stats.totalTime):0;
    const record=day16Records;
@@ -102,10 +122,26 @@ function coach(){
     'Shooting':'Aim across the keeper. Hold Shoot briefly inside the box, then release. Try curl from the edge of the area.',
     'Transfers':'Your balance is '+record.coins.toLocaleString()+' O-Coins and '+record.tokens.toLocaleString()+' O-Tokens. Compare the trade credit and remaining cost before confirming.'
    };
-   add(log,'strong',q);add(log,'p',advice[q]);log.scrollTop=log.scrollHeight;
+   const topic=[
+    [/formation|shape/i,'Formation'],[/squad|lineup|team/i,'Squad'],
+    [/game|history|result/i,'Games'],[/buy|sell|transfer|coin|market/i,'Transfers'],
+    [/defen|tackl/i,'Defending'],[/shot|shoot|goal/i,'Shooting'],
+    [/dribbl|train|practice/i,'Dribbling'],[/review|pass/i,'Review my play']
+   ].find(([pattern])=>pattern.test(q))?.[1];
+   advice.Formation=manager.selectedIndex?'Try 4-3-3. Keep both wingers wide to stretch their back line.':'Try 4-4-2. Keep two compact lines and press together.';
+   advice.Squad=record.signings.length+' legends signed. Build a spine with a keeper, a central defender, a midfielder and a forward.';
+   advice.Games=results.slice().reverse().join(' • ')||'Finish a match this session and we’ll review it together.';
+   if(topic==='Transfers'){
+    const option=$('legendMarket')?.querySelector('select[aria-label="Legend to sign"]')?.selectedOptions[0];
+    if(option)advice.Transfers+=' Selected player: '+option.textContent+'. Check the price against your balance, then confirm only if the player fits your squad.';
+   }
+   const answer=manager.value+' · '+(manager.selectedIndex?'Let’s experiment! ':'Stay focused! ')+(advice[topic]||'Ask me about shooting, defending, formation, training, games or transfers.');
+   coachHistory.push(q,answer);
+   if(coachHistory.length>40)coachHistory.splice(0,2);
+   add(log,'strong',q);add(log,'p',answer);log.scrollTop=log.scrollHeight;
  };
- for(const q of ['Review my play','Dribbling','Defending','Shooting','Transfers'])button(choices,q,()=>respond(q));
- button(choices,'Start cone drill',()=>train(coach));respond('Review my play');
+ for(const q of ['Review my play','⚽ Shooting','🛡 Defending','🏃 Training','Formation','Squad','Games','Transfers'])button(choices,q,()=>respond(q));
+ button(choices,'Start cone drill',()=>train(coach));if(!coachHistory.length)respond('Review my play');
 }
 function safe(){
  const body=panel('Safe chat');
@@ -137,7 +173,7 @@ function guide(){
 let context,bank,current,ready,muted=read('ofVoiceOff')==='1',last=0;
 const voice=button($('sound26')||$('ofCategoryArea').children[5],'',()=>{
  muted=!muted;save('ofVoiceOff',muted?'1':'0');labelVoice();
- if(muted)current?.stop();else{unlock();call(8)}
+ if(muted){current?.stop();window.speechSynthesis?.cancel()}else{unlock();call(8)}
 });
 function labelVoice(){voice.textContent=muted?'Enable match voice':'Mute match voice';voice.setAttribute('aria-pressed',!muted)}
 labelVoice();
@@ -150,10 +186,11 @@ function unlock(){
    context.decodeAudioData(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)).buffer)))).then(data=>bank=data).catch(()=>{ready=null});
  }catch{voice.textContent='Commentary unavailable'}
 }
-for(const event of ['pointerdown','keydown'])window.addEventListener(event,unlock,{capture:true,passive:true});
+for(const event of ['pointerdown','touchend','click','keydown'])window.addEventListener(event,unlock,{capture:true,passive:true});
 let serial=0;
 async function call(i){
  if(muted||document.hidden)return;
+ window.speechSynthesis?.cancel();
  const n=++serial;unlock();await ready;
  if(!bank||muted||n!==serial||context.state!=='running')return;
  current?.stop();current=context.createBufferSource();current.buffer=bank[i];current.connect(channel("Commentary"));current.start();
@@ -161,19 +198,31 @@ async function call(i){
 }
 window.addEventListener('match-call',e=>{
  if(!match.classList.contains('active'))return;
- if(e.detail===4||performance.now()-last>3000)call(e.detail);
+ if(e.detail===4||performance.now()-last>2000)call(e.detail);
 });
 window.addEventListener('of-reset',()=>{if(match.classList.contains('active')&&!training)call(8)});
 let pass,late=false;
 setInterval(()=>{
  if(!match.classList.contains('active')||paused||training||document.hidden)return;
  if(seconds<matchDuration*.8)late=false;
+ if(seconds>2&&seconds<matchDuration&&!goalCelebration&&!muted&&performance.now()-last>11500){
+  last=performance.now();
+  const attack=possession==='home'?ballPos.x>65:ballPos.x<35;
+  const lines=attack?['Oh, this looks dangerous!','Here they come! What a chance!']:
+   ['I love the patience here!','Where will the next pass go?','What a battle for the ball!'];
+  if(window.speechSynthesis?.getVoices().some(v=>v.localService&&v.lang.startsWith('en'))){
+   const line=new SpeechSynthesisUtterance(lines[Math.floor(Math.random()*lines.length)]);
+   line.voice=speechSynthesis.getVoices().find(v=>v.localService&&v.lang.startsWith('en'));
+   line.volume=levels.Commentary/100;line.pitch=attack?1.18:1;line.rate=attack?1.12:1;
+   if(!speechSynthesis.speaking)speechSynthesis.speak(line);
+  }else if(attack&&possession==='home')call(1);
+ }
  if(!late&&seconds>=matchDuration*.9&&seconds<matchDuration&&score[0]===score[1]&&!goalCelebration){
   late=true;if(performance.now()-last>4000)call(0);
  }
  if(flight!==pass){
   pass=flight;
-  if(pass?.kind==='pass'&&pass.tx>70&&pass.side==='home'&&performance.now()-last>14000)call(1);
+  if(pass?.kind==='pass'&&pass.tx>70&&pass.side==='home'&&performance.now()-last>5500)call(1);
  }
 },180);
 function viewport(){
@@ -375,7 +424,17 @@ function sound(type){
  }catch{/* Playback can be restricted until a gesture. */}
 }
 window.addEventListener('match-sound',event=>sound(event.detail));
-window.addEventListener('match-call',event=>{if(event.detail===4)sound('goal')});
+window.addEventListener('match-call',event=>{if(event.detail!==4)return;
+ sound('goal');
+ if(!effects||!context||document.hidden)return;
+ [392,494,587,784,0,587,784,988,1175].forEach((hz,i)=>{
+  if(!hz)return;
+  const tone=context.createOscillator(),gain=context.createGain(),t=context.currentTime+.15*i;
+  tone.type='triangle';tone.frequency.value=hz;
+  gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.15,t+.025);
+  gain.gain.exponentialRampToValueAtTime(.001,t+.5);
+  tone.connect(gain).connect(channel('Effects'));tone.start(t);tone.stop(t+.52);
+ })});
 window.addEventListener('of-reset',()=>{if(match.classList.contains('active')&&!training)sound('whistle')});
 window.addEventListener('of-champion',event=>{
  const box=panel('Champions');

@@ -18,6 +18,7 @@ import {create,advance,fixtures} from '../competitions/circuit.mjs';
 import {standings} from '../systems/standings.mjs';
 const key='ofCircuit26';
 let state={news:[],medals:[],leaders:{},division:5,points:0,games:0,street:0,life:0,best:0,season:1};
+const freshCircuit=JSON.stringify(state);
 try{Object.assign(state,JSON.parse(localStorage.getItem(key)))}catch{}
 const box=panel(2,'League seasons & knockout cups','circuit26');
 const modes={
@@ -154,7 +155,7 @@ button(activities,'Play seasonal event',()=>play('showcase',selection.value,oppo
 const lastCup=add(awards,'p');
 
 function save(){
- try{localStorage.setItem(key,JSON.stringify(state))}catch{warning.textContent='Session only · storage unavailable'}
+ try{if(window.ofGuest)return false;localStorage.setItem(key,JSON.stringify(state))}catch{warning.textContent='Session only · storage unavailable'}
  render();
 }
 function render(){
@@ -234,3 +235,44 @@ window.addEventListener('of-result',({detail:r})=>{
  save();
 });
 render();
+
+window.addEventListener('guest-start',()=>{state=JSON.parse(freshCircuit);render()});
+
+// A two-leg tie on one device. Each manager controls their own home leg.
+{
+ const cup=panel(2,'Champions League · Two friends','friendsCup');
+ add(cup,'p','Choose different clubs. Each player takes a turn at home against the computer. AI fills the other positions. Highest total over both legs wins.');
+ const teams=modes['Men · European club cup'];
+ const first=choice(cup,'Player 1',teams),second=choice(cup,'Player 2',teams);
+ second.selectedIndex=1;
+ const kit1=choice(cup,'Player 1 kit',['home','away']);
+ const kit2=choice(cup,'Player 2 kit',['home','away']);kit2.selectedIndex=1;
+ const status=add(cup,'output');
+ status.setAttribute('aria-live','polite');
+ let legs=[],running=false;
+ const playLeg=button(cup,'Play first leg',()=>{
+  if(first.value===second.value){status.textContent='Choose two different clubs.';return}
+  if(legs.length===2){reset();return}
+  homeClub=legs.length?second.value:first.value;
+  awayClub=legs.length?first.value:second.value;
+  setKit('home',legs.length?kit2.value:kit1.value);
+  setKit('away',legs.length?kit1.value:kit2.value);
+  setupKits();startMatch();running=true;
+  first.disabled=second.disabled=true;
+ });
+ function reset(){
+  legs=[];running=false;first.disabled=second.disabled=false;
+  status.textContent='';playLeg.textContent='Play first leg';
+ }
+ button(cup,'Reset tie',reset);
+ window.addEventListener('of-reset',()=>{running=false});
+ window.addEventListener('of-result',({detail:r})=>{
+  if(!running)return;
+  running=false;
+  legs.push([r.homeGoals,r.awayGoals]);
+  const a=legs[0][0]+(legs[1]?.[1]||0),b=legs[0][1]+(legs[1]?.[0]||0);
+  status.textContent=first.value+' '+a+'–'+b+' '+second.value+' · '+
+    (legs.length===1?'Pass the device to player 2.':a===b?'Draw':(a>b?first.value:second.value)+' wins!');
+  playLeg.textContent=legs.length===1?'Play return leg':'New tie';
+ });
+}
