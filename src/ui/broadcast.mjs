@@ -120,7 +120,7 @@ function side(offset,dir){
 }
 const audioPanel=panel(5,'Broadcast sound & accessibility','sound26');
 const captions=choice(audioPanel,'Commentary',['Standard','Two commentators']);
-const music=choice(audioPanel,'Audio',['Off','Original theme','Goal chant','Theme and chant','YouTube Mix ↻']);
+const music=choice(audioPanel,'Stadium sounds',['Off','Original theme','Goal chant','Theme and chant']);
 add(audioPanel,'p','Original instrumental theme and a two-part stadium refrain. Captions work with audio muted.');
 const label=add($('match'),'p');label.hidden=true;label.setAttribute('aria-live','polite');
 let audio,loop;
@@ -162,36 +162,64 @@ function notes(sequence,chant=false){
   }
  });
 }
-let radio;
-function openMix(){
- radio=add(document.body,'aside');
- radio.id='ofMix';
- radio.style.cssText='position:fixed;top:8px;right:8px;z-index:2147483646;background:#10192c;color:white;padding:6px;border-radius:10px;width:min(356px,94vw);box-sizing:border-box;box-shadow:0 4px 20px #0006';
- const bar=add(radio,'div');
- bar.style.cssText='display:flex;align-items:center;justify-content:space-between;margin-bottom:4px';
- const link=add(bar,'a','↻ Open mix on YouTube');
- link.href='https://www.youtube.com/watch?v=x0MznxmUBK0&list=RDx0MznxmUBK0&start_radio=1';
- link.target='_blank';link.rel='noopener';link.style.color='#93edff';
- const stop=button(bar,'Stop',()=>{
-  music.selectedIndex=0;
+// The Pages mirror only forwards selected film paths. Load music from the upstream host.
+const soundtrack=new Audio();
+soundtrack.preload='none';
+soundtrack.loop=true;
+soundtrack.volume=.45;
+soundtrack.src=location.hostname==='ofootball-matchday.pages.dev'
+ ? 'https://omarkhanemail1-cyber.github.io/ofootball/assets/cinema/music.mp4'
+ : 'assets/cinema/music.mp4';
+const toggle=button(document.querySelector('#ofQuickTools .of-category-grid')||audioPanel,'',()=>{
+ if(soundtrack.paused) startTrack();
+ else soundtrack.pause();
+});
+toggle.id='ofMusic';
+toggle.style.setProperty('--tile','#116d65');
+add(toggle,'span','♫').setAttribute('aria-hidden','true');
+const state=add(toggle,'strong');
+function syncTrack(){
+ state.textContent=soundtrack.paused?'Music Off':'Music On';
+ toggle.setAttribute('aria-pressed',String(!soundtrack.paused));
+}
+soundtrack.onplay=syncTrack;
+soundtrack.onpause=()=>{syncTrack();info.textContent='Music paused.'};
+syncTrack();
+const pick=add(audioPanel,'input');
+pick.type='file';
+pick.accept='audio/*,video/mp4,.mp4';
+pick.hidden=true;
+button(audioPanel,'Choose MP4 or audio file',()=>pick.click());
+const info=add(audioPanel,'p','Music loops without video. Your chosen file stays on this device until reload.');
+info.setAttribute('role','status');
+let localTrack;
+pick.onchange=()=>{
+ const file=pick.files[0];
+ if(!file)return;
+ soundtrack.pause();
+ if(localTrack)URL.revokeObjectURL(localTrack);
+ soundtrack.src=localTrack=URL.createObjectURL(file);
+ pick.value='';
+ startTrack();
+};
+async function startTrack(){
+ if(music.selectedIndex%2){
+  music.selectedIndex--;
   music.onchange();
- });
- stop.style.cssText='width:auto;padding:5px 10px';
- const frame=add(radio,'iframe');
- frame.title='O-Football YouTube Mix';
- frame.allow='autoplay; encrypted-media; picture-in-picture';
- frame.referrerPolicy='strict-origin-when-cross-origin';
- frame.style.cssText='display:block;width:100%;height:200px;border:0';
- frame.src='https://www.youtube.com/embed/x0MznxmUBK0?listType=playlist&list=RDx0MznxmUBK0&loop=1&autoplay=1&playsinline=1';
+ }
+ try{
+  await soundtrack.play();
+  info.textContent=localTrack?'Playing your file on repeat.':'Playing Under the Floodlights on repeat.';
+ }catch(error){
+  if(error.name==='AbortError')return;
+  syncTrack();
+  state.textContent='Music unavailable';
+  info.textContent='Could not play this file. Choose another file with an audio track.';
+ }
 }
 music.onchange=async()=>{
  clearInterval(loop);
- radio?.remove();
- if(music.selectedIndex===4){
-  openMix();
-  await audio?.suspend();
-  return;
- }
+ if(music.selectedIndex%2)track.pause();
  if(!music.selectedIndex){await audio?.suspend();return}
  audio??=new AudioContext();await audio.resume();
  const theme=()=>{if(!document.hidden&&music.selectedIndex%2)notes([294,0,370,440,494,440,0,370,330,294,247,0,330,370,247,0])};

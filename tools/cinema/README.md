@@ -73,3 +73,12 @@ With the server running and an empty frame directory, run
 
 The new movement starts on the kickoff, with the wide pass at 20 seconds,
 cutback at 29, strike at 32.6 and goal at 33.7. The audio is re-encoded.
+## Under the Floodlights
+
+The extended edit is `assets/cinema/floodlights.mp4`. The instrumental MP3 and English commentary captions have the same base name. The original 40-second film and 15-second walkout remain separate. The extended file is served from GitHub Pages. It does not run at game launch.
+
+Run `sh tools/cinema/extended.sh /tmp/extended` from the repository root after starting the local server on port 8081. Use an empty folder on the first run. `long.py` accepts inclusive start and exclusive end frame indices for resuming a range. The renderer uses 1920 × 1080 and 24 frames per second. A completed cut has 2,160 frames and two 90-second streams. Remove stale frames before rendering changed scenes.
+
+The edit uses the existing stadium and logo for the opening ten seconds, then the lineup, walkout and whistle. The wet-pitch sequence at 20 seconds adds stepovers, an elastico, a roulette, a nutmeg and a rainbow flick into a volley. The keeper tips it away. At 50 seconds the original counterattack returns, followed by a second camera angle at 74 seconds, a trophy lift at 79 and the fireworks and web address at 84.
+
+The original score uses 48 bars at 128 BPM. `score.py` synthesizes the music without external samples. `master.py` mixes the separate score with crowd sounds, Foley and 30 commentary clips. It also writes the WebVTT file. The archived voice takes in `voice/studio` are sufficient for a rebuild. For new takes, follow the Kokoro setup above, copy `voice/long.mjs` into the temporary Node directory and run `node long.mjs /absolute/path/to/tools/cinema/calls90.json`. The generator reuses existing files in the temporary studio folder. Review any changes before copying them into the repository.
