@@ -137,7 +137,6 @@ The 21 earlier acceptance items still need independent evidence. Physical device
 
 The standalone 40-second spot features a straight dribble, a closing defender who slips and recovers, a pass out wide, the return cross and an overhead goal. A knee slide, folded arms, a shush, fireworks and a typed invitation to ofootball.pages.dev close the film. New synthesized calls use the original commentary voice. See tools/cinema/README.md for the renderer and audio sources. The walkout and account-first game launch stay unchanged.
 
-YouTube radio uses an external iframe in src/ui/broadcast.mjs. Test over HTTP with a referrer, allow www.youtube.com frames, and check playback and repeat manually. Use the direct link if the mix cannot embed. No music files are stored.
 
 ## First stadium entry and 40-second walkout
 
@@ -150,3 +149,6 @@ to the current project. Do not put account IDs or nicknames in URLs.
 ## Under the Floodlights
 
 The extended advertisement reuses the existing match animation and adds a rain sequence, overhead replay, cup presentation, original 128 BPM instrumental and continuous match commentary. The MP4, instrumental MP3 and English VTT live under assets/cinema/floodlights. See tools/cinema/README.md for the exact filenames and rebuild steps. The earlier clips and game launch flow are unchanged.
+
+## Music playback
+Quick access Music uses a looping Audio element. Rebuild assets/cinema/music.mp4 with ffmpeg -i assets/cinema/floodlights.mp3 -vn -c:a aac -b:a 128k -movflags +faststart assets/cinema/music.mp4. The mirror loads this asset from GitHub Pages. User files use session-only object URLs.
