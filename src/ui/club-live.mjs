@@ -45,7 +45,32 @@ export function clubPanel({card,id,add,action,rpc,note}){
   });
  }
  control('Pro Clubs · Friends World Cup',refresh);
- async function session(room,host,team,rival){
+ const rivals=['Barcelona','Real Madrid','Liverpool','Arsenal','Bayern Munich','Inter','Paris Saint-Germain','Borussia Dortmund'];
+ const tie=(op,body={})=>rpc(op,{id,...body},'of_duel29');
+ async function duelMenu(){
+  const d=await tie('status');
+  pane.replaceChildren();
+  add(pane,'h4','Champions League · Head to head');
+  add(pane,'p','Private exhibition. The host plays at home. The visitor controls the away attack on a live tactical map. AI covers other roles. No rewards or rankings.');
+  if(!d.room||(!d.host&&d.away===null)){
+   const team=add(pane,'select');team.setAttribute('aria-label','Choose your club');
+   rivals.forEach((name,i)=>{if(i!==d.home)team.add(new Option(name,i))});
+   control(d.room?'Accept with my club':'Invite to head to head',async()=>{
+    await tie(d.room?'accept':'invite',{room:d.room,team:+team.value});await duelMenu();
+   });
+  }
+  if(d.room){
+   add(pane,'p',rivals[d.home]+' v '+(rivals[d.away]||'Waiting for a club'));
+   if(d.away!==null)control(d.host?'Host head to head':'Join head to head',
+    ()=>session(d.room,d.host,rivals[d.home],rivals[d.away],true));
+   control('Cancel head to head',async()=>{await tie('stop',{room:d.room});await duelMenu()});
+  }
+  control('Refresh head to head',duelMenu);
+  control('Friends World Cup',refresh);
+ }
+ control('Champions League · Head to head',duelMenu);
+ async function session(room,host,team,rival,duel=false){
+  const send=duel?tie:call;
   if(playing)return;
   playing=true;
   let closed=false,started=false,keys=0,tap=0,frame=null,lastKey=0;
@@ -75,16 +100,16 @@ export function clubPanel({card,id,add,action,rpc,note}){
     }
     title.textContent=team+' '+f[46]+'–'+f[47]+' '+rival+' · '+f[48]+'s';
    };
-   add(dialog,'p','You are yellow. Attack right. Arrows move and / calls for the ball.');
+   add(dialog,'p',duel?'Attack left. Arrows steer, / passes and Enter shoots. AI defends.':'You are yellow. Attack right. Arrows move and / calls for the ball.');
    const press=(i,on)=>{
     if(on){keys|=1<<i;tap|=1<<i}else keys&=~(1<<i);
    };
    for(const event of ['keydown','keyup'])listen(window,event,e=>{
-    const i=[...arrows,'/'].indexOf(e.key);if(i<0)return;
+    const i=[...arrows,'/',...(duel?['Enter']:[])].indexOf(e.key);if(i<0)return;
     e.preventDefault();if(!e.repeat)press(i,event==='keydown');
    });
    listen(window,'blur',()=>{keys=tap=0});
-   for(const [i,label] of ['←','↑','→','↓','Call'].entries()){
+   for(const [i,label] of ['←','↑','→','↓',...(duel?['Pass','Shoot']:['Call'])].entries()){
     const b=add(dialog,'button',label);b.style.touchAction='none';b.type='button';
     b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);press(i,true)};
     b.onlostpointercapture=()=>press(i,false);
@@ -97,26 +122,26 @@ export function clubPanel({card,id,add,action,rpc,note}){
      if(started){
       if(!document.getElementById('match').classList.contains('active')||!exhibition26)break;
       frame=[...players,ballPos].flatMap(p=>[p.x,p.y].map(v=>Math.max(0,Math.min(100,Math.round(v)))));
-      frame.push(...score,seconds,window.ofRunner26.slot());
+      frame.push(...score,Math.floor(seconds),duel?Math.max(0,awayCarrier):window.ofRunner26.slot());
      }
-     const response=await call('frame',{room,data:frame||Array(50).fill(0)});
+     const response=await send('frame',{room,data:frame||Array(50).fill(0)});
      if(closed||!card.isConnected)break;
      if(!started&&response.ready){
       dialog.close();homeClub=team;awayClub=rival;setupKits();startMatch();
-      exhibition26=true;window.ofRunner26.start();started=true;
+      exhibition26=true;if(!duel)window.ofRunner26.start();started=true;
       document.getElementById('match').append(exit);
-      exit.style.cssText='position:fixed;top:4px;right:4px;z-index:300';
+      exit.style.cssText='position:fixed;top:4px;left:4px;z-index:300';
       listen(window,'of-reset',()=>{closed=true});
      }else if(started){
       if(!response.ready)break;
-      window.ofRunner26.input(response.keys,!(lastKey&16));lastKey=response.keys;
+      if(duel)window.visitorControl(response.keys,lastKey);else window.ofRunner26.input(response.keys,!(lastKey&16));lastKey=response.keys;
       if(frame[48]>=matchDuration){
-       await call('finish',{room});finished=true;break;
+       await send('finish',{room});finished=true;break;
       }
      }
     }else{
      const data=keys|tap;tap=0;
-     const response=await call('input',{room,data});
+     const response=await send('input',{room,data});
      status.textContent=response.stale?'Waiting for captain…':'Live · unranked';
      if(response.frame)draw(response.frame);
     }
@@ -125,9 +150,9 @@ export function clubPanel({card,id,add,action,rpc,note}){
   }catch{note.textContent='Room closed. Refresh your club for results.'}
   finally{
    playing=false;abort.abort();exit.remove();dialog.remove();
-   if(host&&started){window.ofRunner26.stop();if(exhibition26)show('home')}
-   if(!finished)try{await call('stop',{room})}catch{}
-   if(card.isConnected)try{await refresh()}catch{note.textContent='Session ended. Refresh friends.'}
+   if(host&&started){if(duel)window.visitorControl(0);else window.ofRunner26.stop();if(exhibition26)show('home')}
+   if(!finished)try{await send('stop',{room})}catch{}
+   if(card.isConnected)try{await (duel?duelMenu:refresh)()}catch{note.textContent='Session ended. Refresh friends.'}
   }
  }
 }

@@ -1380,10 +1380,52 @@ const day6OutletReset=resetMatch;resetMatch=function(){day6LastOutlet=null;retur
 
 /* Opponent decision engine: evaluate passing, carrying and shooting against the actual defensive shape. */
 let day7AI={carrier:-1,until:0,target:null,lastPass:null};
+// The visitor can steer, pass and shoot. Gaps in input return control to AI.
+let visitorMask=0,visitorAction=0,visitorUntil=0;
+window.visitorControl=(mask,prior=0)=>{
+ visitorMask=mask&15;
+ visitorAction|=mask&~prior&48;
+ visitorUntil=performance.now()+550;
+ if(!mask)visitorAction=0;
+};
+window.addEventListener('of-reset',()=>window.visitorControl(0));
+function visitorAttack(p,i,now,dt){
+ if(!exhibition26||performance.now()>visitorUntil||(!visitorMask&&!visitorAction))return false;
+ const x=Number(!!(visitorMask&4))-Number(!!(visitorMask&1));
+ const y=Number(!!(visitorMask&8))-Number(!!(visitorMask&2));
+ const action=visitorAction;visitorAction=0;
+ if(action&32){
+  animateMove(i,'ofKick');
+  flight={kind:'shot',x:ballPos.x,y:ballPos.y,targetY:50+y*4,side:'away',
+   awardShooter:i,elapsed:0,duration:Math.max(.25,Math.hypot(p.x,p.y-50)/55),
+   power:.78,arc:p.x>17?1.4:.6,endHeight:.65};
+  window.dispatchEvent(new CustomEvent('match-sound',{detail:'kick'}));
+  return true;
+ }
+ if(action&16){
+  let k=-1,best=-Infinity;
+  for(let j=12;j<22;j++){
+   if(i===j||players[j].dismissed)continue;
+   const q=players[j],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1;
+   const value=((x||(!y?-1:0))*dx+y*dy)/d-d/80;
+   if(value>best){k=j;best=value}
+  }
+  if(k>=0){
+   const q=players[k];awardRows[i].passes++;
+   flight={kind:'pass',side:'away',from:i,to:k,offsideReceiver:offsideAt(p,q,'away'),
+    x:ballPos.x,y:ballPos.y,tx:q.x,ty:q.y,elapsed:0,duration:Math.max(.28,Math.hypot(q.x-p.x,q.y-p.y)/35),targeted:true};
+   animateMove(i,'ofKick');return true;
+  }
+ }
+ chase(i,Math.max(1,Math.min(99,p.x+x*7)),Math.max(2,Math.min(98,p.y+y*7)),dt);
+ moveBall(p.x-.55,p.y);
+ return true;
+}
 function day7OpponentAttack(now,dt){
  if(awayCarrier<11||awayCarrier>21||!players[awayCarrier]||players[awayCarrier].dismissed){awayCarrier=players.map((p,i)=>({p,i})).filter(o=>o.i>=11&&!o.p.dismissed).sort((a,b)=>distanceToBall(a.p)-distanceToBall(b.p))[0]?.i??-1;if(awayCarrier<0){possession='loose';return;}}
  const i=awayCarrier,p=players[i],def=players.slice(0,11),outfield=def.slice(1).filter(o=>!o.dismissed);
  if(!p||!def[0])return;
+ if(visitorAttack(p,i,now,dt))return;
  const quality=opponentQuality(),space=q=>Math.min(...outfield.map(o=>Math.hypot(o.x-q.x,o.y-q.y)));
  const lane=(a,b)=>Math.min(...outfield.map(o=>b3SegmentDistance(o,a.x,a.y,b.x,b.y)));
  const pressure=space(p),distance=Math.hypot(p.x*1.05,(p.y-50)*.68);
@@ -1556,6 +1598,26 @@ function renderBookings(){
  bookingSummary.textContent=booked.length?'DISCIPLINE | '+booked.map(({i,n})=>(n>=2?'RED: ':'YELLOW: ')+(i<11?homeClub:awayClub)+' #'+bigIdentity(i).number+' '+bigIdentity(i).name).join(' · ')+' | Players: '+players.slice(0,11).filter(p=>!p.dismissed).length+' vs '+players.slice(11).filter(p=>!p.dismissed).length:'';
 }
 bookingSummary.hidden=true;
+// Keeper physics uses slots 0 and 11. Move a live defender into that slot,
+// carrying their identity, statistics and bookings. Never restore a sent-off player.
+function replaceDismissedKeeper(slot){
+ const sub=players.findIndex((p,i)=>i>slot&&i<slot+11&&!p.dismissed);
+ if(sub<0)return;
+ const side=slot===0?'home':'away',xi=nationalXI[side];
+ for(const list of [players,awardRows,disciplineCards]){
+  [list[slot],list[sub]]=[list[sub],list[slot]];
+ }
+ if(xi[0]&&xi[sub-slot]){
+  [xi[0],xi[sub-slot]]=[{...xi[sub-slot],position:'GK'},xi[0]];
+ }
+ if(activePlayer===sub)activePlayer=ofLivePlayer('home',sub);
+ if(awayCarrier===sub)awayCarrier=ofLivePlayer('away',sub);
+ cardEvent.i=sub;
+ place(slot,slot===0?3:97,50);
+ paintNationalPlayer(slot);
+ paintPlayer(slot);paintPlayer(sub);
+ cardNotice.textContent+=' · New keeper #'+bigIdentity(slot).number;
+}
 function disciplineFoul(f){
  const i=f.defender,p=players[i];if(!p||p.dismissed)return;
  const serious=f.behind&&f.late&&!f.ballFirst&&f.contactDistance<=1.35;if(serious&&!f.cardReviewed){reviewMatchIncident('RED CARD CHECK',()=>{f.cardReviewed=true;f.forceRed=true;disciplineFoul(f);return 'RED CARD CONFIRMED';});return;}
@@ -1565,6 +1627,7 @@ function disciplineFoul(f){
  cardEvent={i,red,secondYellow,directRed,at:performance.now(),x:f.x,y:f.y};if(!training){if(!directRed)ofRecordMatchEvent("yellow",i<11?"home":"away",i,false);if(red)ofRecordMatchEvent("red",i<11?"home":"away",i,false);}
  const e=bigIdentity(i);cardNotice.textContent=(secondYellow?'🟨 SECOND YELLOW → 🟥 RED CARD':red?'🟥 RED CARD':'🟨 YELLOW CARD')+' — '+(i<11?homeClub:awayClub)+' #'+e.number+' '+e.name;cardNotice.style.display='block';restartTime=Math.max(restartTime,performance.now()+2600);
  if(red){p.dismissalExit={x:p.x,y:p.y,at:performance.now()};p.dismissed=true;p.x=i<11?-100:200;p.y=-100;const el=document.getElementById('p'+i);if(el)el.style.display='none';if(activePlayer===i)activePlayer=players.findIndex((q,j)=>j<11&&!q.dismissed&&j!==0);if(awayCarrier===i)awayCarrier=players.findIndex((q,j)=>j>11&&!q.dismissed);markControlledPlayer();}
+ if(red&&(i===0||i===11))replaceDismissedKeeper(i);
  renderBookings();
  say(cardNotice.textContent);
 }
