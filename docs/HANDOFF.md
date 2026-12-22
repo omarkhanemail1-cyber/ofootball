@@ -154,3 +154,5 @@ The extended advertisement reuses the existing match animation and adds a rain s
 Quick access Music uses a looping Audio element. Rebuild assets/cinema/music.mp4 with ffmpeg -i assets/cinema/floodlights.mp3 -vn -c:a aac -b:a 128k -movflags +faststart assets/cinema/music.mp4. The mirror loads this asset from GitHub Pages. User files use session-only object URLs.
 
 The header music switch supersedes Quick access. Run python tools/cinema/matchday_music.py with NumPy and FFmpeg to regenerate song1–5. The playlist order and gesture fallback live in src/ui/broadcast.mjs.
+
+Run python tools/cinema/second_half.py from the repository root with NumPy and FFmpeg for song6 through song15. The playlist array in src/ui/broadcast.mjs controls running order. Recheck loudness if replacing audio.

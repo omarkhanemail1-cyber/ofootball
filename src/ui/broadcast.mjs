@@ -164,7 +164,25 @@ function notes(sequence,chant=false){
 }
 // The Pages mirror only forwards selected film paths. Load music from the upstream host.
 const soundtrack=new Audio();
-const titles=['Under the Floodlights','Turnstiles','Blue Hour','Counterattack','Sun Terrace','Final Whistle'];
+// Keep file identifiers independent of the running order.
+const playlist=[
+ ['song6','First Touch'],
+ ['music','Under the Floodlights'],
+ ['song7','City Lights'],
+ ['song1','Turnstiles'],
+ ['song8','Outside the Boot'],
+ ['song4','Sun Terrace'],
+ ['song9','Palm Lines'],
+ ['song2','Blue Hour'],
+ ['song10','After Rain'],
+ ['song11','Away Days'],
+ ['song12','One Two'],
+ ['song13','North Stand'],
+ ['song14','Breakaway'],
+ ['song3','Counterattack'],
+ ['song15','Victory Lap'],
+ ['song5','Final Whistle']
+];
 const base=location.hostname==='ofootball-matchday.pages.dev'
  ? 'https://omarkhanemail1-cyber.github.io/ofootball/assets/cinema/' : 'assets/cinema/';
 let index=0,enabled=true,waiting=false,failures=0;
@@ -172,7 +190,10 @@ try{enabled=localStorage.getItem('ofMusic')!=='off'}catch{}
 soundtrack.preload='none';
 soundtrack.volume=.45;
 function loadSong(){
- soundtrack.src=base+(index?'song'+index:'music')+'.mp4';
+ // Match measured loudness to the original five songs (about -16 LUFS).
+ const id=playlist[index][0];
+ soundtrack.volume=id==='music' ? .245 : Number(id.slice(4))>=6 ? .405 : .45;
+ soundtrack.src=base+id+'.mp4';
 }
 loadSong();
 const toggle=button(document.querySelector('header'),'',()=>{
@@ -197,7 +218,7 @@ function syncTrack(){
  toggle.style.background=enabled&&!waiting?'#08725e':'#26354b';
  toggle.style.color='white';
  toggle.setAttribute('aria-pressed',String(enabled&&!waiting));
- toggle.title=localTrack?'Your file':titles[index];
+ toggle.title=localTrack?'Your file':playlist[index][1];
 }
 function setMusic(on){
  enabled=on;
@@ -216,7 +237,7 @@ function unlock(event){
 for(const type of ['click','keydown','touchend'])document.addEventListener(type,unlock,true);
 soundtrack.onended=()=>{
  if(!enabled||localTrack)return;
- index=(index+1)%titles.length;
+ index=(index+1)%playlist.length;
  loadSong();
  startTrack();
 };
@@ -235,6 +256,7 @@ pick.onchange=()=>{
  if(localTrack)URL.revokeObjectURL(localTrack);
  soundtrack.src=localTrack=URL.createObjectURL(file);
  pick.value='';
+ soundtrack.volume=.45;
  soundtrack.loop=true;
  setMusic(true);
 };
@@ -248,7 +270,7 @@ async function startTrack(){
   waiting=false;
   failures=0;
   syncTrack();
-  info.textContent=localTrack?'Playing your file on repeat.':'Now playing '+titles[index];
+  info.textContent=localTrack?'Playing your file on repeat.':'Now playing '+playlist[index][1];
  }catch(error){
   if(error.name==='AbortError'||!enabled)return;
   if(error.name==='NotAllowedError'){
@@ -256,7 +278,7 @@ async function startTrack(){
    syncTrack();
    return;
   }
-  if(!localTrack&&++failures<titles.length){
+  if(!localTrack&&++failures<playlist.length){
    soundtrack.onended();
    return;
   }
