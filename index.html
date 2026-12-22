@@ -81,6 +81,12 @@ body:has(#home.active){background:radial-gradient(ellipse at 40% 35%,#ef4238,#a0
 #ofCategoryArea input[type=color]{height:42px;width:65px;padding:3px}
 #ofCategoryArea output{display:block;margin:8px auto}
 #ofCategoryArea select{max-width:100%}
+</style><style>
+@media(max-width:420px){
+ header:has(#ofMusic) .logo{font-size:19px}
+ header:has(#ofMusic) .tag{font-size:8px;letter-spacing:.5px}
+ header:has(#ofMusic) button{padding:8px!important;font-size:12px!important}
+}
 </style></head>
 <body class="arriving">
 <link rel="stylesheet" href="src/ui/arrival.css?v=1">
@@ -231,4 +237,4 @@ function renderPrice(){const p=transferPrice(Number(select.value));output.textCo
 select.addEventListener('change',renderPrice);renderPrice();panel.lastElementChild.textContent='Match reward schedule: win '+matchReward('win')+', draw '+matchReward('draw')+', loss '+matchReward('loss')+' O-Coins. Completed matches earn local O-Coins in Personal records.';
 document.getElementById('home').append(panel);
 </script>
-<script type="module" src="src/ui/matchday.mjs?v=40"></script><script type="module" src="src/ui/day21.mjs?v=28"></script><script type="module" src="src/ui/season.mjs"></script><script type="module" src="src/ui/circuit.mjs?v=26h"></script><script type="module" src="src/ui/broadcast.mjs?v=29"></script><script src="src/cinema.js?v=40"></script><link rel="stylesheet" href="src/ui/centre.css?v=28"><script type="module" src="src/ui/centre.mjs?v=29"></script><script defer src="src/ui/arrival.js?v=40"></script></body></html>
+<script type="module" src="src/ui/matchday.mjs?v=40"></script><script type="module" src="src/ui/day21.mjs?v=28"></script><script type="module" src="src/ui/season.mjs"></script><script type="module" src="src/ui/circuit.mjs?v=26h"></script><script type="module" src="src/ui/broadcast.mjs?v=30"></script><script src="src/cinema.js?v=40"></script><link rel="stylesheet" href="src/ui/centre.css?v=28"><script type="module" src="src/ui/centre.mjs?v=29"></script><script defer src="src/ui/arrival.js?v=40"></script></body></html>
