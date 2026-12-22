@@ -18,7 +18,7 @@ with subprocess.Popen(['node','tests/db22/live.mjs'],stdin=subprocess.PIPE,stdou
         p.get_by_text('Switch 3D / classic',exact=True).evaluate('b=>b.click()')
         p.expose_function('clubRpc',lambda *args,n=i:query(n,*args))
         p.evaluate("""async id=>{
-          ofWelcome.style.display='none';show('home');
+          arrival.remove();document.body.classList.remove('arriving');ofWelcome.style.display='none';show('home');
           const {clubPanel}=await import('./src/ui/club-live.mjs');
           const add=(p,k,t='')=>{const n=document.createElement(k);n.textContent=t;p.append(n);return n};
           const action=(p,t,fn)=>{const n=add(p,'button',t);n.onclick=fn;return n};

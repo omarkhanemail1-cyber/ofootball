@@ -19,6 +19,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),SimpleHTTPRequestHandler) as server, sy
     page.route('**/api/preset',send)
     page.route('**/api/inbox',lambda route:route.fulfill(json={'text':'Well played!'}) if not sent else route.fulfill(status=403))
     page.goto('http://127.0.0.1:'+str(server.server_port))
+    page.evaluate("document.getElementById('arrival')?.remove();document.body.classList.remove('arriving')")
     page.evaluate("""ofWelcome.style.display='none';show('home')""")
     page.get_by_role('button',name='Safe chat',exact=True).click()
     assert page.locator('#centrePanel input,#centrePanel textarea,#centrePanel [contenteditable]').count()==0

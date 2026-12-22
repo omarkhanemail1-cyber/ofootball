@@ -8,6 +8,7 @@ with sync_playwright() as pw:
     errors=[]
     page.on('pageerror',lambda e:errors.append(e.stack))
     page.goto('http://localhost:8081')
+    page.evaluate("document.getElementById('arrival')?.remove();document.body.classList.remove('arriving')")
     page.get_by_text('Switch 3D / classic',exact=True).evaluate('b=>b.click()')
     run("ofWelcome.style.display='none';show('home')")
     invalid=run("""[...d5Teams].filter(team=>{

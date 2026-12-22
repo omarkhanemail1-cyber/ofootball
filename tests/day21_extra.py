@@ -8,6 +8,7 @@ with sync_playwright() as pw:
     page.on('pageerror',lambda e:errors.append(e.stack))
     page.set_default_timeout(12000)
     page.goto('http://localhost:8081')
+    page.evaluate("document.getElementById('arrival')?.remove();document.body.classList.remove('arriving')")
     run=page.evaluate
     page.get_by_text('Switch 3D / classic',exact=True).evaluate('b=>b.click()')
     run("""ofWelcome.style.display='none';show('home');ofBracket.click();
@@ -20,6 +21,7 @@ with sync_playwright() as pw:
       JSON.parse(localStorage.ofCareer21).badges.length===5&&career21.querySelector('button').disabled&&
       career21.textContent.includes('Sponsor trophy earned') && finalScoreCard.textContent.includes('Jackpot')""")
     page.reload()
+    page.evaluate("document.getElementById('arrival')?.remove();document.body.classList.remove('arriving')")
     page.get_by_text('Switch 3D / classic',exact=True).evaluate('b=>b.click()')
     assert run("day16Records.gems===30000 && career21.querySelector('button').disabled")
     run("ofWelcome.style.display='none';startMatch();kickoffSide=null")
