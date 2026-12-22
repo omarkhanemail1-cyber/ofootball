@@ -109,6 +109,42 @@ for bar in range(8,35):
         if j%4==2:play(s,root,.19,.122,'low')
         if j%4==0:put(s,kick*.12)
 drive=mix
+# D pedal with a flat second and a rising diminished figure.
+# Keep this cue independent of the noise sequence in the later score.
+mix=np.zeros((round(48*B*sr),2),dtype='f')
+u=clock(1.85)
+impact=np.sin(tau*(36.71*u+3.4*(1-np.exp(-42*u))))*np.exp(-2.9*u)
+tom=np.sin(tau*(87*u+1.9*(1-np.exp(-32*u))))*np.exp(-8*u)
+for bar in range(12):
+    start=4*bar*B
+    top=[53,51,50,49,53,56,55,51,53,50,53,49][bar]
+    if bar%2==0:
+        put(start,.55*impact)
+        put(start,.11*hat*np.exp(-t*9),-.3)
+    for n,p in [(38,-.4),(45,.45),(top,.15)]:
+        play(start,n,2.15,.098,'wash',p)
+    # Detuned brass swells with a downward pitch bend.
+    f=440*2**((top-81)/12)
+    ph=tau*(f*u+1.6*(1-np.exp(-5*u)))
+    for side in (-1,1):
+        horn=sum(np.sin(ph*h*(1+side*.004))/h for h in range(1,13))
+        put(start,.168*np.tanh(1.7*horn)*np.minimum(1,u*40)*np.exp(-2.6*u),side*.56)
+    for j in range(16):
+        s=start+j*B/4
+        accent=j in (0,3,6,8,11,14)
+        if accent or (bar>=6 and j%2==0):
+            put(s,kick*(.51 if accent else .23))
+            put(s+.012,tom*.31,(-1)**j*.42)
+            play(s,26 if j!=14 else 27,.22,.215,'low')
+        n=[50,50,57,51,50,50,56,57,50,50,51,53,50,57,56,51][j]
+        play(s,n,.113,.205 if accent else .105,'string',(-1)**j*.52)
+        if accent:play(s,n-12,.18,.16,'low')
+        if j in (4,12) or (bar%4==3 and j>=13):
+            put(s,snare*.34)
+            put(s+.028,snare*.18,.55)
+        if bar>=4:put(s,hat*np.exp(-t*60)*.039,(-1)**j*.64)
+blend=np.clip((clock(48*B)-36*B)/(12*B),0,1)[:,None]
+drive[:len(mix)]=mix*np.cos(blend*np.pi/2)+drive[:len(mix)]*np.sin(blend*np.pi/2)
 mix=np.zeros_like(drive)
 # Relative major. Share chords through the overlap, then open out to F
 # under the goal, replay, cup and fireworks.
