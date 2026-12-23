@@ -31,3 +31,7 @@ Owner reports penalty practice is random button guessing and cone dribbling is n
 ## Dec 23, 2026 · Day 30 review
 
 Live Google login remains unavailable with the provider disabled. Callback fixtures passed. Physical device and reconnect checks remain open.
+
+## Competition and coaching follow-up
+
+Fixed invisible guest standings and incorrect first matches for odd league sizes. Regression coverage includes a three-team league.

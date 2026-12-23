@@ -41,13 +41,22 @@ with sync_playwright() as pw:
         completed.push(mode.value);
       }
       if(localStorage.getItem(key)!==old)throw Error('guest saved');
+      const [first,second]=friendsCup.querySelectorAll('select');
+      for(const [label,team,h] of [['Play first leg',first,3],['Play return leg',second,2]]){
+        click(friendsCup,label);
+        if(homeClub!==team.value)throw Error('wrong home player');
+        score=[h,0];
+        dispatchEvent(new CustomEvent('of-result',{detail:{home:homeClub,away:awayClub,homeGoals:h,awayGoals:0}}));
+        show('home');
+      }
+      if(!friendsCup.textContent.includes(first.value+' wins!'))throw Error('aggregate result');
       click(centreNav,'AI Coach');
       click(centrePanel,'Compare games');
       if(!coachFeed.textContent.includes('goals allowed'))throw Error('comparison');
       const form=centrePanel.querySelector('form');
       form.querySelector('input').value='why';
       form.requestSubmit();
-      if(!coachFeed.textContent.includes('5–0'))throw Error('follow-up');
+      if(!coachFeed.textContent.includes('2–0'))throw Error('follow-up');
       return completed;
     }"""))
     assert not errors,errors[:2]

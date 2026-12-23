@@ -264,3 +264,7 @@ Deployed of-instagram v2. Both published origins returned 200 with enabled false
 ## Dec 23, 2026 · Day 30 review
 
 551 of 596 roadmap items checked. 45 remain open, including 18 on Day 30 (Dec 23). This supersedes Dec 21 counts. All 45 Node checks passed. Browser checks covered the three-minute match, guest isolation, coach, market, drills, cards, cups and playlist. See RELEASE_REVIEW.md.
+
+## Competition and coaching follow-up
+
+562 of 596 roadmap items checked. 34 remain open, including 9 on Day 30 (Dec 23). See RELEASE_REVIEW.md for the follow-up evidence and scope. This count supersedes the earlier review.

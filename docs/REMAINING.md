@@ -1,38 +1,27 @@
 # O-Football remaining work
 
-551 of 596 roadmap items checked. 45 remain open, including 18 on Day 30 (Dec 23). Open items include work awaiting verification. December 21 is Day 28. See [release evidence and limitations](RELEASE_REVIEW.md).
+562 of 596 roadmap items checked. 34 remain open, including 9 on Day 30 (Dec 23). Open items include work awaiting verification. December 21 is Day 28. See [release evidence and limitations](RELEASE_REVIEW.md).
 
-## Day 30 — Dec 23 · 18 open
+## Day 30 — Dec 23 · 9 open
 
-- [ ] E461: Verify player leg animation without glitches
-- [ ] E462: Verify players do not respawn beside controlled player
-- [ ] M91: Auto-play/local two-player
 - [ ] M92: Historical/international modes
 - [ ] M93: Friends/online/AI coach
 - [ ] M94: Testing
 - [ ] M95: Deployment
-- [ ] E478: Verify Nations League mode
-- [ ] E479: Verify all requested men's leagues including MLS and Canadian Premier League
-- [ ] E480: Verify Champions League competition
-- [ ] E481: Verify Europa League competition
-- [ ] E482: Verify Conference League competition
-- [ ] E483: Verify women's Champions League
 - [ ] E487: Verify browser cache version and production build match
 - [ ] E491: Verify physical device swipe curve input
 - [ ] E494: Verify no credentials or personal data in repository
 - [ ] E500: Verify full match on lower-end hardware
 - [ ] E501: Verify final owner gameplay acceptance
 
-## Day 29 — Dec 22 · 3 open
+## Day 29 — Dec 22 · 2 open
 
 - [ ] E423: Position-aware ratings based on verified performances
-- [ ] E424: Animated seasonal cards
 - [ ] E434: Home soundtrack licensing and owner approval
 
-## Day 28 — Dec 21 · 3 open
+## Day 28 — Dec 21 · 2 open
 
 - [ ] E382: Transfer market licensed player photos or approved alternatives
-- [ ] E409: Card low and premium tiers
 - [ ] E412: Transparent pack odds and no paid random chances
 
 ## Day 27 — Dec 20 · 1 open
@@ -85,6 +74,6 @@
 - Confirm commentary, music and replay camera cuts on physical phones.
 - Test private friend matches with two live accounts and reconnects. The away player uses tactical controls. Full simultaneous pitch controls for multiple children per side remain open.
 - Review child safety before expanding private invites and saved nickname search to username discovery or supervised free text. Player chat permits approved phrases only.
-- Extend the local coach beyond reviewed topics and saved statistics to detailed analysis of every match.
+- Coaching now compares session results and explains recommendations. Broader conversation and detailed play-by-play analysis remain open.
 - Audit remaining guest storage paths. Device preferences and safety timers persist.
 - Verify sign-in with real provider accounts and complete release review.

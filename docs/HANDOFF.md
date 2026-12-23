@@ -166,3 +166,7 @@ For Instagram, register both published callback URLs listed in src/online/README
 ## Dec 23, 2026 · Day 30 review
 
 Start with REMAINING.md and RELEASE_REVIEW.md. The private duel migration is installed. Email is enabled. Google, Apple and Facebook remain disabled. Keep deployment pending acceptance.
+
+## Competition and coaching follow-up
+
+Use REMAINING.md for current counts. Retest tournaments with tests/leagues31.py on port 8081. Next verify two live accounts, real phone input and account providers. Deployment remains pending.

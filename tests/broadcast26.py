@@ -9,7 +9,7 @@ with sync_playwright() as pw:
     page.goto('http://localhost:8081')
     page.get_by_text('Switch 3D / classic',exact=True).evaluate('b=>b.click()')
     r=page.evaluate
-    r("""ofWelcome.style.display='none';show('home');
+    r("""arrival.remove();document.body.classList.remove('arriving');ofWelcome.style.display='none';show('home');
     const audio26=sound26.querySelectorAll('select');
     for(const s of audio26){s.selectedIndex=s.options.length-1;s.onchange()}
     broadcast26.querySelectorAll('select')[2].selectedIndex=1;
@@ -43,7 +43,7 @@ with sync_playwright() as pw:
         assert all(x-width/2<=a<=x+width/2 and y-height/2<=b<=y+height/2 for a,b,*_ in boxes),boxes
     r("possession='away';window.attempt26=false;beginChallenge=()=>attempt26=true;match.setAttribute('class',match.className)")
     page.wait_for_function("ofTouchActions.textContent.includes('Tackle')")
-    page.locator('#ofTouchActions button').nth(1).tap(timeout=6000)
+    page.locator('#ofTouchActions button:visible').filter(has_text='Tackle').first.tap(timeout=6000)
     assert r("attempt26")
     assert not errors,errors
     print('Exhibition, sound controls, derby, weather, touch tackle and three layouts passed')

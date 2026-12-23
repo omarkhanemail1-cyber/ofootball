@@ -185,3 +185,7 @@ Added private tactical duels, coach topics, market filters and order history, se
 ## Sprint and close control
 
 Holding sprint builds speed for 2.5 seconds. Outfield runners accelerate in pursuit. Skill alternates a step-over with a sole roll and checks for space before the exit touch. Two attackers react to a miss during the goal kick. The 90-second film includes the kneeling reaction and acceleration into the pass.
+
+## Competition and coaching follow-up
+
+Fixed guest standings and byes. Added academy cards, coaching comparisons and full competition regression coverage.

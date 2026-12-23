@@ -933,7 +933,7 @@ Coverage update for earlier items E80, E294 and E295. All 48 World Cup selection
 
 - [x] E407: Recurring New Year event
 - [x] E408: Card rating cap 99
-- [ ] E409: Card low and premium tiers
+- [x] E409: Card low and premium tiers
 - [x] E410: Champions League themed card packs proposal review
 
 ### Batch 12
@@ -965,7 +965,7 @@ Coverage update for earlier items E80, E294 and E295. All 48 World Cup selection
 
 ### Batch 3
 
-- [ ] E424: Animated seasonal cards
+- [x] E424: Animated seasonal cards
 - [x] E425: Winter event
 - [x] E426: Summer event
 - [x] E427: Lunar New Year event
@@ -1043,8 +1043,8 @@ Coverage update for earlier items E80, E294 and E295. All 48 World Cup selection
 
 - [x] E459: Verify ball rolling rather than teleporting on passes
 - [x] E460: Verify ball flight on shots
-- [ ] E461: Verify player leg animation without glitches
-- [ ] E462: Verify players do not respawn beside controlled player
+- [x] E461: Verify player leg animation without glitches
+- [x] E462: Verify players do not respawn beside controlled player
 
 ### Batch 2
 
@@ -1058,7 +1058,7 @@ Coverage update for earlier items E80, E294 and E295. All 48 World Cup selection
 - [x] E467: Verify training course end net
 - [x] E468: Verify training finish message
 - [x] M90: Squad/tactics
-- [ ] M91: Auto-play/local two-player
+- [x] M91: Auto-play/local two-player
 
 ### Batch 4
 
@@ -1084,15 +1084,15 @@ Coverage update for earlier items E80, E294 and E295. All 48 World Cup selection
 ### Batch 7
 
 - [x] E477: Verify 48-country tournament format
-- [ ] E478: Verify Nations League mode
-- [ ] E479: Verify all requested men's leagues including MLS and Canadian Premier League
-- [ ] E480: Verify Champions League competition
+- [x] E478: Verify Nations League mode
+- [x] E479: Verify all requested men's leagues including MLS and Canadian Premier League
+- [x] E480: Verify Champions League competition
 
 ### Batch 8
 
-- [ ] E481: Verify Europa League competition
-- [ ] E482: Verify Conference League competition
-- [ ] E483: Verify women's Champions League
+- [x] E481: Verify Europa League competition
+- [x] E482: Verify Conference League competition
+- [x] E483: Verify women's Champions League
 - [x] E484: Verify club home and away kit selection on pitch
 
 ### Batch 9

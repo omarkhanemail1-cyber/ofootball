@@ -44,3 +44,7 @@ See docs/DEVELOPMENT_PLAN.md for all milestones. Mark complete only after testin
 ## Dec 23, 2026 · Day 30 review
 
 Friend duels use private invitations and AI support. Coach questions are processed locally. The market uses fixed prices, distinct players per batch and local order history. There is no exchange between users.
+
+## Competition and coaching follow-up
+
+The 11 signings fill a 4-3-3. Three fictional academy players use the existing lower tiers. Compare games uses two session results and explains a drill.

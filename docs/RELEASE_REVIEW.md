@@ -32,3 +32,11 @@ Keep the feature branch separate until review. Verify the build on physical iPho
 ## Recovery
 
 For a clean checkout follow BACKUP.md. Reapply the migrations only in a new project in file order. The connected project already has the private duel function. For a client rollback, redeploy the last reviewed branch commit and leave the additive database table in place. To disable the new room API during an incident, revoke authenticated execution on public.of_duel29(text,jsonb) through an audited migration. Website rollback alone does not restore account data.
+
+## Follow-up verification
+
+- tests/leagues31.py advances all 51 configured circuit competitions through their actual controls using scripted scores. The last team in each draw won, with no repeated opponents or guest storage writes. This checks the game's custom formats. Real tournament regulations, licensing and roster accuracy require separate review.
+- The separate 36-club Champions League reached a title after eight league wins and four knockout wins. The local two-friend tie swapped home players and resolved 3–2. Coach comparison and follow-up were exercised after the return leg.
+- tests/day20_render.py sampled all 22 players across 24 moving frames, checking identity, position jumps, hip and knee ranges, and a complete change in stride direction. This is a bounded WebGL check. Real phones and low-end performance remain open.
+- tests/guest30.py opens the seasonal challenge on a simulated January 1 and checks its running animation. The academy signings use the approved transfer tiers. All 53 Node tests passed. Live provider settings still report only email enabled among email, Google, Facebook and Apple.
+- tests/broadcast26.py confirmed autoplay takeover, the second local runner calling for a pass, visible touch tackle and three emulated layouts.
