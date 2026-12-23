@@ -107,3 +107,16 @@ body.of-dark-home #home .of-category-grid button{background:#12263a!important;co
 .fiveCollection span{padding:8px 12px;border-radius:20px;background:#132939;color:#ced6e5}
 .fiveCollection .collected{background:#ffda70;color:#211b0a}
 .marketKit{background:linear-gradient(90deg,transparent 45%,#ffffff66 45% 55%,transparent 55%),var(--shirt);margin:auto;clip-path:polygon(30% 0,43% 10%,57% 10%,70% 0,100% 22%,85% 44%,75% 38%,75% 100%,25% 100%,25% 38%,15% 44%,0 22%);width:68px;height:60px;font-size:16px;line-height:66px;color:#061d32}
+.coachCall,.coachOffer:not(:empty){display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px;border-radius:18px;background:#102840;color:white;margin:12px 0}
+.coachCall output,.coachOffer strong{flex:1 1 150px}
+.callDot{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff,#61dacd 32%,#2364bc);opacity:.55}
+.coachCall[data-live] .callDot{opacity:1;box-shadow:0 0 0 5px #45ddbd33}
+@media(prefers-reduced-motion:no-preference){.coachCall:is([data-live=speaking],[data-live=listening]) .callDot{animation:coachPulse .72s ease-in-out infinite alternate}}
+@keyframes coachPulse{to{transform:scale(.76);box-shadow:0 0 0 13px #45ddbd44}}
+.friendChat{background:#112d42;color:#f1fbff;text-align:left;padding:10px;border-radius:14px;margin:8px 0;max-width:100%}
+.friendChat summary{cursor:pointer;font-weight:700;color:#7af1d6}
+.friendChat [role=log]{max-height:8em;overflow:auto;line-height:1.6}
+.friendChat :is(output,input){display:block;margin:6px 0}
+.friendChat button{width:auto!important;padding:8px!important;margin:3px;font-size:14px}
+.inGameChat{position:fixed;left:8px;top:50px;z-index:350;max-width:min(340px,88vw);max-height:58dvh;overflow:auto;touch-action:pan-y}
+.inGameChat:not([open]){font-size:12px;padding:7px}

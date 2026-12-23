@@ -1,3 +1,4 @@
+import {coachDesk} from './coach-call.mjs';
 import {drills} from './drills.mjs';
 import {matchTimeline,reviewMoments,compareGames,reportFor,exercises,localTopic} from '../systems/coach.mjs?v=49';
 import {freeKick} from './set-piece.mjs';
@@ -77,6 +78,14 @@ button(bar,'AI Coach',coach);
 button(bar,'Training',()=>train());
 button(bar,'Trades & values',()=>reveal('legendMarket','Legend transfers'));
 button(bar,'Safe chat',safe);
+button(bar,'Friends · UCL',()=>{
+ const area=$('private22');
+ if(area){reveal('private22');area.querySelector('#friendsHub')?.scrollIntoView({block:'center'});return}
+ const help=panel('Friends · Champions League');
+ add(help,'p','Sign in, then create a private invite or accept a friend’s code. Select Refresh friends, choose Champions League and pick different clubs. Both players can enable football chat.');
+ button(help,'Sign in and privacy',()=>reveal(null,'Sign in and privacy'));
+ button(help,'Play on one device',()=>reveal('friendsCup'));
+});
 button(bar,'Controls',guide);
 const account=button(bar,'Sign in · Google / Email',()=>reveal(null,'Sign in and privacy'));
 const authPanel=[...home.querySelectorAll('details')].find(d=>d.firstElementChild?.textContent==='Sign in and privacy');
@@ -118,11 +127,12 @@ function coach(){
  input.maxLength=150;input.required=true;
  input.setAttribute('aria-label','Ask your coach');
  add(form,'button','Ask');
+ const desk=coachDesk({body,dialog,add,button,form,input,manager});
  form.onsubmit=event=>{
   event.preventDefault();
   const text=input.value.trim();
   if(!text)return;
-  if(reviewMoments(text,results))respond(text);
+  if(/\bsell\b/i.test(text)||reviewMoments(text,results))respond(text);
   else if(/^(why|how|next drill|what next|tell me more)\b/i.test(text)){
    respond(text,previous);
   }else if(window.LanguageModel){
@@ -174,8 +184,8 @@ function coach(){
     advice[topic]=game.title+' · '+game.summary+'. '+game.reason+' '+exercises[game.focus];
    }
    const moments=reviewMoments(q,results);
-   const answer=manager.value+' · '+(manager.selectedIndex?'Let’s experiment! ':'Stay focused! ')+(moments||advice[topic]||'Ask me about shooting, defending, formation, training, games or transfers.');
-   coachHistory.push(q,answer);
+   const answer=manager.value+' · '+(manager.selectedIndex?'Let’s experiment! ':'Stay focused! ')+(desk.sale(q)||moments||advice[topic]||'Ask me about shooting, defending, formation, training, games or transfers.');
+   desk.speak(answer);coachHistory.push(q,answer);
    if(coachHistory.length>40)coachHistory.splice(0,2);
    add(log,'strong',q);add(log,'p',answer);log.scrollTop=log.scrollHeight;
  };

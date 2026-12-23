@@ -267,7 +267,7 @@ export function classicHub({section,button,add,read,save,names}){
   function transfer(trade){
     try{
       const updated=release(day16Records,outgoing.value,trade?player.value:null);
-      if(!confirm((trade?'Trade ':'Sell ')+outgoing.selectedOptions[0].text+'?'))return;
+      if(!confirm((trade?'Trade ':'Sell ')+outgoing.selectedOptions[0].text+(trade?'':' for '+(updated[day16Records.receipts[outgoing.value]]-day16Records[day16Records.receipts[outgoing.value]]).toLocaleString()+' O-'+day16Records.receipts[outgoing.value])+'?'))return;
       if(!window.ofGuest)localStorage.setItem(day16RecordsKey,JSON.stringify(updated));
       const method=day16Records.receipts[outgoing.value];
       recordPrice(outgoing.value,method);
@@ -277,6 +277,7 @@ export function classicHub({section,button,add,read,save,names}){
     }catch(e){notice.textContent=e instanceof DOMException?'Cannot save transfer.':e.message}
   }
   const sell=button(market,'Sell via coach',()=>transfer(false));
+  sell.dataset.coachSale='';
   const swap=button(market,'Trade via coach',()=>transfer(true));
   const exhibition=button(market,'Play Legends XI vs Barcelona',()=>{
     const positions=['GK','DF','DF','DF','DF','MF','MF','MF','FW','FW','FW'];
