@@ -20,6 +20,9 @@ with sync_playwright() as pw:
     assert run("""day16Records.gems===30000&&day16Records.coins===2002500&&day16Records.tokens===1000000&&
       JSON.parse(localStorage.ofCareer21).badges.length===5&&career21.querySelector('button').disabled&&
       career21.textContent.includes('Sponsor trophy earned') && finalScoreCard.textContent.includes('Jackpot')""")
+    assert run('''document.querySelectorAll('.tokenStage span').length===5&&
+      document.querySelectorAll('.tokenStage b').length===3&&document.querySelector('.tokenStage svg')&&
+      document.querySelector('.jackpotFilm').open&&document.querySelector('.tokenStage').getAnimations({subtree:true}).length===8''')
     page.reload()
     page.evaluate("document.getElementById('arrival')?.remove();document.body.classList.remove('arriving')")
     page.get_by_text('Switch 3D / classic',exact=True).evaluate('b=>b.click()')

@@ -40,6 +40,8 @@ with sync_playwright() as pw:
  hit(market,'+ Order');hit(market,'+ Order');market.querySelector('[aria-label="Order type"]').selectedIndex=1;
  hit(market,'Review order');check(day16Records.coins===30000000&&rows()===0,'sales');
  check(market.textContent.includes('Completed · sell'),'history');
+ filter('Collection',0);market.querySelector('article button').click();
+ check(!market.querySelector('canvas').hidden&&market.textContent.includes('Low')&&market.textContent.includes('High'),'prices');
  check(document.querySelector('#accountStep')===null,'gate removed');
  if(ofMusic.getAttribute('aria-pressed')!=='true')ofMusic.click();window.song=songs.find(s=>s.src.includes('team0.mp4'));void 0""")
  print('coach and market passed')

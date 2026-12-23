@@ -13,7 +13,7 @@ with sync_playwright() as pw:
         page.wait_for_function(expr,timeout=20000)
         assert not errors,errors
     stadium=Path('src/stadium3d.js').read_text().replace('function frame(now){','''
-      window.inspectGame={samplePlay,fans,bannerTex,renderer,boy,camera,particles,zoomInput,nameTags,teamShelters,bowlMat,extension,scene,models,grass,nets,netBase,crowdToggle,audio:()=>crowdOn,
+      window.inspectGame={cardRef,samplePlay,fans,bannerTex,renderer,boy,camera,particles,zoomInput,nameTags,teamShelters,bowlMat,extension,scene,models,grass,nets,netBase,crowdToggle,audio:()=>crowdOn,
        draw(t){const orig=window.requestAnimationFrame;window.requestAnimationFrame=()=>0;
          try{frame(t)}finally{window.requestAnimationFrame=orig}
        }};
@@ -115,7 +115,10 @@ with sync_playwright() as pw:
       if(camera.position.x>=models[0].x)throw Error('goal kick camera');
       restartMode=null;disciplineFoul({defender:14,forceRed:true,x:60,y:44});
       const at=players[14].dismissalExit.at;
-      draw(at+3800);const body=models[14].group,z=body.position.z;
+      let heard=false;
+      window.addEventListener('match-sound',e=>heard=e.detail==='whistle',{once:true});refereeWhistle();
+      draw(at+100);if(!heard||!inspectGame.cardRef.visible)throw Error('card or whistle');
+      draw(at+3800);if(inspectGame.cardRef.visible)throw Error('lingering card');const body=models[14].group,z=body.position.z;
       const leg=models[14].legs[0].rotation.x;
       draw(at+4900);if(body.position.z>=z||!body.visible||models[14].legs[0].rotation.x===leg)throw Error('walk off');
       draw(at+38000);if(body.visible)throw Error('tunnel');
