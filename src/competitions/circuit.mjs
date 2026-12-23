@@ -22,7 +22,11 @@ export function create(teams,club,cup){
 }
 export function fixtures(s){
  if(s.done)return [];
- if(!s.cup)return calendar(s.field)[s.round];
+ if(!s.cup){
+  const rounds=calendar(s.field);
+  // Slot zero rests first in odd leagues. Simulate that bye alongside its first match.
+  return s.field.length%2&&s.round===0 ? [...rounds[1],...rounds[0]] : rounds[s.round];
+ }
  // Give byes to the end of the draw before the next power of two.
  const count=s.field.length-2**Math.floor(Math.log2(s.field.length-1));
  return Array.from({length:count},(_,i)=>s.field.slice(2*i,2*i+2));
@@ -39,7 +43,7 @@ export function advance(s,h,a,goals){
   results.push({home,away,homeGoals,awayGoals});
   if(s.cup)alive.push(homeGoals===awayGoals?(goals(home,away)>=goals(away,home)?home:away):homeGoals>awayGoals?home:away);
  }
- const round=s.round+1;
+ const round=s.round+(!s.cup&&s.field.length%2&&s.round===0?2:1);
  if(s.cup){
   alive.push(...s.field.slice(games.length*2));
   const done=alive.length===1||!alive.includes(s.club);

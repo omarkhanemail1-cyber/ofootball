@@ -14,7 +14,7 @@ function choice(parent,label,values){
  const el=add(add(parent,'label',label+' '),'select');
  values.forEach(v=>el.add(new Option(v,v)));return el;
 }
-import {create,advance,fixtures} from '../competitions/circuit.mjs';
+import {create,advance,fixtures} from '../competitions/circuit.mjs?v=46';
 import {standings} from '../systems/standings.mjs';
 const key='ofCircuit26';
 let state={news:[],medals:[],leaders:{},division:5,points:0,games:0,street:0,life:0,best:0,season:1};
@@ -158,7 +158,7 @@ button(activities,'Play seasonal event',()=>play('showcase',selection.value,oppo
 const lastCup=add(awards,'p');
 
 function save(){
- try{if(window.ofGuest)return false;localStorage.setItem(key,JSON.stringify(state))}catch{warning.textContent='Session only · storage unavailable'}
+ try{if(!window.ofGuest)localStorage.setItem(key,JSON.stringify(state))}catch{warning.textContent='Session only · storage unavailable'}
  render();
 }
 function render(){
