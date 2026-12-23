@@ -260,3 +260,7 @@ Ten new instrumentals bring the running time to 21:26 across 16 tracks. Chromium
 
 ## Instagram on both game hosts
 Deployed of-instagram v2. Both published origins returned 200 with enabled false. An unrelated origin returned 403. All 40 Node tests passed. The live guest launch test passed on desktop and both phone layouts. Real provider credentials remain outstanding.
+
+## Dec 23, 2026 · Day 30 review
+
+551 of 596 roadmap items checked. 45 remain open, including 18 on Day 30 (Dec 23). This supersedes Dec 21 counts. All 45 Node checks passed. Browser checks covered the three-minute match, guest isolation, coach, market, drills, cards, cups and playlist. See RELEASE_REVIEW.md.

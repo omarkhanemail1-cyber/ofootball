@@ -156,3 +156,7 @@ Day 22 implementation choices — invitation-only asynchronous fixture compariso
 ## Day 27 follow-up
 
 Measure commentary volume against stadium effects on physical phones, iPads and headphones. Replace generated squads only with verified roster data.
+
+## Dec 23, 2026 · Day 30 review
+
+Consider supervised team play with multiple human players per side after safety and performance review.

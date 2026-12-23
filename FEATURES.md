@@ -40,3 +40,7 @@ See docs/DEVELOPMENT_PLAN.md for all milestones. Mark complete only after testin
 - Home kickoff uses J or the on-screen Pass button. Autoplay waits until the kickoff is taken.
 
 - Day 1 preview includes halftime statistics and an away second-half kickoff pass, penalty keeper positioning, targeted-receiver offside checks and role-aware bench selection. See [Day 1 review](docs/STATUS.md#seven-day-schedule--day-1-review) for verification and gaps.
+
+## Dec 23, 2026 · Day 30 review
+
+Friend duels use private invitations and AI support. Coach questions are processed locally. The market uses fixed prices, distinct players per batch and local order history. There is no exchange between users.

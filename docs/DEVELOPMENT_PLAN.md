@@ -861,17 +861,17 @@ Coverage update for earlier items E80, E294 and E295. All 48 World Cup selection
 
 ### Batch 1
 
-- [ ] E373: O-Coach emoji buttons
-- [ ] E374: O-Coach conversation history
-- [ ] E375: O-Coach fictional manager personalities
-- [ ] E376: O-Coach squad advice
+- [x] E373: O-Coach emoji buttons
+- [x] E374: O-Coach conversation history
+- [x] E375: O-Coach fictional manager personalities
+- [x] E376: O-Coach squad advice
 
 ### Batch 2
 
 - [x] E377: O-Coach formation advice
-- [ ] E378: O-Coach training advice
-- [ ] E379: O-Coach purchase consultation
-- [ ] E380: O-Coach final owner confirmation for transactions
+- [x] E378: O-Coach training advice
+- [x] E379: O-Coach purchase consultation
+- [x] E380: O-Coach final owner confirmation for transactions
 
 ### Batch 3
 
@@ -883,181 +883,181 @@ Coverage update for earlier items E80, E294 and E295. All 48 World Cup selection
 ### Batch 4
 
 - [x] E385: Transfer market card prices
-- [ ] E386: Transfer market Recommended tab
-- [ ] E387: Transfer market My Players tab
-- [ ] E388: Transfer market Watchlist tab
+- [x] E386: Transfer market Recommended tab
+- [x] E387: Transfer market My Players tab
+- [x] E388: Transfer market Watchlist tab
 
 ### Batch 5
 
-- [ ] E389: Transfer market My Orders tab
-- [ ] E390: Transfer market search
-- [ ] E391: Transfer market rating filter
-- [ ] E392: Transfer market position filter
+- [x] E389: Transfer market My Orders tab
+- [x] E390: Transfer market search
+- [x] E391: Transfer market rating filter
+- [x] E392: Transfer market position filter
 
 ### Batch 6
 
-- [ ] E393: Transfer market league filter
-- [ ] E394: Transfer market price filter
-- [ ] E395: Transfer market sorting
-- [ ] E396: Transfer market buy orders
+- [x] E393: Transfer market league filter
+- [x] E394: Transfer market price filter
+- [x] E395: Transfer market sorting
+- [x] E396: Transfer market buy orders
 
 ### Batch 7
 
-- [ ] E397: Transfer market sell orders
-- [ ] E398: Transfer market purchase offers
-- [ ] E399: Transfer market quantities
-- [ ] E400: Transfer market order status
+- [x] E397: Transfer market sell orders
+- [x] E398: Transfer market purchase offers
+- [x] E399: Transfer market quantities
+- [x] E400: Transfer market order status
 
 ### Batch 8
 
-- [ ] E401: Transfer market market value
-- [ ] E402: Transfer market lowest and highest prices
+- [x] E401: Transfer market market value
+- [x] E402: Transfer market lowest and highest prices
 - [x] M78: WC save/load
-- [ ] M79: WC simulation/stats
+- [x] M79: WC simulation/stats
 
 ### Batch 9
 
-- [ ] M80: Cone dribble
-- [ ] M81: Shooting practice
-- [ ] M82: Passing practice
-- [ ] M83: GK practice
+- [x] M80: Cone dribble
+- [x] M81: Shooting practice
+- [x] M82: Passing practice
+- [x] M83: GK practice
 
 ### Batch 10
 
-- [ ] E403: Transfer market price history graph
-- [ ] E404: Birthday year range 1950 through current year
+- [x] E403: Transfer market price history graph
+- [x] E404: Birthday year range 1950 through current year
 - [x] E405: Birthday reject future dates
-- [ ] E406: Birthday annual year range rollover
+- [x] E406: Birthday annual year range rollover
 
 ### Batch 11
 
-- [ ] E407: Recurring New Year event
+- [x] E407: Recurring New Year event
 - [x] E408: Card rating cap 99
 - [ ] E409: Card low and premium tiers
-- [ ] E410: Champions League themed card packs proposal review
+- [x] E410: Champions League themed card packs proposal review
 
 ### Batch 12
 
-- [ ] E411: Earned-only pack upgrades proposal review
+- [x] E411: Earned-only pack upgrades proposal review
 - [ ] E412: Transparent pack odds and no paid random chances
-- [ ] E413: Store guaranteed-item proposal review only; no real-money implementation without approval
-- [ ] E414: Big Five free gameplay token acquisition
+- [x] E413: Store guaranteed-item proposal review only; no real-money implementation without approval
+- [x] E414: Big Five free gameplay token acquisition
 
 ### Batch 13
 
-- [ ] E415: Big Five distinct-token collection area
+- [x] E415: Big Five distinct-token collection area
 
 ## Day 29 — Dec 22 (49 items)
 
 ### Batch 1
 
-- [ ] E416: Big Five rarity proposal review without changing approved odds or rewards
-- [ ] E417: Big Five five-token floating cinematic
-- [ ] E418: Big Five crystal fusion cinematic
-- [ ] E419: Big Five golden key cinematic
+- [x] E416: Big Five rarity proposal review without changing approved odds or rewards
+- [x] E417: Big Five five-token floating cinematic
+- [x] E418: Big Five crystal fusion cinematic
+- [x] E419: Big Five golden key cinematic
 
 ### Batch 2
 
-- [ ] E420: Big Five treasure chest cinematic
-- [ ] E421: Big Five revised reward proposal review; preserve approved rewards
-- [ ] E422: Ultimate 99 OVR card tier proposal review
+- [x] E420: Big Five treasure chest cinematic
+- [x] E421: Big Five revised reward proposal review; preserve approved rewards
+- [x] E422: Ultimate 99 OVR card tier proposal review
 - [ ] E423: Position-aware ratings based on verified performances
 
 ### Batch 3
 
 - [ ] E424: Animated seasonal cards
-- [ ] E425: Winter event
-- [ ] E426: Summer event
-- [ ] E427: Lunar New Year event
+- [x] E425: Winter event
+- [x] E426: Summer event
+- [x] E427: Lunar New Year event
 
 ### Batch 4
 
-- [ ] E428: Ramadan event
-- [ ] E429: Eid event
-- [ ] E430: Christmas event
-- [ ] E431: Easter event
+- [x] E428: Ramadan event
+- [x] E429: Eid event
+- [x] E430: Christmas event
+- [x] E431: Easter event
 
 ### Batch 5
 
-- [ ] E432: World Cup seasonal event
-- [ ] E433: World Cup event free national player access proposal review
+- [x] E432: World Cup seasonal event
+- [x] E433: World Cup event free national player access proposal review
 - [ ] E434: Home soundtrack licensing and owner approval
-- [ ] E435: Home soundtrack start after permitted interaction
+- [x] E435: Home soundtrack start after permitted interaction
 
 ### Batch 6
 
-- [ ] M84: Standalone penalties
-- [ ] M85: Stadium
-- [ ] M86: Pitch/camera
-- [ ] M87: Weather/commentary/crowd
+- [x] M84: Standalone penalties
+- [x] M85: Stadium
+- [x] M86: Pitch/camera
+- [x] M87: Weather/commentary/crowd
 
 ### Batch 7
 
-- [ ] M88: Restarts
-- [ ] M89: Referee/discipline
-- [ ] E436: Home soundtrack sequential playback
-- [ ] E437: Home soundtrack loop
+- [x] M88: Restarts
+- [x] M89: Referee/discipline
+- [x] E436: Home soundtrack sequential playback
+- [x] E437: Home soundtrack loop
 
 ### Batch 8
 
-- [ ] E438: Home soundtrack pause during matches
-- [ ] E439: Home soundtrack resume on return home
-- [ ] E440: Home soundtrack volume
-- [ ] E441: Home soundtrack mute
+- [x] E438: Home soundtrack pause during matches
+- [x] E439: Home soundtrack resume on return home
+- [x] E440: Home soundtrack volume
+- [x] E441: Home soundtrack mute
 
 ### Batch 9
 
-- [ ] E442: Home soundtrack skip
-- [ ] E443: Verify YouTube playlist shortcut
-- [ ] E444: Team-specific original or licensed goal audio
-- [ ] E445: Verify full-time OK closes overlay permanently
+- [x] E442: Home soundtrack skip
+- [x] E443: Verify YouTube playlist shortcut
+- [x] E444: Team-specific original or licensed goal audio
+- [x] E445: Verify full-time OK closes overlay permanently
 
 ### Batch 10
 
-- [ ] E446: Verify highlights visible in native fullscreen
-- [ ] E447: Verify highlights length scales with goals
-- [ ] E448: Verify goal celebration cannot be interrupted by pause
-- [ ] E449: Verify goal celebration cannot be interrupted by substitution
+- [x] E446: Verify highlights visible in native fullscreen
+- [x] E447: Verify highlights length scales with goals
+- [x] E448: Verify goal celebration cannot be interrupted by pause
+- [x] E449: Verify goal celebration cannot be interrupted by substitution
 
 ### Batch 11
 
-- [ ] E450: Verify no duplicate goal scoring
-- [ ] E451: Verify keeper contact excludes ball beyond goal line
-- [ ] E452: Verify emergency goalkeeper after red card
-- [ ] E453: Verify second yellow dismissal
+- [x] E450: Verify no duplicate goal scoring
+- [x] E451: Verify keeper contact excludes ball beyond goal line
+- [x] E452: Verify emergency goalkeeper after red card
+- [x] E453: Verify second yellow dismissal
 
 ### Batch 12
 
-- [ ] E454: Verify clean tackles do not trigger fouls
-- [ ] E455: Verify referee whistle and card animations
-- [ ] E456: Verify opponent free-kick AI
-- [ ] E457: Verify dismissed player tunnel walk-off
+- [x] E454: Verify clean tackles do not trigger fouls
+- [x] E455: Verify referee whistle and card animations
+- [x] E456: Verify opponent free-kick AI
+- [x] E457: Verify dismissed player tunnel walk-off
 
 ### Batch 13
 
-- [ ] E458: Verify corner kick restart
+- [x] E458: Verify corner kick restart
 
 ## Day 30 — Dec 23 (49 items)
 
 ### Batch 1
 
-- [ ] E459: Verify ball rolling rather than teleporting on passes
-- [ ] E460: Verify ball flight on shots
+- [x] E459: Verify ball rolling rather than teleporting on passes
+- [x] E460: Verify ball flight on shots
 - [ ] E461: Verify player leg animation without glitches
 - [ ] E462: Verify players do not respawn beside controlled player
 
 ### Batch 2
 
-- [ ] E463: Verify stadium goal dimensions
-- [ ] E464: Verify penalty area arcs
-- [ ] E465: Verify camera behind goalkeeper on goal kicks
-- [ ] E466: Verify training behind-player camera
+- [x] E463: Verify stadium goal dimensions
+- [x] E464: Verify penalty area arcs
+- [x] E465: Verify camera behind goalkeeper on goal kicks
+- [x] E466: Verify training behind-player camera
 
 ### Batch 3
 
-- [ ] E467: Verify training course end net
-- [ ] E468: Verify training finish message
-- [ ] M90: Squad/tactics
+- [x] E467: Verify training course end net
+- [x] E468: Verify training finish message
+- [x] M90: Squad/tactics
 - [ ] M91: Auto-play/local two-player
 
 ### Batch 4
@@ -1069,21 +1069,21 @@ Coverage update for earlier items E80, E294 and E295. All 48 World Cup selection
 
 ### Batch 5
 
-- [ ] E469: Verify juggling controls
-- [ ] E470: Verify stamina recovery
-- [ ] E471: Verify match difficulty selection
-- [ ] E472: Verify match duration selector
+- [x] E469: Verify juggling controls
+- [x] E470: Verify stamina recovery
+- [x] E471: Verify match difficulty selection
+- [x] E472: Verify match duration selector
 
 ### Batch 6
 
-- [ ] E473: Verify national tournament progress survives refresh
-- [ ] E474: Verify World Cup draw seeding
-- [ ] E475: Verify knockout ties resolve without forced replay
-- [ ] E476: Verify match statistics survive player-count changes
+- [x] E473: Verify national tournament progress survives refresh
+- [x] E474: Verify World Cup draw seeding
+- [x] E475: Verify knockout ties resolve without forced replay
+- [x] E476: Verify match statistics survive player-count changes
 
 ### Batch 7
 
-- [ ] E477: Verify 48-country tournament format
+- [x] E477: Verify 48-country tournament format
 - [ ] E478: Verify Nations League mode
 - [ ] E479: Verify all requested men's leagues including MLS and Canadian Premier League
 - [ ] E480: Verify Champions League competition
@@ -1093,34 +1093,34 @@ Coverage update for earlier items E80, E294 and E295. All 48 World Cup selection
 - [ ] E481: Verify Europa League competition
 - [ ] E482: Verify Conference League competition
 - [ ] E483: Verify women's Champions League
-- [ ] E484: Verify club home and away kit selection on pitch
+- [x] E484: Verify club home and away kit selection on pitch
 
 ### Batch 9
 
-- [ ] E485: Verify backup and recovery documentation
-- [ ] E486: Verify original O-Football slogan: Your club, your journey
+- [x] E485: Verify backup and recovery documentation
+- [x] E486: Verify original O-Football slogan: Your club, your journey
 - [ ] E487: Verify browser cache version and production build match
-- [ ] E488: Verify mobile fullscreen exit control
+- [x] E488: Verify mobile fullscreen exit control
 
 ### Batch 10
 
-- [ ] E489: Verify desktop fullscreen fallback exit control
-- [ ] E490: Verify replay pause restoration
+- [x] E489: Verify desktop fullscreen fallback exit control
+- [x] E490: Verify replay pause restoration
 - [ ] E491: Verify physical device swipe curve input
-- [ ] E492: Verify goal and assist stats across tournament matches
+- [x] E492: Verify goal and assist stats across tournament matches
 
 ### Batch 11
 
-- [ ] E493: Verify goalkeeper practice difficulty and score
+- [x] E493: Verify goalkeeper practice difficulty and score
 - [ ] E494: Verify no credentials or personal data in repository
-- [ ] E495: Verify safe chat bypass attempts
-- [ ] E496: Verify safe chat rejection before delivery
+- [x] E495: Verify safe chat bypass attempts
+- [x] E496: Verify safe chat rejection before delivery
 
 ### Batch 12
 
-- [ ] E497: Verify safe chat recipient never sees blocked message
-- [ ] E498: Verify safe chat sender notice never echoes secrets
-- [ ] E499: Verify controller mapping and disconnect recovery
+- [x] E497: Verify safe chat recipient never sees blocked message
+- [x] E498: Verify safe chat sender notice never echoes secrets
+- [x] E499: Verify controller mapping and disconnect recovery
 - [ ] E500: Verify full match on lower-end hardware
 
 ### Batch 13

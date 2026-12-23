@@ -4,3 +4,7 @@
 - 2026-11-24: Three.js/WebGL is a candidate, not an installed engine; backend not chosen.
 - 2026-11-24: Owner approved additional project rules and tracking files.
 Record future decisions with date, rationale, alternatives and owner approval where required.
+
+## Dec 23, 2026 · Day 30 review
+
+Keep player messages restricted to reviewed phrases and friends private. Preserve approved rewards. See docs/RELEASE_REVIEW.md for proposals.

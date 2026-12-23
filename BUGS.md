@@ -27,3 +27,7 @@ Owner reports penalty practice is random button guessing and cone dribbling is n
   reported Google, Apple and Facebook disabled. Email is enabled. See
   src/online/README.md for the required OAuth configuration. Confirm real
   sign-in on both hosts after the provider credentials and redirect URLs are set.
+
+## Dec 23, 2026 · Day 30 review
+
+Live Google login remains unavailable with the provider disabled. Callback fixtures passed. Physical device and reconnect checks remain open.

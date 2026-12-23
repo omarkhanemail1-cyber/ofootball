@@ -178,3 +178,7 @@ The extended advertisement reuses the existing match animation and adds a rain s
 Under the Floodlights now blends the driving match score into an F major celebration from 48.75 to 75 seconds. The picture and commentary timings are unchanged.
 
 - Fixed Instagram callback selection and browser access for the Cloudflare and GitHub Pages game hosts.
+
+## Dec 23, 2026 · Day 30 review
+
+Added private tactical duels, coach topics, market filters and order history, seasonal challenges, guest isolation and match regression checks. Integrated the 15-track playlist.
