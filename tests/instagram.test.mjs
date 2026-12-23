@@ -19,3 +19,19 @@ test('professional Instagram session is short lived, signed and hides provider d
  const clock=Date.now;
  try{Date.now=()=>clock()+3601000;assert.equal((await call({session})).status,403)}finally{Date.now=clock}
 });
+
+test('Instagram restricts preflight and token callbacks to the two published games',async()=>{
+ const env={get:()=> 'fixture'};
+ for(const origin of ['https://ofootball.pages.dev','https://omarkhanemail1-cyber.github.io','https://ofootball.pages.dev.example.org','null']){
+  const allowed=!origin.endsWith('.org')&&origin!=='null';
+  const pre=await handler(new Request('https://example.org',{method:'OPTIONS',headers:{origin}}),env);
+  assert.equal(pre.headers.get('Access-Control-Allow-Origin'),allowed?origin:null);
+  let redirect;
+  const result=await handler(new Request('https://example.org',{method:'POST',headers:{origin},body:'{"code":"test"}'}),env,async(url,init)=>{
+   redirect=init.body.get('redirect_uri');
+   return Response.json({},{status:400});
+  });
+  if(!allowed){assert.equal(result.status,403);assert.equal(redirect,undefined)}
+  else assert.equal(redirect,origin+(origin.endsWith('.io')?'/ofootball/':'/'));
+ }
+});
