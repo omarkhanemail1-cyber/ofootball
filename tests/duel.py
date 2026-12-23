@@ -25,6 +25,14 @@ with subprocess.Popen(['node','tests/db22/live.mjs'],stdin=subprocess.PIPE,stdou
           clubPanel({card:add(home,'div'),id,add,action,rpc:clubRpc,note:add(home,'p')});
         }""",club)
     def click(p,name):p.get_by_text(name,exact=True).evaluate('b=>b.click()')
+    for player in (host,peer):
+        click(player,'Enable football chat')
+        player.wait_for_function("document.querySelector('.friendChat').textContent.includes('Turn off chat')")
+    host.wait_for_function("!document.querySelector('.friendChat form').hidden")
+    host.evaluate("""()=>{const f=document.querySelector('.friendChat form');f.querySelector('input').value='not allowed';f.requestSubmit();
+      if(!f.textContent.includes('Nothing sent'))throw Error('unsafe');
+      f.querySelector('input').value='Ready?';f.requestSubmit()}""")
+    peer.wait_for_function("document.querySelector('.friendChat [role=log]').textContent.includes('Friend · Ready?')")
     click(host,'Champions League · Head to head')
     host.wait_for_selector('[aria-label="Choose your club"]',state='attached')
     click(host,'Invite to head to head')
@@ -40,6 +48,8 @@ with subprocess.Popen(['node','tests/db22/live.mjs'],stdin=subprocess.PIPE,stdou
     click(peer,'Join head to head')
     host.wait_for_function('exhibition26')
     assert host.evaluate("homeClub==='Barcelona'&&awayClub==='Real Madrid'")
+    peer.evaluate("""()=>{const f=document.querySelector('dialog[open] .friendChat form');f.querySelector('input').value='Yes';f.requestSubmit()}""")
+    host.wait_for_function("document.querySelector('#match .friendChat [role=log]').textContent.includes('Friend · Yes')")
     peer.keyboard.down('ArrowLeft')
     host.wait_for_function('visitorMask===1')
     host.evaluate("""kickoffSide=null;possession='away';awayCarrier=15;place(15,68,40);moveBall(68,40);flight=null;""")

@@ -1,4 +1,4 @@
-import {clubPanel} from './club-live.mjs?v=43';
+import {clubPanel} from './club-live.mjs?v=50';
 const slots=['ofPersonalRecordsV1','ofCareer21','ofMyClub','ofSeason22'];
 export function snapshot(store){
  const data={version:1};
@@ -67,13 +67,14 @@ export function privatePlay({auth,base,apikey,controls,add,button}){
    restore(localStorage,data.snapshot);location.reload();
   }
  });
- add(area,'h3','Friends · fixture challenge');
- add(area,'p','Share a one-use invite privately. Both players play the same fixture against the CPU within 24 hours. Scores are self-reported and unranked.');
+ add(area,'h3','Friends · Champions League and chat').id='friendsHub';
+ add(area,'p','Share your one-use invite privately. After your friend accepts, refresh friends, choose Champions League and select your club. Turn on Football chat together. Separate fixture challenges use the CPU and self-reported scores.');
  const invite=add(area,'input');
  invite.readOnly=true;invite.setAttribute('aria-label','Your invitation');
  action(area,'Create 15-minute invite',async()=>{
-  invite.value=(await rpc('invite')).code;invite.select();
+  invite.value=(await rpc('invite')).code;invite.select();note.textContent='Invite ready. Share it only with someone you know.';
  });
+ action(area,'Copy invite',async()=>{if(!invite.value){note.textContent='Create an invite first.';return}try{await navigator.clipboard.writeText(invite.value);note.textContent='Private invite copied.'}catch{invite.select();note.textContent='Select Copy on your device.'}});
  const code=add(area,'input');
  code.placeholder='Friend invite';code.maxLength=36;
  action(area,'Accept invite',async()=>{

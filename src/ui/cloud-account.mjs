@@ -1,4 +1,4 @@
-import {privatePlay} from './friends.mjs?v=43';
+import {privatePlay} from './friends.mjs?v=50';
 import {GoTrueClient} from '../../assets/vendor/auth.mjs';
 
 const base='https://aargjpbariyrboeqalrm.supabase.co';

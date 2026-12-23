@@ -11,7 +11,9 @@ await db.exec(readFileSync('supabase/migrations/20261215000000_day22.sql','utf8'
 await db.exec(readFileSync("supabase/migrations/20261219000000_day26.sql","utf8"));
 await db.exec(readFileSync("supabase/migrations/20261219000100_clubs.sql","utf8"));
 await db.exec(readFileSync('supabase/migrations/20261222000000_duels.sql','utf8'));
+await db.exec(readFileSync('supabase/migrations/20261223000000_friend_phrases.sql','utf8'));
 await db.exec('set role anon');
+await assert.rejects(db.query("select public.of_phrases30('read','{}')"));
 await assert.rejects(db.query("select public.of_duel29('status','{}')"));
 await assert.rejects(db.query("select public.of_club26('status','{}')"));
 await assert.rejects(db.query("select public.of_game22('read')"));
@@ -36,6 +38,26 @@ async function club(n,op,p={}){
  return (await db.query('select public.of_club26($1,$2) as x',[op,JSON.stringify(p)])).rows[0].x;
 }
 const ref={id:pair.id};
+async function chat(n,op,extra={}){
+ await db.exec("set app.uid='"+ids[n]+"'");
+ return (await db.query('select public.of_phrases30($1,$2) as x',[op,JSON.stringify({...ref,...extra})])).rows[0].x;
+}
+await assert.rejects(db.query('select * from of22.phrases'));
+await assert.rejects(chat(2,'on'));
+assert.equal((await chat(0,'on')).ready,false);
+await assert.rejects(chat(0,'say',{phrase:1}));
+assert.equal((await chat(1,'on')).ready,true);
+for(const phrase of [10,-1,null,'1','hello',1.5])await assert.rejects(chat(1,'say',{phrase}));
+await assert.rejects(chat(1,'say',{phrase:1,text:'hello'}));
+await chat(0,'say',{phrase:1});
+await assert.rejects(chat(0,'say',{phrase:1}));
+assert.equal((await chat(1,'read')).messages[0][1],1);
+await rpc(1,'mute',ref);
+await assert.rejects(chat(0,'read'));
+await rpc(1,'unmute',ref);
+assert.equal((await chat(0,'read')).enabled,false);
+await chat(0,'on');await chat(1,'on');await chat(0,'off');
+assert.equal((await chat(1,'read')).ready,false);
 async function duel(n,op,params=ref){
  await db.exec("set app.uid='"+ids[n]+"'");
  return (await db.query('select public.of_duel29($1,$2) as x',[op,params])).rows[0].x;

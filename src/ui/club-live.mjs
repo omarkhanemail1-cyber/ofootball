@@ -1,11 +1,13 @@
+import {footballChat} from './friend-chat.mjs';
 // An invitation-only co-op exhibition. The captain simulates the match.
-// Peers exchange fixed-size numbers only. No public lobby, chat, wallet or ranking.
+// Peers exchange fixed-size numbers only. No public lobby, wallet or ranking.
 const nations=['Spain','Brazil','England','Mexico','France','Germany','Argentina','Portugal'];
 const stages=['Group 1','Group 2','Group 3','Round of 32','Round of 16','Quarterfinal','Semifinal','Final'];
 const arrows=['ArrowLeft','ArrowUp','ArrowRight','ArrowDown'];
 let playing=false;
 export function clubPanel({card,id,add,action,rpc,note}){
  const pane=add(card,'div');
+ const chat=footballChat({card,id,add,rpc});
  const call=(op,body={})=>rpc(op,{id,...body},'of_club26');
  const control=(label,fn)=>action(pane,label,fn);
  async function refresh(){
@@ -86,6 +88,7 @@ export function clubPanel({card,id,add,action,rpc,note}){
   const listen=(node,event,fn)=>node.addEventListener(event,fn,{signal:abort.signal});
   let draw;
   if(!host){
+   chat.enter(dialog);
    const pitch=add(dialog,'canvas');pitch.width=720;pitch.height=380;
    pitch.style.cssText='width:min(78vw,690px);height:auto;max-height:50vh;display:block';
    const g=pitch.getContext('2d');
@@ -105,6 +108,7 @@ export function clubPanel({card,id,add,action,rpc,note}){
     if(on){keys|=1<<i;tap|=1<<i}else keys&=~(1<<i);
    };
    for(const event of ['keydown','keyup'])listen(window,event,e=>{
+    if(e.target.closest?.('.friendChat'))return;
     const i=[...arrows,'/',...(duel?['Enter']:[])].indexOf(e.key);if(i<0)return;
     e.preventDefault();if(!e.repeat)press(i,event==='keydown');
    });
@@ -130,6 +134,7 @@ export function clubPanel({card,id,add,action,rpc,note}){
       dialog.close();homeClub=team;awayClub=rival;setupKits();startMatch();
       exhibition26=true;if(!duel)window.ofRunner26.start();started=true;
       document.getElementById('match').append(exit);
+      chat.enter(document.getElementById('match'));
       exit.style.cssText='position:fixed;top:4px;left:4px;z-index:300';
       listen(window,'of-reset',()=>{closed=true});
      }else if(started){
@@ -149,7 +154,7 @@ export function clubPanel({card,id,add,action,rpc,note}){
    }
   }catch{note.textContent='Room closed. Refresh your club for results.'}
   finally{
-   playing=false;abort.abort();exit.remove();dialog.remove();
+   chat.leave();playing=false;abort.abort();exit.remove();dialog.remove();
    if(host&&started){if(duel)window.visitorControl(0);else window.ofRunner26.stop();if(exhibition26)show('home')}
    if(!finished)try{await send('stop',{room})}catch{}
    if(card.isConnected)try{await (duel?duelMenu:refresh)()}catch{note.textContent='Session ended. Refresh friends.'}
