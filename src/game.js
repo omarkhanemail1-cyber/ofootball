@@ -173,6 +173,7 @@ if(flight&&flight.kind==="pass"){const f=flight;if(f.keeperRelease){f.keeperRele
  const u=len?Math.max(0,Math.min(1,((p.x-ox)*dx+(p.y-oy)*dy)/len)):0;
  if(t>.08&&kickBounceHeight(f,t)<1.4&&Math.hypot(p.x-ox-u*dx,p.y-oy-u*dy)<(.65+d5Attr(i,"DEF")/180)){flight=null;awardRows[i].interceptions++;possession=p.team;if(i<11){activePlayer=i;controlGrace=now+650;}else awayCarrier=i;moveBall(p.x,p.y);markControlledPlayer();return;}}
  if(t>=1|| (t>.2&&kickBounceHeight(f,t)<1.4&&distanceToBall(receiver)<.85)){flight=null;if(distanceToBall(receiver)>(1.15+d5Attr(f.to,"DRI")/75)||kickBounceHeight(f,t)>1.4){possession="loose";return;}if(f.offsideReceiver){callOffside(f,ballPos.x,ballPos.y);return;}possession=receiver.team;
+ if(training&&!passPractice.hidden&&f.side==="home"&&f.from!==f.to&&players[f.from]?.team==="home")recordPracticePass();
  awardLastPass=players[f.from]?.team===receiver.team && f.from!==f.to
   ? {from:f.from,to:f.to,side:f.side} : null;
  if(f.to<11){activePlayer=f.to;controlGrace=now+800;}else awayCarrier=f.to;moveBall(receiver.x,receiver.y);markControlledPlayer();}return;
@@ -288,8 +289,42 @@ const extraPanel=document.createElement("div");extraPanel.className="card";extra
 document.getElementById("match").append(extraPanel);
 const difficultySelect=document.getElementById("ofDifficulty");difficultySelect.value=difficulty;difficultySelect.onchange=()=>{difficulty=difficultySelect.value;try{localStorage.setItem("ofDifficulty",difficulty)}catch(e){}};
 document.getElementById("ofExitMatch").onclick=()=>{training=false;show("home")};
-document.getElementById("ofTraining").onclick=()=>{resetMatch();training=true;players[activePlayer].x=75;players[activePlayer].y=50;paintPlayer(activePlayer);moveBall(77,50);say("Training: practise shots and passes.");};
-const resetExtras=resetMatch;resetMatch=function(){training=false;Object.keys(stats).forEach(k=>stats[k]=0);chargeStart=0;resetExtras();};
+document.getElementById("ofTraining").onclick=()=>{show("match");resetMatch();clearInterval(clockTimer);training=true;setAuto(false);players[activePlayer].x=75;players[activePlayer].y=50;paintPlayer(activePlayer);moveBall(77,50);say("Training: practise shots and passes.");};
+// Count controlled receptions, never button presses or intercepted balls.
+const passPractice=document.createElement("div");
+passPractice.id="passPractice";
+passPractice.hidden=true;
+passPractice.setAttribute("role","status");
+passPractice.style.cssText="background:#10283c;color:white;padding:8px;text-align:center";
+document.getElementById("field").before(passPractice);
+let practiceCount=0;
+function recordPracticePass(){
+ if(practiceCount>=5)return;
+ practiceCount++;
+ passPractice.textContent=practiceCount===5?"5 / 5 · Challenge complete!":"Passing practice · "+practiceCount+" / 5 received";
+}
+function startPassingPractice(){
+ document.getElementById("ofTraining").click();
+ practiceCount=0;
+ passPractice.hidden=false;
+ passPractice.style.scrollMarginTop="150px";
+ requestAnimationFrame(()=>{if(!passPractice.hidden)passPractice.scrollIntoView({block:"start"});});
+ passPractice.textContent="Passing practice · 0 / 5 · Complete five passes";
+ players.forEach((p,i)=>{
+  if(i>=11)place(i,87+(i%3)*4,8+(i-11)*8);
+  else if(i)place(i,23+(i%4)*13,24+Math.floor(i/4)*21);
+ });
+ moveBall(players[activePlayer].x,players[activePlayer].y);
+ say("Use Pass or Through Ball to reach a teammate.");
+}
+function practiceButton(after){
+ const b=document.createElement("button");
+ b.textContent="Passing practice";
+ b.onclick=startPassingPractice;
+ after.after(b);
+}
+practiceButton(document.getElementById("ofTraining"));
+const resetExtras=resetMatch;resetMatch=function(){passPractice.hidden=true;training=false;Object.keys(stats).forEach(k=>stats[k]=0);chargeStart=0;resetExtras();};
 const moveExtras=movePlayer;movePlayer=function(dx,dy){if(Math.hypot(dx,dy)>.001&&!mouseAimActive)aim=[dx,dy];moveExtras(dx,dy);};
 nearestTeammate=function(){const p=players[activePlayer];let best=-1,cost=Infinity;players.forEach((q,i)=>{if(q.team!=="home"||i===activePlayer)return;const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy),dot=(dx*aim[0]+dy*aim[1])/(Math.max(.01,d*Math.hypot(...aim)));const c=d-18*dot;if(c<cost){cost=c;best=i;}});return best;};
 const passExtras=pass;pass=function(t){const before=activePlayer;passExtras(t);if(before!==activePlayer)stats.passes++;};
@@ -616,7 +651,7 @@ function kickBounceHeight(f,t){const a=f.arc||0;if(!a)return 0;if(t<.55)return a
 
 // Day 4 Academy: tactical lessons and direct practice entry.
 lessons.push(["Off-ball runs","Watch your wingers move into space. Aim a through pass ahead of the runner with L."],["Defensive shape","Stay goal-side, switch with Q and tackle with Space when close enough."],["Shot power","Hold K to charge, aim toward goal, then release. Low power keeps the ball closer to the grass."]);
-const academyPractice=document.createElement("button");academyPractice.textContent="Start pitch practice";academyPractice.onclick=()=>document.getElementById("ofTraining").click();(document.querySelector("#tutorial .actions")||document.querySelector("#tutorial")||extraPanel).append(academyPractice);renderLesson();
+const academyPractice=document.createElement("button");academyPractice.textContent="Start pitch practice";academyPractice.onclick=()=>document.getElementById("ofTraining").click();(document.querySelector("#tutorial .actions")||document.querySelector("#tutorial")||extraPanel).append(academyPractice);practiceButton(academyPractice);renderLesson();
 
 // Day 4: select any starting XI player as captain before kickoff.
 const day4LineupRender=renderLineup;

@@ -167,10 +167,12 @@ const soundtrack=new Audio();
 // Keep file identifiers independent of the running order.
 const playlist=[
  ['team0','Golden Kickoff'],
+ ['team15','Fast Lane'],
  ['team1','On the Move'],
  ['team2','Coast Road'],
  ['team3','Laces Tight'],
  ['team4','South End'],
+ ['team16','Rio Rush'],
  ['team5','Easy Finish'],
  ['team6','Electric Grass'],
  ['team7','Open Space'],
@@ -180,16 +182,34 @@ const playlist=[
  ['team11','Comeback'],
  ['team12','Home Crowd'],
  ['team13','Extra Time'],
+ ['team17','Top Corner'],
  ['team14','Lap of Honour']
 ];
 const base=location.hostname==='ofootball-matchday.pages.dev'
  ? 'https://omarkhanemail1-cyber.github.io/ofootball/assets/cinema/' : 'assets/cinema/';
 let index=0,enabled=true,waiting=false,failures=0;
 try{enabled=localStorage.getItem('ofMusic')!=='off'}catch{}
+let shuffled=false,volume=37,order=[];
+try{
+ shuffled=localStorage.ofShuffle==='true';
+ const saved=Number(localStorage.ofVolume);
+ if(Number.isInteger(saved)&&saved>=0&&saved<=100)volume=saved;
+}catch{}
+function arrange(){
+ order=playlist.map((_,i)=>i);
+ if(!shuffled)return;
+ order.splice(index,1);
+ for(let i=order.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [order[i],order[j]]=[order[j],order[i]];
+ }
+ order.unshift(index);
+}
+arrange();
 soundtrack.preload='none';
 function loadSong(){
  // The matchday masters are level matched at -17 LUFS.
- soundtrack.volume=.37;
+ soundtrack.volume=volume/100;
  soundtrack.src=base+playlist[index][0]+'.mp4';
 }
 
@@ -199,14 +219,48 @@ const toggle=button(document.querySelector('header'),'',()=>{
 });
 toggle.id='ofMusic';
 const homeButton=toggle.previousElementSibling;
+const dock=add(document.body,'div');
+dock.style.cssText='display:flex;align-items:center;gap:3px';
+dock.append(toggle);
+const controls=add(document.body,'div');
+controls.id='musicControls';
+controls.popover='auto';
+controls.style.cssText='position:fixed;inset:64px 10px auto auto;margin:0;width:min(330px,94vw);box-sizing:border-box;padding:16px;background:#0c2030;color:white;border:1px solid #49717c;border-radius:16px;box-shadow:0 12px 40px #0007';
+const menu=button(dock,'☷',()=>controls.togglePopover());
+menu.setAttribute('aria-label','Music controls');
+menu.style.cssText='width:38px;padding:0;height:38px;background:#26354b;color:white;border-radius:50%;font-size:20px';
+const nowPlaying=add(controls,'strong');
+const row=add(controls,'div');
+row.style.cssText='display:flex;gap:6px;margin:14px 0';
+button(row,'Previous',()=>skip(-1));
+button(row,'Next',()=>skip(1));
+const shuffle=button(row,'Shuffle',()=>{
+ shuffled=!shuffled;
+ arrange();
+ try{localStorage.ofShuffle=shuffled}catch{}
+ syncTrack();
+});
+for(const b of row.children)b.style.cssText='padding:9px 6px;font-size:13px;flex:1;width:auto;color:white;background:#26354b';
+const volumeLabel=add(controls,'label');
+const level=add(volumeLabel,'span','Volume '+volume+'%');
+const slider=add(volumeLabel,'input');
+slider.type='range';
+slider.min=0;slider.max=100;slider.value=volume;
+slider.style.cssText='display:block;width:100%;accent-color:#48e3b6';
+slider.oninput=()=>{
+ volume=Number(slider.value);
+ level.textContent='Volume '+volume+'%';
+ soundtrack.volume=volume/100;
+ try{localStorage.ofVolume=String(volume)}catch{}
+};
 function placeMusic(){
  const arriving=document.body.classList.contains('arriving');
- if(arriving)document.body.append(toggle);
- else homeButton.before(toggle);
- toggle.style.position=arriving?'fixed':'';
- toggle.style.top='max(10px,env(safe-area-inset-top))';
- toggle.style.right='12px';
- toggle.style.zIndex='100005';
+ if(arriving)document.body.append(dock);
+ else homeButton.before(dock);
+ dock.style.position=arriving?'fixed':'';
+ dock.style.top='max(10px,env(safe-area-inset-top))';
+ dock.style.right='12px';
+ dock.style.zIndex='100005';
 }
 toggle.style.cssText='width:auto;min-height:38px;padding:8px 12px;border-radius:20px;white-space:nowrap;font-size:13px';
 placeMusic();
@@ -217,6 +271,10 @@ function syncTrack(){
  toggle.style.color='white';
  toggle.setAttribute('aria-pressed',String(enabled&&!waiting));
  toggle.title=localTrack?'Your file':playlist[index][1];
+ nowPlaying.textContent=toggle.title;
+ shuffle.setAttribute('aria-pressed',String(shuffled));
+ shuffle.style.background=shuffled?'#08725e':'#26354b';
+ shuffle.textContent=shuffled?'Shuffle ✓':'Shuffle';
 }
 function setMusic(on){
  enabled=on;
@@ -235,10 +293,22 @@ function unlock(event){
 for(const type of ['click','keydown','touchend'])document.addEventListener(type,unlock,true);
 soundtrack.onended=()=>{
  if(!enabled||localTrack)return;
- index=(index+1)%playlist.length;
+ advance(1);
+}
+function skip(step){
+ if(localTrack){
+  URL.revokeObjectURL(localTrack);
+  localTrack=null;
+  soundtrack.loop=false;
+ }
+ failures=0;
+ advance(step,true);
+}
+function advance(step,manual=false){
+ index=order[(order.indexOf(index)+step+order.length)%order.length];
  loadSong();
- startTrack();
-};
+ if(manual)setMusic(true);else startTrack();
+}
 const pick=add(audioPanel,'input');
 pick.type='file';
 pick.accept='audio/*,video/mp4,.mp4';
@@ -254,7 +324,7 @@ pick.onchange=()=>{
  if(localTrack)URL.revokeObjectURL(localTrack);
  soundtrack.src=localTrack=URL.createObjectURL(file);
  pick.value='';
- soundtrack.volume=.45;
+ soundtrack.volume=volume/100;
  soundtrack.loop=true;
  setMusic(true);
 };

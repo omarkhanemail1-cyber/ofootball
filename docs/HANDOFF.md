@@ -160,3 +160,5 @@ Run python tools/cinema/second_half.py from the repository root with NumPy and F
 The active soundtrack is assets/cinema/team0.mp4 through team14.mp4, generated with Sound, faded and normalized with FFmpeg. These are the deployable audio masters. Keep the older song files separate from the current rotation. Header playback and the local file picker remain in broadcast.mjs.
 
 For Instagram, register both published callback URLs listed in src/online/README.md. Verify both origins after deploying supabase/functions/of-instagram/index.ts. Version 2 retains code-based authentication.
+
+Run python tests/music_practice.py against localhost:8081. The classic drill reuses targeted passes. Music controls use a native popover next to Music On/Off, and team15–17 are original Sound instrumentals mastered to -17 LUFS.

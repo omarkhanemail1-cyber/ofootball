@@ -253,3 +253,6 @@ Ten new instrumentals bring the running time to 21:26 across 16 tracks. Chromium
 
 ## Instagram on both game hosts
 Deployed of-instagram v2. Both published origins returned 200 with enabled false. An unrelated origin returned 403. All 40 Node tests passed. The live guest launch test passed on desktop and both phone layouts. Real provider credentials remain outstanding.
+
+## Matchday controls and classic practice
+18 tracks with previous, next, shuffle and saved volume. Classic passing practice counts five controlled passes. Local Chromium checked the 18-track loop by seeking, controls, persisted volume and shuffle, and five receptions with a stopped clock. All 40 Node tests passed. Physical phone and 3D practice remain unverified.
