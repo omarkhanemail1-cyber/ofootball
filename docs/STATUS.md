@@ -256,3 +256,6 @@ Deployed of-instagram v2. Both published origins returned 200 with enabled false
 
 ## Matchday controls and classic practice
 18 tracks with previous, next, shuffle and saved volume. Classic passing practice counts five controlled passes. Local Chromium checked the 18-track loop by seeking, controls, persisted volume and shuffle, and five receptions with a stopped clock. All 40 Node tests passed. Physical phone and 3D practice remain unverified.
+
+## Acceleration and contact
+Both normal running and sprinting build speed. Tap Skill for alternating step-overs and sole rolls. Hold Sprint while tapping Skill for a harder inside cut. Defenders can take possession by contacting the ball between frames. Two attackers react during a goal kick after a wide shot. Run tests/skill_sequence.py against the local game to check increasing travel over five half-second intervals, the three skill paths, a closed lane, a live interception and the missed shot.

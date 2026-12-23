@@ -42,7 +42,7 @@ const lessons=[
 ["Movement","Use W, A, S and D to move your controlled player around the pitch. Hold SHIFT to sprint. Release the keys to slow down."],
 ["Passing","Press J for a short pass to a nearby teammate. Press L for a forward through pass into space."],
 ["Shooting","Press K near the opponent's goal. A shot travels toward goal; get closer and face the target for a better chance."],
-["Dribbling & skills","Move while keeping the ball close. Use Skill (E) to alternate a step-over and a sole roll. Aim toward space to burst past the defender."],
+["Dribbling & skills","Move while keeping the ball close. Use Skill (E) to alternate a step-over and a sole roll. Hold Sprint and tap Skill for a sharp inside cut. Aim toward space to burst past the defender."],
 ["Defending","When you do not have the ball, move toward the opponent. Press SPACE to attempt a tackle. Time it carefully."],
 ["Switch player","Press Q to cycle between your team's players and select the best defender or passing option."],
 ["Set pieces","Corners, goal kicks, throw-ins and free kicks restart play from the appropriate place. Penalties follow a foul in the penalty area."],
@@ -126,7 +126,7 @@ function pursuitSpeed(p,dt,d){
  if(d<1||now-(p.lastRunAt??-Infinity)>120)p.runSeconds=0;
  p.lastRunAt=now;
  p.runSeconds=Math.min(2,(p.runSeconds||0)+Math.min(dt,.05));
- return 13+2.2*p.runSeconds;
+ return 14+3.8*p.runSeconds;
 }
 function chase(i,x,y,dt){const p=players[i];if(restartMode==="keeper"&&performance.now()-p?.missAt<1500)return;if(p?.dismissed)return;if(!p||!Number.isFinite(x)||!Number.isFinite(y)||!Number.isFinite(dt)||dt<=0)return;x=Math.max(1,Math.min(99,x));y=Math.max(1,Math.min(99,y));const dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy);if(d<.12)return;const step=Math.min(d,Math.min(dt,.05)*(i%11?pursuitSpeed(p,dt,d):13)/pitchRatio*(Number.isFinite(p.pace)?p.pace:84)/84*(i>=11?difficultyFactor():1));p.x+=dx/d*step;p.y+=dy/d*step;paintPlayer(i);}
 function recoverLooseBall(now){
@@ -340,18 +340,23 @@ function kitPattern(club,kit,c){
  if(club==="Barcelona")return kit==="home"?`repeating-linear-gradient(90deg,${c[0]} 0 25%,${c[1]} 25% 50%)`:`radial-gradient(circle at 50% 43%,#f6dc46 0 9%,transparent 10%),linear-gradient(110deg,${c[0]} 35%,${c[1]} 50%,${c[0]} 65%)`;return `linear-gradient(90deg,${c[0]} 0 48%,${c[1]} 48% 55%,${c[0]} 55%)`;}
 
  // Frame-based keyboard movement independent of keyboard repeat rate.
-let sprintTime=0,sprintRecovery=0,sprintActive=false;
+let runTime=0,runOwner=-1,sprintTime=0,sprintRecovery=0,sprintActive=false;
 function sprintSpeed(dt,moving){
+ if(runOwner!==activePlayer||!moving){
+  runTime=sprintTime=0;
+  runOwner=activePlayer;
+ }
+ runTime=moving?Math.min(1.3,runTime+dt):0;
  sprintActive=heldSprint&&moving&&stamina>15&&sprintRecovery<=1e-8;
- let speed=11;
+ let speed=11+6*runTime/1.3;
  if(sprintActive){
   sprintTime+=dt;
-  speed=16+8*Math.min(1,sprintTime/2.5);
+  speed=18+12*Math.min(1,sprintTime/2.5);
   if(sprintTime>=3-1e-8){sprintRecovery=2;sprintTime=0;}
  }else {sprintRecovery=Math.max(0,sprintRecovery-dt);sprintTime=0;}
  return speed;
 }
-window.addEventListener('of-reset',()=>{sprintTime=sprintRecovery=0;sprintActive=false});
+window.addEventListener('of-reset',()=>{runTime=sprintTime=sprintRecovery=0;sprintActive=false});
 const heldMovement=new Set();let heldSprint=false, movementTime=0, vx=0,vy=0;
 document.addEventListener("keydown",e=>{if(actionKey(e)==="shift"&&document.getElementById("match").classList.contains("active"))heldSprint=true;});
 document.addEventListener("keyup",e=>{heldMovement.delete(actionKey(e));if(actionKey(e)==="shift")heldSprint=false;});
@@ -849,7 +854,11 @@ const nationalStyle=document.createElement("style");nationalStyle.textContent=".
  // Movement input must never drag an in-flight shot back to the shooter.
  const flightSafeMove=movePlayer;movePlayer=function(dx,dy){if(!flight)return flightSafeMove(dx,dy);const saved={x:ballPos.x,y:ballPos.y};try{return flightSafeMove(dx,dy);}finally{if(ballPos.x!==saved.x||ballPos.y!==saved.y)moveBall(saved.x,saved.y);}};
 
- const closeControlMove=movePlayer;movePlayer=function(dx,dy){const p=players[activePlayer],carry=p&&possession==="home"&&!flight&&!restartMode&&!kickoffSide&&distanceToBall(p)<6;const result=closeControlMove(dx,dy);if(carry&&!paused&&!kickoffSide&&!restartMode&&!flight&&possession==="home"){const d=Math.hypot(dx,dy);if(d<.001)return result;const stride=heldSprint&&stamina>15?1.05+1.25*Math.pow((performance.now()%430)/430,0.7):.55;moveBall(p.x+stride*dx/d,p.y+stride*dy/d);}return result;};
+ const closeControlMove=movePlayer;movePlayer=function(dx,dy){const p=players[activePlayer],carry=p&&possession==="home"&&!flight&&!restartMode&&!kickoffSide&&distanceToBall(p)<6;const result=closeControlMove(dx,dy);if(carry&&!paused&&!kickoffSide&&!restartMode&&!flight&&possession==="home"){const d=Math.hypot(dx,dy);if(d<.001)return result;// Cycle touches by distance so cadence tracks speed, including recovery.
+ const travel=(p.dribbleTravel||0)+d;
+ p.dribbleTravel=travel;
+ const stride=.52+(sprintActive?1.28:.38)*Math.sin(Math.PI*travel/(sprintActive?5.6:3.1))**2;
+ moveBall(p.x+stride*dx/d,p.y+stride*dy/d);}return result;};
 
  // Keep opposing outfield players clear of a stationary set-piece ball.
  const clearSetPieceFrame=restartFrame;restartFrame=function(now,dt){clearSetPieceFrame(now,dt);if(!restartMode||restartMode==="keeper")return;const home=possession==="home";const start=home?12:1,end=home?22:11;for(let i=start;i<end;i++){const p=players[i],dx=p.x-ballPos.x,dy=p.y-ballPos.y;const d=Math.hypot(dx*1.05,dy*.68);if(d<9.15){const a=d>.01?Math.atan2(dy*.68,dx*1.05):(home?Math.PI:0);const x=Math.max(3,Math.min(97,ballPos.x+Math.cos(a)*9.3/1.05)),y=Math.max(4,Math.min(96,ballPos.y+Math.sin(a)*9.3/.68));place(i,x,y);}}};
@@ -1361,7 +1370,7 @@ function performDay6Skill(){
  if(!p||p.dismissed||!i||paused||flight||restartMode||kickoffSide||possession!=='home'||distanceToBall(p)>2.8||now<nextSkill||stamina<8)return;
  const dy=Number(aim[1])||0,dx=Number(aim[0])||(dy?0:1),len=Math.hypot(dx,dy);
  const fx=dx/len,fy=dy/len,x=p.x,y=p.y,bx=ballPos.x,by=ballPos.y;
- const roll=skillDirection<0;
+ const roll=skillDirection<0,cut=heldSprint&&stamina>15;
  const side=players.slice(11).filter(q=>!q.dismissed).reduce((best,q)=>{
   const d=Math.hypot(q.x-x,q.y-y);
   return d<best.d?{d,sign:Math.sign((q.x-x)*fy-(q.y-y)*fx)||best.sign}:best;
@@ -1371,26 +1380,50 @@ function performDay6Skill(){
   Math.max(3,Math.min(97,y+fy*forward+fx*lateral*side))];
  const blocked=([a,b])=>players.slice(11).some(q=>!q.dismissed&&Math.hypot(q.x-a,q.y-b)<.8);
  if(blocked(target(1.55,1.17))){say('Skill blocked — try another direction');return;}
- skillDirection*=-1;
+ if(!cut)skillDirection*=-1;
  nextSkill=now+850;stamina-=5;controlGrace=now+410;
- const skill=p.skill={start:now,side,roll,yaw:Math.atan2(fx,fy),duration:roll?520:600};
+ const skill=p.skill={start:now,side,roll,cut,yaw:Math.atan2(fx*1.05,fy*.68),duration:cut?520:roll?670:760};
+ const exitWidth=cut?3.45:roll?2.56:2.08;
+ const exitLength=cut?2.18:roll?2.54:3.42;
+ const el=document.getElementById('p'+i);
+ el?.animate?.([{rotate:'0deg'},{rotate:(side*(roll?28:43))+'deg',offset:.31},
+  {rotate:(side*-36)+'deg',offset:.65},{rotate:'0deg'}],{duration:skill.duration});
  const smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
  function step(time){
   if(p.skill!==skill)return;
   if(paused||flight||restartMode||kickoffSide||players[i]!==p||activePlayer!==i||possession!=='home'||p.dismissed){delete p.skill;return;}
   const t=Math.max(0,Math.min(1,(time-now)/skill.duration));
-  const plant=Math.sin(Math.PI*smooth(t/.58)),exit=smooth((t-.40)/.60);
-  const pos=target(.28*smooth(t/.46)+1.27*exit,1.17*exit-.23*plant);
-  if(blocked(pos)){delete p.skill;return;}
+  const plant=Math.sin(Math.PI*smooth(t/.55)),exit=smooth((t-.42)/.58);
+  const fake=cut?.76:roll?.3:.5;
+  const pos=target(.24*smooth(t/.42)+exitLength*exit,exitWidth*exit-fake*plant);
+  const touch=smooth((t-(cut?.28:roll?.13:.4))/(roll&&!cut?.52:.29));
+  const lateral=(cut?-.9:roll?-.32:0)*plant+1.05*touch+(exitWidth-1.05)*exit;
+  const [a,b]=target(.58+.59*touch+(exitLength-.31)*exit-(roll&&!cut?.35*plant:0),lateral);
+  const gather=smooth(t/.16);
+  const nextX=bx+(a-bx)*gather,nextY=by+(b-by)*gather;
+  // Test the entire ball path so a low frame rate cannot skip an interception.
+  const ux=nextX-ballPos.x,uy=nextY-ballPos.y;
+  const marker=players.findIndex((q,j)=>{
+   if(j<11||q.dismissed)return false;
+   const dx=q.x-ballPos.x,dy=q.y-ballPos.y;
+   const u=Math.min(1,Math.max(0,(dx*ux+dy*uy)/(ux*ux+uy*uy||1)));
+   return Math.hypot((dx-u*ux)*1.05,(dy-u*uy)*.68)<.79;
+  });
+  if(marker>=0){
+   delete p.skill;
+   const q=players[marker];
+   q.challengeAt=performance.now();possession='away';awayCarrier=marker;
+   if(awardRows[marker])awardRows[marker].tackles++;
+   moveBall(q.x-.44,q.y);markControlledPlayer();say('The defender reads the touch!');
+   return;
+  }
+  if(blocked(pos)){delete p.skill;say('The defender shuts the lane.');return;}
   place(i,...pos);
-  const touch=smooth((t-(roll?.16:.39))/(roll?.56:.28));
-  const [a,b]=target(.61+.46*touch+1.14*exit-(roll?.26*plant:0),1.17*touch);
-  const gather=smooth(t/.19);
-  moveBall(bx+(a-bx)*gather,by+(b-by)*gather);
+  moveBall(nextX,nextY);
   if(t<1)requestAnimationFrame(step);else delete p.skill;
  }
  requestAnimationFrame(step);
- say(roll?'Sole roll and cut!':'Step-over and burst!');
+ say(cut?'Outside fake and inside cut!':roll?'Sole roll and cut!':'Step-over and burst!');
 }
 
 

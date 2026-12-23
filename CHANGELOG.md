@@ -184,3 +184,6 @@ Under the Floodlights now blends the driving match score into an F major celebra
 Holding sprint builds speed for 2.5 seconds. Outfield runners accelerate in pursuit. Skill alternates a step-over with a sole roll and checks for space before the exit touch. Two attackers react to a miss during the goal kick. The 90-second film includes the kneeling reaction and acceleration into the pass.
 
 Added Fast Lane, Rio Rush and Top Corner, track controls and a five-pass training challenge. Fixed the academy practice launch and stopped the match clock in training.
+
+## Acceleration and ball control
+Raised peak sprint speed by 25 percent. Ordinary runs and AI pursuit accelerate too. Dribble touches now follow distance traveled. Sprint plus Skill adds an inside cut and a defender can intercept an exposed touch.

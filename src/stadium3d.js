@@ -350,20 +350,20 @@ if(diving){
 }
 for(const leg of m.legs)leg.rotation.z=0;
 if(p.skill&&!flight&&i===activePlayer){
- const {start,duration,side,roll,yaw}=p.skill;
+ const {start,duration,side,roll,cut:sharp,yaw}=p.skill;
  const t=Math.min(1,Math.max(0,(now-start)/duration));
  const sweep=Math.min(1,t/.64),lift=Math.sin(Math.PI*sweep);
  const cut=Math.sin(Math.PI*Math.max(0,(t-.45)/.55));
  const foot=side>0?0:1,step=m.legs[foot],plant=m.legs[1-foot];
- m.group.rotation.y=yaw+side*(.48*lift-.32*cut);
- m.group.rotation.z=side*(.2*lift-.18*cut);
- m.group.position.y-=.085*lift;
+ m.group.rotation.y=yaw+side*((sharp?.74:.52)*lift-(sharp?.91:.46)*cut);
+ m.group.rotation.z=side*(.34*lift-.26*cut);
+ m.group.position.y-=.136*lift;
  plant.rotation.x=-.13*lift+.45*cut;
  plant.userData.knee.rotation.x=.14+.38*lift;
- step.rotation.x=-(roll?.76:1.06)*lift+.54*cut;
- step.rotation.z=side*(roll?.47*lift:-.54*Math.sin(2*Math.PI*sweep));
+ step.rotation.x=-(sharp?.89:roll?.98:1.24)*lift+.52*cut;
+ step.rotation.z=side*(sharp?.77*Math.sin(2*Math.PI*sweep):roll?.56*Math.sin(2*Math.PI*sweep):-.72*Math.sin(2*Math.PI*sweep));
  step.userData.knee.rotation.x=.13+(roll?.25:.59)*lift;
- m.arms[foot].rotation.z+=side*.62*lift;
+ m.arms[foot].rotation.z+=side*.81*lift;
  m.arms[1-foot].rotation.x=-.73*cut;
 }
 if(p.challengeAt&&now-p.challengeAt<330)m.group.rotation.z=.42*Math.sin(Math.PI*(now-p.challengeAt)/330);
