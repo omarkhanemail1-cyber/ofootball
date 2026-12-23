@@ -52,3 +52,13 @@ test('compare match trends without retaining live stat references',()=>{
  const last=reportFor({home:'C',away:'D',homeGoals:1,awayGoals:0},stats);
  assert.match(compareGames([first,last]),/shots \+2 · passes 0 · goals allowed -1/);
 });
+
+test('academy and premium signings follow the existing transfer tiers',async()=>{
+ const {legends,purchase}=await import('../src/systems/transfers.mjs');
+ for(const [rating,coins] of [[68,25000],[76,100000],[82,500000],[95,10000000]]){
+  const player=legends.find(p=>p.rating===rating);
+  const result=purchase({signings:[],coins},player,'coins');
+  assert.equal(result.coins,0);
+  assert.deepEqual(result.signings,[player.id]);
+ }
+});

@@ -13,7 +13,8 @@ export function purchase(records,player,currency) {
 export const legends=[
   ['Xavi','MF',94],['Andrés Iniesta','MF',94],['Carles Puyol','DF',92],
   ['Ronaldinho','FW',96],['Thierry Henry','FW',94],['Zinédine Zidane','MF',96],
-  ['Gianluigi Buffon','GK',94],['Paolo Maldini','DF',95]
+  ['Gianluigi Buffon','GK',94],['Paolo Maldini','DF',95],
+  ['Nico Vale','DF',68],['Ravi Pine','DF',76],['Sol Fern','FW',82]
 ].map(([name,position,rating],i)=>({name,position,rating,id:'legend-'+i}));
 
 // Matchday starters, in positional order. Ratings are game estimates.

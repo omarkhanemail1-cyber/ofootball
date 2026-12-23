@@ -12,7 +12,7 @@ with sync_playwright() as w:
  localStorage.ofCareer21=JSON.stringify({badges:['Barcelona']});""")
  p.goto('http://localhost:8081')
  r=p.evaluate
- assert r("document.querySelectorAll('.marketKit').length===8")
+ assert r("document.querySelectorAll('.marketKit').length===11")
  assert r("document.querySelectorAll('.fiveCollection .collected').length===1")
  r("localPlay.click();nickname.value='NewGuest';profileForm.requestSubmit()")
  assert r("window.ofGuest&&day16Records.coins===0&&localStorage.ofNickname==='SavedPlayer'")
@@ -25,6 +25,9 @@ with sync_playwright() as w:
  window.realDate=Date;window.Date=class extends realDate{constructor(...args){super(...(args.length?args:[2028,0,1]))}};
  yr.dispatchEvent(new Event('change',{bubbles:true}));""")
  assert r("yr.options[1].value==='2028'&&yr.options[yr.options.length-1].value==='1950'")
+ assert r("""()=>{if(ofCategoryArea.children[1].hidden)document.querySelector('[data-category="1"]').click();for(let el=eventCards;el;el=el.parentElement){if(el.tagName==='DETAILS')el.open=true;}eventCards.dispatchEvent(new Event('toggle'));
+ const card=eventCards.querySelector('article');
+ return card&&card.getAnimations().some(a=>a.animationName==='eventLight')}""")
  r("window.Date=realDate;startMatch();kickoffSide=null;paused=false;score=[2,0];seconds=matchDuration-1;tick()")
  assert r("""day16Records.coins===500&&JSON.parse(localStorage.ofPersonalRecordsV1).coins===99887&&
  !localStorage.ofLocalMatchHistory27&&!localStorage.ofSeason22&&localStorage.ofConeBest==='3.2'""")

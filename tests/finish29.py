@@ -29,7 +29,7 @@ with sync_playwright() as pw:
  window.filter=(name,n)=>{const s=market.querySelector('[aria-label="'+name+'"]');s.selectedIndex=n;s.onchange()};
  window.rows=()=>market.querySelectorAll('article').length;
  for(const field of ['Minimum rating','Position','Playing career','Maximum O-Coins']){
-   filter(field,field==='Minimum rating'?3:1);check(rows()>0&&rows()<8,field);filter(field,0)
+   filter(field,field==='Minimum rating'?3:1);check(rows()>0&&rows()<11,field);filter(field,0)
  }
  filter('Sort by',2);check(market.querySelector('article b').textContent.includes('Andrés'),'sort');
  const q=market.querySelector('input[type=search]');q.value='xavi';q.oninput();check(rows()===1,'search');

@@ -1,5 +1,5 @@
-import {quote as quoteOrder} from '../systems/orders.mjs';
-import {classics,legends,purchase,release} from '../systems/transfers.mjs?v=26';
+import {quote as quoteOrder} from '../systems/orders.mjs?v=48';
+import {classics,legends,purchase,release} from '../systems/transfers.mjs?v=48';
 import {transferPrice} from '../systems/economy.mjs';
 
 export function classicHub({section,button,add,read,save,names}){
@@ -129,7 +129,7 @@ export function classicHub({section,button,add,read,save,names}){
 
   const market=section(3,'Legend transfers');
   market.id='legendMarket';
-  add(market,'p','Estimated ratings · local currency only. Sign legends for the Legends XI exhibition team.');
+  add(market,'p','Estimated ratings · local currency only. Sign players for Legends XI. Nico, Ravi and Sol are fictional academy players.');
   const balance=add(market,'p'),player=add(market,'select');
   player.setAttribute('aria-label','Legend to sign');
   for(const p of legends)player.add(new Option(p.name+' · '+p.rating,p.id));
@@ -143,11 +143,11 @@ export function classicHub({section,button,add,read,save,names}){
     field.onchange=drawCards;return field;
   }
   const view=filter('Collection',['Recommended','My Players','Watchlist']);
-  const leagueFilter=filter('Playing career',['All leagues','La Liga','Serie A','Premier League']);
-  const clubs=[[1],[1],[1],[1,2],[1,2,3],[1,2],[2],[2]];
+  const leagueFilter=filter('Playing career',['All leagues','La Liga','Serie A','Premier League','Academy']);
+  const clubs=[[1],[1],[1],[1,2],[1,2,3],[1,2],[2],[2],[4],[4],[4]];
   const role=filter('Position',['All positions','GK','DF','MF','FW']);
   const rating=filter('Minimum rating',['All ratings','94','95','96']);
-  const max=filter('Maximum O-Coins',['Any price','5000000','10000000']);
+  const max=filter('Maximum O-Coins',['Any price','5000000','10000000','25000','100000','500000']);
   const sort=filter('Sort by',['Top rated','Lowest price','Name']);
   const orders=add(market,'details');
   add(orders,'summary','My orders · this session');
@@ -227,7 +227,7 @@ export function classicHub({section,button,add,read,save,names}){
         refresh();
       });
       pick.setAttribute('aria-pressed',player.value===p.id);
-      add(pick,'strong',p.rating+'  ·  '+p.position);
+      add(pick,'strong',(p.rating<85?'Academy · ':p.rating>=95?'Premium · ':'')+p.rating+'  ·  '+p.position);
       const shirt=add(pick,'span',p.name.split(' ').map(s=>s[0]).join(''));
       shirt.className='marketKit';shirt.setAttribute('aria-hidden','true');
       shirt.style.setProperty('--shirt',({GK:'#88e7a2',DF:'#92d8ff',MF:'#ffcf65',FW:'#ffad9b'})[p.position]);

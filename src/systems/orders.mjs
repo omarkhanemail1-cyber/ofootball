@@ -1,4 +1,4 @@
-import {legends,purchase,release} from './transfers.mjs';
+import {legends,purchase,release} from './transfers.mjs?v=48';
 import {transferPrice} from './economy.mjs';
 
 // Fixed-price local orders. Each squad slot can own one copy of a legend.
