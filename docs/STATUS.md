@@ -259,3 +259,6 @@ Deployed of-instagram v2. Both published origins returned 200 with enabled false
 
 ## Acceleration and contact
 Both normal running and sprinting build speed. Tap Skill for alternating step-overs and sole rolls. Hold Sprint while tapping Skill for a harder inside cut. Defenders can take possession by contacting the ball between frames. Two attackers react during a goal kick after a wide shot. Run tests/skill_sequence.py against the local game to check increasing travel over five half-second intervals, the three skill paths, a closed lane, a live interception and the missed shot.
+
+## Two-minute film
+The 120-second cut adds a new opening, revised footwork and a 30-second passage of play with a blocked step-over, recovery, sole roll, cut and clearance. The soundtrack adds 16 bars at 128 BPM and ten commentary lines. Use tools/cinema/verify.py for frame timestamps, duration and caption alignment checks.

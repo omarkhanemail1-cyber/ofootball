@@ -1,4 +1,4 @@
-"""Under the Floodlights. 48 bars of original instrumental music at 128 BPM."""
+"""Under the Floodlights. 64 bars of original instrumental music at 128 BPM."""
 from functools import lru_cache
 from pathlib import Path
 import numpy as np
@@ -180,6 +180,34 @@ for beat in (8,16,24,32,36,40,44):
     t=clock(1.7)
     put(start-1.7,air(t,350,7500)*.049*(t/1.7)**2,.35)
     put(start,air(t,3200,14200)*.084*np.exp(-2.5*t),-.22)
+# A sixteen-bar pursuit in D minor. Leave the reverb and cymbal tails intact.
+split=round(26*4*B*sr)
+tail=mix[split:].copy()
+mix=np.pad(mix,((0,30*sr),(0,0)))
+mix[split:]=0
+mix[split+30*sr:]=tail
+t=clock(.48)
+for n in range(16):
+    base=(26+n)*4*B
+    root=[38,38,34,33,38,36,34,33,38,29,36,34,38,34,33,33][n]
+    notes=harmony[root]
+    for j,pitch in enumerate(notes):
+        play(base,pitch,2.13,.068,'wash',(j-1.5)*.43)
+    for j in range(16):
+        at=base+B*j/4
+        hit=j in (0,3,6,8,11,14)
+        if j%4==0 or (hit and n>6):put(at,kick*.54)
+        if j in (4,12):put(at,snare*.39)
+        if hit:play(at,root,.218,.215,'low')
+        if hit or n>3:
+            play(at,notes[[0,1,2,1,0,2,3,2][j%8]],.115,.127,'string',(-1)**j*.52)
+        if j%2 or n>=11:put(at,hat*np.exp(-t*(55 if j%2 else 34))*.032)
+    for j in range(4):
+        pitch=notes[[2,1,0,3][j]]+12
+        play(base+j*B,pitch,.51,.12,'lead',-.18)
+        if n%4!=3:play(base+j*B,pitch,.72,.103,'bell',.3)
+    if n%4==3:
+        for j in range(8):put(base+(3+j/8)*B,snare*(.02+.025*j))
 for k in range(2):
     for lag,v in [(.033,.093),(.064,.063),(.119,.053),(.18,.032)]:
         i=round(sr*lag*(1+.12*k))

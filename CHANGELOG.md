@@ -187,3 +187,6 @@ Added Fast Lane, Rio Rush and Top Corner, track controls and a five-pass trainin
 
 ## Acceleration and ball control
 Raised peak sprint speed by 25 percent. Ordinary runs and AI pursuit accelerate too. Dribble touches now follow distance traveled. Sprint plus Skill adds an inside cut and a defender can intercept an exposed touch.
+
+## Under the Floodlights • 120 seconds
+Reworked the opening and attacking sequence, added a defender intervention and extended the instrumental and commentary. Game launch remains ad-free.

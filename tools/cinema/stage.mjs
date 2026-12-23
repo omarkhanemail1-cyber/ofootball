@@ -139,9 +139,11 @@ function player(i,x,z,yaw,pose='idle',phase=0,k=0){
  const lift=cheer?.29*max(0,sin(phase)):0;
  const ground=bike?.93+.41*sin(PI*clamp(k/.65))-.70*ease((k-.59)/.4):
  kneel?.534+.40*rise:slip?.93-.57*fall:slide?.22:dive?.76+.78*sin(k*PI)-.52*k*k:keeper?.71:.934;
- const hip=ground+lift+speed*.045*(-cos(phase*2));
+ const footwork=['scissors','cut','sole','jab'].includes(pose);
+ const shift=footwork?sin(PI*k):0;
+ const hip=ground-.127*shift+lift+speed*.045*(-cos(phase*2));
  const lean=grief?sob*(.45+.055*sin(phase*1.8)):kneel?-.23*(1-rise):slip?.45*fall:slide?-.96:keeper?.3:run?.25:walk?.08:shoot?.22:.015;
- root.position.set(x,hip,z);root.rotation.set(dive?(yaw===-PI?1:-1)*k*1.47:slip?.65*fall:0,-yaw,bike?1.55*ease(k/.58):0,'YXZ');
+ root.position.set(x,hip,z);root.rotation.set(footwork?.24*sin(tau*k):dive?(yaw===-PI?1:-1)*k*1.47:slip?.65*fall:0,-yaw,bike?1.55*ease(k/.58):0,'YXZ');
  root.scale.setScalar(.978+.017*(i%4));root.updateMatrix();
  const shadow=shadows[i];shadow.visible=true;shadow.position.set(x,.02,z);shadow.scale.set(2.15,1.19,1);
  const at=(h,side=0,fwd=0)=>V(h*sin(lean)+fwd,h*cos(lean),side);
@@ -175,13 +177,23 @@ function player(i,x,z,yaw,pose='idle',phase=0,k=0){
   if(!dive&&!cheer&&!bike)ankle.y=max(-hip+.07,ankle.y);
   if(slip){knee.y=max(knee.y,.08-hip)}
   if(kneel){ankle.y=-hip+.084}
-  if(pose==='scissors'){
-   const f=clamp(2*k-(s===1?0:1)),sweep=sin(PI*f);
-   ankle.set(.046+.58*sweep,-hip+.098+.236*sweep,s*(.17-.31*sin(tau*f)));
-   knee.set(.18+.22*sweep,-.34,s*.15+ankle.z*.42);
-  }else if(pose==='cut'&&s===1){
-   ankle.set(.36,-hip+.127,.11+.39*sin(tau*k));
-   knee.set(.33,-.34,ankle.z*.59);
+  if(footwork){
+   const f=pose==='scissors'?clamp(2*k-(s===1?0:1)):k;
+   const arch=sin(PI*f);
+   ankle.set(.04-.13*shift,.097-hip,s*.155);
+   if(pose==='scissors'){
+    ankle.x+=.58*arch;
+    ankle.z=s*(.155-.34*sin(tau*f));
+    ankle.y+=.316*arch;
+   }else if(s===1){
+    if(pose==='sole')ankle.set(.06+.315*arch,.096-hip+.227*arch,.14+.33*sin(tau*f));
+    if(pose==='cut')ankle.set(.04+.348*arch,.097-hip+.105*arch,.15+.39*sin(tau*f));
+    if(pose==='jab')ankle.set(.04+.68*arch,.096-hip+.085*arch,.17-.19*arch);
+   }
+   // Bend the knee forward around the ankle target using two equal leg links.
+   const span=ankle.clone().sub(a),axis=span.clone().normalize();
+   const bendDir=V(1,0,0).addScaledVector(axis,-axis.x).normalize();
+   knee.copy(a).lerp(ankle,.5).addScaledVector(bendDir,Math.sqrt(max(.001,.44**2-span.lengthSq()/4)));
   }else if(pose==='flick'){
    const flip=ease((k-.56)/.44);
    ankle.set(s===1?-.04-.32*flip:.1,-hip+.094+(s===1?.46*flip:0),s*.12);
@@ -200,7 +212,10 @@ function player(i,x,z,yaw,pose='idle',phase=0,k=0){
   const shoulder=at(.515,s*.218);
   let elbow=shoulder.clone().add(V(-.067-.244*sw*speed,-.273+.1*speed,s*.09));
   let wrist=elbow.clone().add(V(.12+.111*speed,-.212+.217*speed,s*.012));
-  if(pose==='disbelief'){
+  if(footwork){
+   elbow.add(V(.12*shift,.17*shift,s*.13*shift));
+   wrist.add(V(.14*shift,.31*shift,s*.24*shift));
+  }else if(pose==='disbelief'){
    const f=ease((phase/7.6-28.41)/.66);
    elbow.lerp(shoulder.clone().add(V(.17,.116,s*.197)),f);
    wrist.lerp(head.clone().add(V(.175,-.035,s*.083)),f);
@@ -486,18 +501,23 @@ function attack(u){
 }
 // One continuous counterattack, from the centre circle to the keeper's gloves.
 function showcase(t){
- const x=min(41.26,1.7*t),phase=t*7.6;
+ let x=min(41.26,1.7*t);
+ // Decelerate into the plant, then drive out across the next lane.
+ for(const [a,b,d] of [[0,3.33,1.5],[3.33,7,1.8],[7,10.25,1.5],[10.25,13.5,1.3],[13.5,18.73,1.55]]){
+  if(t>=a&&t<b){const q=(t-a)/(b-a);x-=d*4*q*(1-q)}
+ }
+ const phase=t>=18.73?t*7.6:3.1*x+2.33*t;
  const side=.94*ease((t-5.5)/1.05)-1.95*ease((t-8.39)/1.12)+1.1*ease((t-11.37)/1.15);
  const s=side+1.31*ease((t-13.95)/.88)-1.31*ease((t-15)/1.24)-1.24*ease((t-20)/1.5)+1.15*ease((t-21.8)/1.63);
  const spin=ease((t-10.25)/1.67);
  let pose='run',k=0,yaw=tau*spin;
  let bx=x+.53+.115*sin(phase),bz=s+.1*sin(phase/2),by=.119+.057*abs(cos(phase));
  if(t>=3.33&&t<5.65){
-  pose='scissors';k=(t-3.33)/2.32;
-  bx=x+.46;bz=s+.045*sin(k*tau*2);by=.12;
+  pose='scissors';k=ease((t-3.33)/2.32);
+  bx=x+.418;bz=s+.052*sin(k*tau*2);by=.12;
  }else if(t>=7&&t<9.56){
   pose='cut';k=(t-7)/2.56;
-  bz=s+.43*sin(PI*k*2);bx=x+.48;
+  bz=s+.11+.52*sin(PI*k*2);bx=x+.57-.09*sin(PI*k);
  }else if(t>=10.25&&t<11.92){
   bx=x+.46*cos(yaw);bz=s+.46*sin(yaw);
  }else if(t>=13.5&&t<16.6){
@@ -524,7 +544,7 @@ function showcase(t){
   const u=t-when;
   if(u < -10||u>7)continue;
   const gate=id===18&&abs(u)<.79;
-  const dx=when*1.7+(id===18?1.36:id===19?.54:.6)+max(0,-u-.45)*.88+max(u-1.04,0)*1.14;
+  const dx=when*1.7-(id===19?0:1.1)+(id===18?1.36:id===19?.54:.6)+max(0,-u-.45)*.88+max(u-1.04,0)*1.14;
   const dz=lane+min(4,max(-u-.4,0))*(id%2?.42:-.44)+.28*ease(u-1);
   player(id,dx,dz,PI+PI*ease((u+.18)/1.15),gate?'gate':'run',phase+id);
  }
@@ -535,7 +555,7 @@ function showcase(t){
  const dive=ease((t-25.47)/1.78);
  player(11,52.08,.18+1.61*dive,PI,dive?'dive':'idle',phase,dive);
  if(t<3.33)cam([x+3.6,4.41-.88*t,6.2],[x+.34,.7,0],36,-.018);
- else if(t<5.67)cam([x+2.64,.42,1.84],[x+.23,.46,s],28,.018);
+ else if(t<5.67)cam([x+1.74,.49,s+1.52],[x+.28,.4,s],33,.018);
  else if(t<7)cam([x+3.5,1.26,3.61],[x,.87,s],33);
  else if(t<9.55)cam([x+2.51,.64,s-2.49],[x+.29,.58,s],31,-.021);
  else if(t<12.68){
@@ -553,6 +573,65 @@ function showcase(t){
   player(3,40.4,-1.48,.31,'disbelief',phase-1.63);
   cam([45.26,1.42,1.19],[40.98,1.04-.29*ease(v),-.58],31-1.6*v);
  }
+}
+// Thirty seconds of open play. Each run is integrated from its starting
+// velocity and acceleration, with a separate flight path after contact.
+function duel(t){
+ const ramp=(s,d)=>ease((t-s)/d);
+ const run=(s,d,v,a)=>{const u=d*clamp((t-s)/d);return v*u+.5*a*u*u};
+ const pace=t*11, p=clamp((t-5)/1.42),roll=clamp((t-10)/1.9),cut=clamp((t-18)/1.85);
+ const x=-46+run(0,5,1.1,1)+.62*p+1.3*ramp(6.5,1.5)+run(8,2,.62,.13)
+  +.55*roll+run(11.9,6.1,1.38,1.16)+.48*cut+run(19.85,6,1.52,1.42)+run(25.85,2,2,-.97);
+ const z=4.85*ramp(6.5,3.43)-1.49*ramp(11.3,1.15)+.95*ramp(17.8,1.1)-3.89*ramp(19.21,1.22);
+ const contact=clamp((t-6.23)/.43),cross=clamp((t-25.8)/.82),clear=clamp((t-26.62)/3.38);
+ const stride=7*t+.87*(x+46);
+ let bx=x+.61+.18*sin(stride),by=.12+.065*abs(cos(stride)),bz=z+.135*sin(stride*.5);
+ let pose='run',k=0,yaw=.32*ramp(6.5,1.1)-.32*ramp(8.7,1);
+ if(t>=5&&t<6.5){
+  pose='scissors';k=p;bx=x+.42;by=.12;bz=0;
+ }
+ if(t>=6.45&&t<10){
+  const h=clamp((t-6.45)/3.55);
+  bx=-26.96+3.63*h;bz=4.85*(1-(1-h)**2);by=.12+.49*abs(sin(3*PI*h))*(1-h);
+ }
+ if(t>=10&&t<11.9){
+  pose='sole';k=roll;
+  bx=x+.61-.21*sin(PI*k);by=.12;bz=z+.14+.34*sin(tau*k);
+ }
+ if(t>=18&&t<19.85){
+  pose='cut';k=cut;bx=x+.56;by=.12;bz=z+.14+.49*sin(tau*k);
+ }
+ if(t>=25.38&&t<26.3){pose='shoot';k=ramp(25.38,.54);yaw=-.48}
+ if(t>=25.8){
+  bx=41.1896+3.8304*cross-45*clear;bz=.42-2.8*cross+2.38*clear;
+  by=.12+.45*sin(PI*cross)+.17*cross+6.5*4*clear*(1-clear)-.16*clear;
+ }
+ player(0,x,z,yaw,pose,stride,k);
+ kick(bx,by,bz,stride*2.3);
+ // First defender extends his near boot to the ball, then turns to chase.
+ const stop=clamp((t-5.84)/1.29);
+ player(12,-26.2+max(0,5.96-t)*1.12+run(7,9,1.65,.39),
+  -2.1+2.1*ramp(4,2.2)+6.8*ramp(6.72,3.6),PI-PI*ramp(6.8,1.28),t>5.84&&t<7.13?'jab':'run',pace,stop);
+ player(13,-22.06+max(0,11-t)*1.13+run(12.62,8,2.1,.56),5.15+.68*ramp(11,1.45),PI+PI*ramp(12,1.1),'run',pace+1);
+ player(14,7.22+max(0,18-t)*.92+run(20.3,7,2.2,.74),4.41+.85*ramp(18,1.46),PI-PI*ramp(19.5,1.3),'run',pace+2);
+ player(15,45.62+max(0,26.63-t)*.11,-2.38-max(0,26.65-t)*1.8,PI,t>26.12&&t<27.18?'shoot':'run',pace,ramp(26.12,.53));
+ for(const j of [1,2,4,16,17,18]){
+  const lane=(j%3-1)*10+(j<11?-8:7);
+  player(j,min(46,-34+2.88*t+j%5*3),lane+sin(t*.9+j),0,'run',pace+j);
+ }
+ player(11,51.78,.23*z,PI);
+ if(t<2.9)cam([x-6,7,16],[x+5,.65,0],48);
+ else if(t<5)cam([x+2.7,.77,4.2],[x+.65,.75,0],36,-.045);
+ else if(t<6.89)cam([-26.98,.47,2.2],[-26.97,.43,.12],41);
+ else if(t<9.97)cam([-23,5,12],[-25,.36,3],36);
+ else if(t<11.96)cam([x+1.66,.44,z+1.52],[x+.31,.36,z],33);
+ else if(t<14.65)cam([x-3,2.02,z+4.2],[x+.38,.85,z],36);
+ else if(t<18)cam([x+3.5,3.3,15],[x+2,.86,z],34,-.032);
+ else if(t<20.58)cam([x-.62,1.13,z-3.35],[x+.62,.76,z],42,-.035);
+ else if(t<23.9)cam([x-3.8,.86,z-2.65],[x+.48,.79,z],36,.029);
+ else if(t<26.12)cam([x-2,5.6,13],[x+4,.64,-.3],41);
+ else if(t<27.13)cam([43.58,1.14,2.51],[45,.75,-2.28],34);
+ else cam([bx+6,10+6*clear,22],[bx,by*.7,bz],46);
 }
 function replay(t){
  rush(t);
@@ -576,7 +655,7 @@ function paint(kind,t){
  ctx.setTransform(W/1280,0,0,W/1280,0,0);
  if(brandShot)brand(t>=37?t-37:t,t>=37);
  else{
-  const b=kind==='skills'||kind==='cup'?6:ad?t-4:t,light=.125+.875*ease(b/1.8);
+  const b=kind==='opener'||kind==='duel'||kind==='skills'||kind==='cup'?6:ad?t-4:t,light=.125+.875*ease(b/1.8);
   sky.intensity=1.45*light;key.intensity=2.25*light;rim.intensity=2.7*light;
   lamps.forEach(([lamp,s],i)=>{lamp.visible=s.visible=b>(i%6)*.16});
   flags.forEach((f,i)=>f.rotation.z=sin(i+t*(t>27?9:4))*.45);
@@ -587,7 +666,13 @@ function paint(kind,t){
   crowd.scale.set(1,1,1);crowd.material.size=1.3;
   for(const batch of batches)batch.count=0;
   shadows.forEach(m=>m.visible=false);ball.visible=true;ripple(-1);
-  if(kind==='skills')showcase(t);
+  if(kind==='opener'){
+   const r=t/4;
+   player(0,0,0,0,'sole',t, .12+.69*ease(r));
+   kick(.41,.123,.14+.34*sin(tau*(.12+.69*ease(r))),-3*r);
+   for(let i=1;i<10;i++)player(i+11,-6+i*1.65,-11-i%4,1.4,'run',t*6+i);
+   cam([1.35-.64*r,.22+.14*r,1.84],[.06,.39,.06],38-6*r,-.04+.065*r);
+  }else if(kind==='duel')duel(t);else if(kind==='skills')showcase(t);
   else if(kind==='replay')replay(t);
   else if(kind==='cup'){
    const q=ease((t-.65)/1.1);
@@ -608,6 +693,19 @@ function paint(kind,t){
   R.render(S,C);ctx.drawImage(R.domElement,0,0,1280,720);
   const vignette=ctx.createRadialGradient(640,350,180,640,350,760);
   vignette.addColorStop(0,'#00152900');vignette.addColorStop(1,'#0109179c');ctx.fillStyle=vignette;ctx.fillRect(0,0,1280,720);
+  if(kind==='opener'){
+   const shade=ctx.createLinearGradient(0,0,850,0);
+   shade.addColorStop(0,'#020b1af5');shade.addColorStop(.6,'#02132bab');shade.addColorStop(1,'#03152700');
+   ctx.fillStyle=shade;ctx.fillRect(0,0,1280,720);
+   ctx.save();ctx.textAlign='left';ctx.fillStyle='#c1ff4a';
+   ctx.fillRect(74,201,65,6);
+   ctx.font='bold 26px DejaVu Sans';ctx.fillText('O FOOTBALL',74,253);
+   ctx.globalAlpha=ease(t*2.8);
+   ctx.fillStyle='#f4f8ff';ctx.font='bold italic 69px DejaVu Sans';
+   ctx.fillText('UNDER THE',69,345);
+   ctx.fillText('FLOODLIGHTS',69,423);
+   ctx.restore();
+  }
   if(kind==='replay'){
    ctx.fillStyle='#001724ee';ctx.fillRect(50,46,174,44);
    text('REPLAY   /   0.45×',137,75,17,'#c1ff4a');

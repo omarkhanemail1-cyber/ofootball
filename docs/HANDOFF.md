@@ -162,3 +162,6 @@ The active soundtrack is assets/cinema/team0.mp4 through team14.mp4, generated w
 For Instagram, register both published callback URLs listed in src/online/README.md. Verify both origins after deploying supabase/functions/of-instagram/index.ts. Version 2 retains code-based authentication.
 
 Run python tests/music_practice.py against localhost:8081. The classic drill reuses targeted passes. Music controls use a native popover next to Music On/Off, and team15–17 are original Sound instrumentals mastered to -17 LUFS.
+
+## Two-minute Under the Floodlights cut
+The new master has a ground-level opening title. At 50 seconds the new play begins. Watch the challenge at 56 seconds and sole roll at 60 seconds. The original late goal and celebration follow the clearance. Use the extended.sh build with an empty frame directory. The music and captions share the MP4 basename. Check the game on GitHub Pages or ofootball-matchday.pages.dev. The older ofootball.pages.dev address is outside the connected Pages account and served older scripts when checked.
