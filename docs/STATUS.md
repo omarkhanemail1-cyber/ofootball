@@ -268,3 +268,7 @@ Deployed of-instagram v2. Both published origins returned 200 with enabled false
 ## Competition and coaching follow-up
 
 562 of 596 roadmap items checked. 34 remain open, including 9 on Day 30 (Dec 23). See RELEASE_REVIEW.md for the follow-up evidence and scope. This count supersedes the earlier review.
+
+## Session coach and free draw follow-up
+
+Added numbered match highlights, scorer and card questions, guest career resets and per-opponent Big Five odds. All 54 Node checks and browser checks for guest coaching and all five draws passed. See the release review for scope. The checklist remains at 562 of 596.

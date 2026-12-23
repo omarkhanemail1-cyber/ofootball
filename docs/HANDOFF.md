@@ -170,3 +170,7 @@ Start with REMAINING.md and RELEASE_REVIEW.md. The private duel migration is ins
 ## Competition and coaching follow-up
 
 Use REMAINING.md for current counts. Retest tournaments with tests/leagues31.py on port 8081. Next verify two live accounts, real phone input and account providers. Deployment remains pending.
+
+## Session coach and free draw follow-up
+
+Added numbered match highlights, scorer and card questions, guest career resets and per-opponent Big Five odds. All 54 Node checks and browser checks for guest coaching and all five draws passed. See the release review for scope. The checklist remains at 562 of 596.

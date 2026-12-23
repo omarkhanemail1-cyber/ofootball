@@ -74,6 +74,6 @@
 - Confirm commentary, music and replay camera cuts on physical phones.
 - Test private friend matches with two live accounts and reconnects. The away player uses tactical controls. Full simultaneous pitch controls for multiple children per side remain open.
 - Review child safety before expanding private invites and saved nickname search to username discovery or supervised free text. Player chat permits approved phrases only.
-- Coaching now compares session results and explains recommendations. Broader conversation and detailed play-by-play analysis remain open.
+- Coaching covers session comparisons and recorded match events. Broader conversation and tactical analysis of individual moves remain open.
 - Audit remaining guest storage paths. Device preferences and safety timers persist.
 - Verify sign-in with real provider accounts and complete release review.

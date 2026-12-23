@@ -40,3 +40,9 @@ For a clean checkout follow BACKUP.md. Reapply the migrations only in a new proj
 - tests/day20_render.py sampled all 22 players across 24 moving frames, checking identity, position jumps, hip and knee ranges, and a complete change in stride direction. This is a bounded WebGL check. Real phones and low-end performance remain open.
 - tests/guest30.py opens the seasonal challenge on a simulated January 1 and checks its running animation. The academy signings use the approved transfer tiers. All 53 Node tests passed. Live provider settings still report only email enabled among email, Google, Facebook and Apple.
 - tests/broadcast26.py confirmed autoplay takeover, the second local runner calling for a pass, visible touch tackle and three emulated layouts.
+
+## Session coaching and free draw review
+
+The coach reads confirmed goals, shots, attacking moves and cards from each completed match in this session. It retains short event descriptions in memory without the video frames. Ask “Who scored in match 1?” or “Show cards in game 2”. Tests cover match selection, empty results, own goals, cards and guest requests. The answers use local templates.
+
+The existing Big Five challenge is the only draw covered by these odds. All five stages now list each opponent's chance before play, including zero for collected opponents. A win guarantees its token. There is no pack store or paid chance. E412 stays open for any future pack-specific disclosure and verification.
