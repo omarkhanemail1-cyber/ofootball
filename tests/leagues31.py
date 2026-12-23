@@ -41,6 +41,13 @@ with sync_playwright() as pw:
         completed.push(mode.value);
       }
       if(localStorage.getItem(key)!==old)throw Error('guest saved');
+      click(centreNav,'AI Coach');
+      click(centrePanel,'Compare games');
+      if(!coachFeed.textContent.includes('goals allowed'))throw Error('comparison');
+      const form=centrePanel.querySelector('form');
+      form.querySelector('input').value='why';
+      form.requestSubmit();
+      if(!coachFeed.textContent.includes('5–0'))throw Error('follow-up');
       return completed;
     }"""))
     assert not errors,errors[:2]

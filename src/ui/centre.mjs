@@ -1,5 +1,5 @@
 import {drills} from './drills.mjs';
-import {reportFor,exercises,localTopic} from '../systems/coach.mjs';
+import {compareGames,reportFor,exercises,localTopic} from '../systems/coach.mjs?v=47';
 import {freeKick} from './set-piece.mjs';
 import {practice} from './practice.mjs';
 import {workshop} from './workshop.mjs';
@@ -106,9 +106,9 @@ function coach(){
  const modelNote=add(body,'small','Local coaching · Type “why” or “next drill” to follow up.');
  const games=add(body,'details');add(games,'summary','Match reviews · '+results.length);
  for(const game of results.slice().reverse()){
-  add(games,'h4',game.title);add(games,'p',game.summary);
+  add(games,'h4',game.title);add(games,'p',game.summary);add(games,'p',game.reason);
   add(games,'p',game.focus+' · '+exercises[game.focus]);
-  button(games,'Practice '+game.focus,()=>respond(game.focus));
+  button(games,'Practice '+game.focus,()=>respond(game.title,game.focus,game));
  }
  const form=add(body,'form'),input=add(form,'input');
  input.placeholder='Ask about tactics, a game or a transfer';
@@ -132,7 +132,7 @@ function coach(){
   input.value='';
  };
  for(const line of coachHistory)add(log,'p',line);
- const respond=(q,suggestion)=>{
+ const respond=(q,suggestion,review)=>{
    const share=stats.totalTime?Math.round(100*stats.homeTime/stats.totalTime):0;
    const record=day16Records;
    const best=read('ofConeBest');
@@ -144,7 +144,7 @@ function coach(){
     'Shooting':'Aim across the keeper. Hold Shoot briefly inside the box, then release. Try curl from the edge of the area.',
     'Transfers':'Your balance is '+record.coins.toLocaleString()+' O-Coins and '+record.tokens.toLocaleString()+' O-Tokens. Compare the trade credit and remaining cost before confirming.'
    };
-   const topic=[
+   let topic=[
     [/formation|shape/i,'Formation'],[/squad|lineup|team/i,'Squad'],
     [/game|history|result/i,'Games'],[/buy|sell|transfer|coin|market/i,'Transfers'],
     [/defen|tackl/i,'Defending'],[/shot|shoot|goal/i,'Shooting'],
@@ -161,12 +161,20 @@ function coach(){
    }
    if(suggestion&&Object.hasOwn(exercises,suggestion)&&suggestion===topic)
     advice[topic]=(results.at(-1)?.summary||'For your next game')+'. '+exercises[topic];
+   if(!review&&/compare|progress|getting better/i.test(q)){
+    topic='Compare games';advice[topic]=compareGames(results);
+    previous=results.at(-1)?.focus||previous;
+   }else if(review||(/^(why|review my play|how did i play|why did i lose)\b/i.test(q)&&results.length)){
+    const game=review||results.at(-1);
+    previous=game.focus;topic='Review my play';
+    advice[topic]=game.title+' · '+game.summary+'. '+game.reason+' '+exercises[game.focus];
+   }
    const answer=manager.value+' · '+(manager.selectedIndex?'Let’s experiment! ':'Stay focused! ')+(advice[topic]||'Ask me about shooting, defending, formation, training, games or transfers.');
    coachHistory.push(q,answer);
    if(coachHistory.length>40)coachHistory.splice(0,2);
    add(log,'strong',q);add(log,'p',answer);log.scrollTop=log.scrollHeight;
  };
- for(const q of ['Review my play','⚽ Shooting','🛡 Defending','🏃 Training','Formation','Squad','Games','Transfers'])button(choices,q,()=>respond(q));
+ for(const q of ['Review my play','⚽ Shooting','🛡 Defending','🏃 Training','Formation','Squad','Games','Compare games','Transfers'])button(choices,q,()=>respond(q));
  button(choices,'Start cone drill',()=>train(coach));if(!coachHistory.length)respond('Review my play');
 }
 function safe(){

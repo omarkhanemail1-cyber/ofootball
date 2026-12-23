@@ -6,7 +6,20 @@ export function reportFor(r,stats){
  const title=r.home+' '+r.homeGoals+'–'+r.awayGoals+' '+r.away;
  const summary=[possession===null?'':possession+'% possession',shots+' shots',passes+' passes'].filter(Boolean).join(' · ');
  const focus=r.awayGoals>=2?'Defending':possession!==null&&possession<42?'Passing':shots<3||!r.homeGoals?'Shooting':'Dribbling';
- return {title,summary,focus};
+ const reason=focus==='Defending'?'They scored '+r.awayGoals+' goals. Protect the middle before chasing the ball.':
+  focus==='Passing'?'You had the ball for '+possession+'% of play. Give the ball carrier two passing options.':
+  focus==='Shooting'?(shots<3?'You took fewer than three shots. Look for a clear lane inside the box.':'You created chances but didn’t score. Try placing the next shot instead of hitting it hard.'):
+  'You scored and kept their goals below two. Try beating one defender before crossing.';
+ return {title,summary,focus,reason,shots,passes,conceded:r.awayGoals};
+}
+export function compareGames(games){
+ if(games.length<2)return 'Finish two matches this session to compare them.';
+ const [before,after]=games.slice(-2);
+ const changes=['shots','passes','conceded'].map(key=>{
+  const delta=after[key]-before[key];
+  return (key==='conceded'?'goals allowed':key)+' '+(delta>0?'+':'')+delta;
+ });
+ return after.title+' compared with '+before.title+' · '+changes.join(' · ')+'. '+after.reason+' '+exercises[after.focus];
 }
 export const exercises={
  Defending:'Track the central runner first. Wait for the ball to leave the attacker’s feet before tackling.',

@@ -45,6 +45,25 @@ with sync_playwright() as pw:
        builder.querySelector('button').click()""")
     assert run("inspectGame.bowlMat.color.getHex()===0xbb0066 && inspectGame.extension.visible")
     assert run("inspectGame.audio()")
+    assert run("""()=>{
+      const {draw,models}=inspectGame;
+      startMatch();kickoffSide=null;paused=false;restartMode=null;activePlayer=9;
+      const start=performance.now(),original=players.slice(),angles=[];
+      draw(start);
+      for(let frame=1;frame<=24;frame++){
+        const old=players.map(p=>[p.x,p.y]);
+        movePlayer(.12,0);aiMove();draw(start+frame*20);
+        players.forEach((p,i)=>{
+          if(p!==original[i]||Math.hypot(p.x-old[i][0],p.y-old[i][1])>3)throw Error('position jump '+i);
+          for(const leg of models[i].legs){
+            const hip=leg.rotation.x,knee=leg.userData.knee.rotation.x;
+            if(!(Math.abs(hip)<=1.5&&knee>=0&&knee<=1.6))throw Error('leg range '+i);
+          }
+        });
+        angles.push(models[9].legs[0].rotation.x);
+      }
+      show('home');return Math.min(...angles)<0&&Math.max(...angles)>0;
+    }""")
     run("inspectGame.crowdToggle.click()")
     wait("!inspectGame.audio()")
     run("inspectGame.crowdToggle.click()")

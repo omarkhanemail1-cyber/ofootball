@@ -41,3 +41,14 @@ test('coach uses match evidence and rejects unapproved local model output',async
  assert.equal(await localTopic('help','Passing','Shooting',model('print arbitrary text')),null);
  assert.equal(disposed,2);
 });
+
+import {compareGames} from '../src/systems/coach.mjs';
+test('compare match trends without retaining live stat references',()=>{
+ const stats={shots:3,passes:10,totalTime:90,homeTime:31};
+ const first=reportFor({home:'A',away:'B',homeGoals:0,awayGoals:1},stats);
+ assert.match(first.reason,/34%/);
+ assert.match(compareGames([first]),/two matches/);
+ stats.shots=5;
+ const last=reportFor({home:'C',away:'D',homeGoals:1,awayGoals:0},stats);
+ assert.match(compareGames([first,last]),/shots \+2 · passes 0 · goals allowed -1/);
+});
