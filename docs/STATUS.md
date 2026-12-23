@@ -247,3 +247,6 @@ Header switch defaults to autoplay with gesture retry and remembered Off. Chromi
 
 ## Full matchday playlist
 Ten new instrumentals bring the running time to 21:26 across 16 tracks. Chromium verified the playback order by seeking near each ending, including Final Whistle back to First Touch, and checked pause and reload. FFmpeg decoded all tracks and measured loudness for playback gain adjustment.
+
+## New matchday soundtrack
+15 original instrumentals, 19:30 total. Levels measured from -17.1 to -16.9 LUFS after AAC conversion. Chromium tested all track endings by seeking, wraparound, switch and reload.
