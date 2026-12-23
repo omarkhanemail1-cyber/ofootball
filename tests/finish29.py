@@ -41,13 +41,13 @@ with sync_playwright() as pw:
  hit(market,'Review order');check(day16Records.coins===30000000&&rows()===0,'sales');
  check(market.textContent.includes('Completed · sell'),'history');
  check(document.querySelector('#accountStep')===null,'gate removed');
- if(ofMusic.getAttribute('aria-pressed')!=='true')ofMusic.click();window.song=songs.find(s=>s.src.includes('music.mp4'));void 0""")
+ if(ofMusic.getAttribute('aria-pressed')!=='true')ofMusic.click();window.song=songs.find(s=>s.src.includes('song6.mp4'));void 0""")
  print('coach and market passed')
  p.wait_for_function('song&&!song.paused&&song.currentTime>0')
  r("""hit(sound26,'Skip track');hit(sound26,'Mute music');
  const vol=sound26.querySelector('input[type=range]');vol.value=20;vol.oninput();
- check(song.muted&&song.volume===.2&&song.src.includes('song1.mp4'),'music');
- for(let i=0;i<5;i++)song.dispatchEvent(new Event('ended'));check(song.src.includes('music.mp4'),'loop');
+ check(song.muted&&Math.abs(song.volume-.2*.245/.45)<.001&&song.src.includes('music.mp4'),'music');
+ for(let i=0;i<15;i++)song.dispatchEvent(new Event('ended'));check(song.src.includes('song6.mp4')&&Math.abs(song.volume-.18)<.001,'loop');
  const comp=circuit26.querySelector('select');
  for(const name of ['Nations League','Europa League','Conference League','Women · European club cup','MLS','Canadian Premier League']){
   comp.value=[...comp.options].find(o=>o.value.includes(name)).value;comp.onchange();
