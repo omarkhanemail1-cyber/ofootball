@@ -16,7 +16,7 @@ with sync_playwright() as pw:
         const c=celebrate21.querySelector('select');c.selectedIndex=2;c.onchange()""")
     assert run("ofBracketResult.textContent.includes(' vs ') && celebrate21.textContent.includes('Team wave')")
     run("""window.winMystery=()=>{career21.querySelector('button').click();kickoffSide=null;score=[3,0];updateScore();seconds=matchDuration-1;tick()};
-      for(let i=0;i<5;i++)winMystery()""")
+      for(let i=0;i<5;i++){const rows=[...career21.querySelectorAll('details li')];if(rows.filter(el=>el.textContent.includes('1 in '+(5-i))).length!==5-i)throw Error('odds');winMystery()}""")
     assert run("""day16Records.gems===30000&&day16Records.coins===2002500&&day16Records.tokens===1000000&&
       JSON.parse(localStorage.ofCareer21).badges.length===5&&career21.querySelector('button').disabled&&
       career21.textContent.includes('Sponsor trophy earned') && finalScoreCard.textContent.includes('Jackpot')""")

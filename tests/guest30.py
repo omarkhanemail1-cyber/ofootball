@@ -28,9 +28,15 @@ with sync_playwright() as w:
  assert r("""()=>{if(ofCategoryArea.children[1].hidden)document.querySelector('[data-category="1"]').click();for(let el=eventCards;el;el=el.parentElement){if(el.tagName==='DETAILS')el.open=true;}eventCards.dispatchEvent(new Event('toggle'));
  const card=eventCards.querySelector('article');
  return card&&card.getAnimations().some(a=>a.animationName==='eventLight')}""")
- r("window.Date=realDate;startMatch();kickoffSide=null;paused=false;score=[2,0];seconds=matchDuration-1;tick()")
+ r("window.Date=realDate;startMatch();kickoffSide=null;paused=false;ofRecordMatchEvent('goal','home',9,false);ofRecordMatchEvent('yellow','away',15,false);score=[2,0];seconds=matchDuration-1;tick()")
  assert r("""day16Records.coins===500&&JSON.parse(localStorage.ofPersonalRecordsV1).coins===99887&&
  !localStorage.ofLocalMatchHistory27&&!localStorage.ofSeason22&&localStorage.ofConeBest==='3.2'""")
+ assert r("""()=>{
+   show('home');[...centreNav.querySelectorAll('button')].find(b=>b.textContent==='AI Coach').click();
+   const form=centrePanel.querySelector('form');
+   const query=q=>{form.querySelector('input').value=q;form.requestSubmit();return coachFeed.lastElementChild.textContent};
+   return query('Who scored in match 1?').includes('Goal · ')&&query('cards match 1').includes('Yellow card · ');
+ }""")
  assert not errors,errors
  print('Guest wallet, identity, career, training, result isolation and calendar rollover passed')
  b.close()

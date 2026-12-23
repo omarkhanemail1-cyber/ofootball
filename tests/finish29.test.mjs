@@ -62,3 +62,17 @@ test('academy and premium signings follow the existing transfer tiers',async()=>
   assert.deepEqual(result.signings,[player.id]);
  }
 });
+
+import {matchTimeline,reviewMoments} from '../src/systems/coach.mjs';
+test('coach can distinguish matches, cards and goals without holding replay frames',()=>{
+ const events=[{minute:7,type:'yellow',side:'home',name:'Alex',clip:[1]},
+ {minute:21,type:'goal',side:'away',name:'Sam',own:true}];
+ const timeline=matchTimeline({home:'A',away:'B'},events);
+ events.length=0;
+ const games=[{title:'First',timeline},{title:'Next',timeline:[]}];
+ assert.match(reviewMoments('who scored in match 1?',games),/21′ · B · Own goal · Sam/);
+ assert.match(reviewMoments('cards game #1',games),/Yellow card · Alex.*block the passing lane/);
+ assert.match(reviewMoments('show goals',games),/Next · No matching/);
+ assert.equal(reviewMoments('passing',games),null);
+ assert.ok(!JSON.stringify(timeline).includes('clip'));
+});

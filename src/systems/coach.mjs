@@ -38,3 +38,24 @@ export async function localTopic(question,previous,focus,model=globalThis.Langua
   return names.find(n=>n.toLowerCase()===label.trim().toLowerCase())||null;
  }finally{session.destroy()}
 }
+
+// Keep only text for session reviews. Replay frames belong to the match screen.
+export function matchTimeline(result,events){
+ const labels={goal:'Goal',shot:'Shot',play:'Attacking move',yellow:'Yellow card',red:'Red card'};
+ return events.filter(e=>Object.hasOwn(labels,e.type)&&['home','away'].includes(e.side))
+  .map(e=>({type:e.type,side:e.side,line:e.minute+'′ · '+result[e.side]+' · '+(e.own?'Own goal':labels[e.type])+' · '+e.name}));
+}
+export function reviewMoments(question,games){
+ const text=question.toLowerCase();
+ const filter=/cards?|bookings?|sent off/.test(text)?['yellow','red']:
+  /who scored|scorers?|show goals|when did .*score/.test(text)?['goal']:
+  /show shots|who shot/.test(text)?['shot']:
+  /timeline|highlights|play.by.play|what happened/.test(text)?['goal','shot','play','yellow','red']:null;
+ if(!filter)return null;
+ const requested=text.match(/(?:game|match)\s*#?\s*(\d+)/);
+ const game=requested?games[Number(requested[1])-1]:games.at(-1);
+ if(!game)return 'Choose a finished match from Match reviews.';
+ const moments=game.timeline.filter(e=>filter.includes(e.type));
+ return game.title+' · '+(moments.map(e=>e.line).join(' • ')||'No matching events were recorded.')+
+  (moments.some(e=>e.side==='home'&&['red','yellow'].includes(e.type))?' Stay on your feet and block the passing lane before tackling.':'');
+}

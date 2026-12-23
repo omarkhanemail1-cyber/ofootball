@@ -73,6 +73,11 @@ add(career,'h3','Mystery Match · The Big Five');
 add(career,'p','Win a mystery fixture to collect its opponent. Collect all five for the one-time jackpot.');
 const badges=add(career,'div');badges.className='fiveCollection';
 const drawOdds=add(career,'p');
+drawOdds.setAttribute('aria-live','polite');
+const chances=add(career,'details');
+add(chances,'summary','Free draw odds and rewards');
+add(chances,'p','Only the opponent is random. Win to earn exactly one token for that opponent. A draw or loss earns no token. There are no paid packs or extra chances to buy.');
+const oddsList=add(chances,'ul');
 let mystery=null;
 const session=new Set();
 const reward=button(career,'Play mystery fixture',()=>{
@@ -97,6 +102,9 @@ function render(){
   token.className=owned?'collected':'';
  }
  const left=five.length-data.badges.length;
+ oddsList.replaceChildren();
+ for(const team of five)add(oddsList,'li',team+' · '+(data.badges.includes(team)?'0% · collected':'1 in '+left));
+
  drawOdds.textContent=left?'Each remaining opponent has a 1 in '+left+' chance. Win to earn that team’s token. No payment or duplicate tokens.':'All five collected. Your jackpot has been awarded.';
  reward.disabled=canClaimJackpot(data.badges);
 }
@@ -212,7 +220,7 @@ directory.ontoggle=()=>{
  }
 };
 
-window.addEventListener('guest-start',()=>{Object.assign(data,{badges:[],titles:0,sponsor:sponsors[0]});render()});
+window.addEventListener('guest-start',()=>{session.clear();mystery=null;offers.selectedIndex=0;Object.assign(data,{badges:[],titles:0,sponsor:sponsors[0]});render()});
 
 import {calendarEvents,challenges} from '../systems/events.mjs';
 const calendarPanel=panel(1,'Seasonal challenges','eventCards');

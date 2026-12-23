@@ -1,5 +1,5 @@
 import {drills} from './drills.mjs';
-import {compareGames,reportFor,exercises,localTopic} from '../systems/coach.mjs?v=47';
+import {matchTimeline,reviewMoments,compareGames,reportFor,exercises,localTopic} from '../systems/coach.mjs?v=49';
 import {freeKick} from './set-piece.mjs';
 import {practice} from './practice.mjs';
 import {workshop} from './workshop.mjs';
@@ -92,7 +92,7 @@ button($('ofCategoryArea').children[4],'Football studio',()=>workshop({panel,but
 const coachHistory=[],results=[];
 window.addEventListener('guest-start',()=>{coachHistory.length=results.length=0});
 window.addEventListener('of-result',({detail:r})=>{
- results.push(reportFor(r,stats));
+ results.push({...reportFor(r,stats),timeline:matchTimeline(r,ofMatchEvents)});
 });
 function coach(){
  const body=panel('O-Coach');
@@ -106,7 +106,10 @@ function coach(){
  const modelNote=add(body,'small','Local coaching · Type “why” or “next drill” to follow up.');
  const games=add(body,'details');add(games,'summary','Match reviews · '+results.length);
  for(const game of results.slice().reverse()){
-  add(games,'h4',game.title);add(games,'p',game.summary);add(games,'p',game.reason);
+  const number=results.indexOf(game)+1;
+  add(games,'h4','Match '+number+' · '+game.title);
+  if(game.timeline.length)button(games,'Highlights · Match '+number,()=>respond('Highlights match '+number));
+  add(games,'p',game.summary);add(games,'p',game.reason);
   add(games,'p',game.focus+' · '+exercises[game.focus]);
   button(games,'Practice '+game.focus,()=>respond(game.title,game.focus,game));
  }
@@ -119,7 +122,8 @@ function coach(){
   event.preventDefault();
   const text=input.value.trim();
   if(!text)return;
-  if(/^(why|how|next drill|what next|tell me more)\b/i.test(text)){
+  if(reviewMoments(text,results))respond(text);
+  else if(/^(why|how|next drill|what next|tell me more)\b/i.test(text)){
    respond(text,previous);
   }else if(window.LanguageModel){
    input.disabled=true;
@@ -169,7 +173,8 @@ function coach(){
     previous=game.focus;topic='Review my play';
     advice[topic]=game.title+' · '+game.summary+'. '+game.reason+' '+exercises[game.focus];
    }
-   const answer=manager.value+' · '+(manager.selectedIndex?'Let’s experiment! ':'Stay focused! ')+(advice[topic]||'Ask me about shooting, defending, formation, training, games or transfers.');
+   const moments=reviewMoments(q,results);
+   const answer=manager.value+' · '+(manager.selectedIndex?'Let’s experiment! ':'Stay focused! ')+(moments||advice[topic]||'Ask me about shooting, defending, formation, training, games or transfers.');
    coachHistory.push(q,answer);
    if(coachHistory.length>40)coachHistory.splice(0,2);
    add(log,'strong',q);add(log,'p',answer);log.scrollTop=log.scrollHeight;
