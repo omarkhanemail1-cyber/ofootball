@@ -33,7 +33,7 @@ with sync_playwright() as pw:
       heldSprint=true;stamina=100;
       const speeds=Array.from({length:102},()=>sprintSpeed(.05,true));
       heldSprint=false;
-      return speeds.slice(0,60).every(s=>s===18)&&speeds.slice(60,100).every(s=>s===11)&&speeds[100]===18;
+      return speeds.slice(1,50).every((s,i)=>s>speeds[i])&&speeds[59]===24&&speeds.slice(60,100).every(s=>s===11)&&speeds[100]===speeds[0];
     }""")
     run("""window.btn26=t=>[...document.querySelectorAll('button')].find(b=>b.textContent===t).click();
     window.finish26=(h,a)=>{kickoffSide=null;score=[h,a];awardRows[9].goals=h;seconds=matchDuration-1;tick();show('home')};

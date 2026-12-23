@@ -132,14 +132,15 @@ function player(i,x,z,yaw,pose='idle',phase=0,k=0){
  const skin=[0xb86846,0x693b2c,0xdc936b,0x7d462d,0xe8b08c,0x975236][i%6];
  const hair=i%6===4?0x6f4829:0x19151b;
  const run=['run','scissors','cut','flick'].includes(pose),walk=pose==='walk',cheer=pose==='cheer',slide=pose==='slide',dive=pose==='dive',shoot=pose==='shoot';
- const bike=pose==='bike',kneel=pose==='kneel',slip=pose==='slip';
- const rise=1-ease(k/.081)+ease((k-.46)/.37),fall=ease((k-.12)/.42)*(1-ease((k-.58)/.42));
+ const grief=pose==='disbelief',sob=grief?ease((phase/7.6-28.41)/.68):0;
+ const bike=pose==='bike',kneel=pose==='kneel'||grief,slip=pose==='slip';
+ const rise=grief?1-sob:1-ease(k/.081)+ease((k-.46)/.37),fall=ease((k-.12)/.42)*(1-ease((k-.58)/.42));
  const stride=sin(phase),speed=run?1:walk?.45:0;
  const lift=cheer?.29*max(0,sin(phase)):0;
  const ground=bike?.93+.41*sin(PI*clamp(k/.65))-.70*ease((k-.59)/.4):
  kneel?.534+.40*rise:slip?.93-.57*fall:slide?.22:dive?.76+.78*sin(k*PI)-.52*k*k:keeper?.71:.934;
  const hip=ground+lift+speed*.045*(-cos(phase*2));
- const lean=kneel?-.23*(1-rise):slip?.45*fall:slide?-.96:keeper?.3:run?.25:walk?.08:shoot?.22:.015;
+ const lean=grief?sob*(.45+.055*sin(phase*1.8)):kneel?-.23*(1-rise):slip?.45*fall:slide?-.96:keeper?.3:run?.25:walk?.08:shoot?.22:.015;
  root.position.set(x,hip,z);root.rotation.set(dive?(yaw===-PI?1:-1)*k*1.47:slip?.65*fall:0,-yaw,bike?1.55*ease(k/.58):0,'YXZ');
  root.scale.setScalar(.978+.017*(i%4));root.updateMatrix();
  const shadow=shadows[i];shadow.visible=true;shadow.position.set(x,.02,z);shadow.scale.set(2.15,1.19,1);
@@ -202,7 +203,7 @@ function player(i,x,z,yaw,pose='idle',phase=0,k=0){
   if(pose==='disbelief'){
    const f=ease((phase/7.6-28.41)/.66);
    elbow.lerp(shoulder.clone().add(V(.17,.116,s*.197)),f);
-   wrist.lerp(head.clone().add(V(.017,.048,s*.145)),f);
+   wrist.lerp(head.clone().add(V(.175,-.035,s*.083)),f);
   }else if(bike||slip||kneel){
    elbow=shoulder.clone().add(V(.04,-.11,s*.27));
    wrist=elbow.clone().add(V(.09,-.04,s*.24));
@@ -547,7 +548,11 @@ function showcase(t){
  else if(t<24.84)cam([41.87,1.12,3.32],[41.55,.96,0],34,-.025);
  else if(t<26.93)cam([46.6,.86,-2.13],[52.15,1.23,1.32],42);
  else if(t<28.42)cam([46.2,1.64,11.3],[52.86,2.42+1.29*ease(t-27),4.35],45);
- else cam([44.3,1.77,1.45],[41.13,1.32,0],26-.97*(t-28.42));
+ else {
+  const v=t-28.42;
+  player(3,40.4,-1.48,.31,'disbelief',phase-1.63);
+  cam([45.26,1.42,1.19],[40.98,1.04-.29*ease(v),-.58],31-1.6*v);
+ }
 }
 function replay(t){
  rush(t);

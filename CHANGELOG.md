@@ -178,3 +178,7 @@ The extended advertisement reuses the existing match animation and adds a rain s
 Under the Floodlights now blends the driving match score into an F major celebration from 48.75 to 75 seconds. The picture and commentary timings are unchanged.
 
 - Fixed Instagram callback selection and browser access for the Cloudflare and GitHub Pages game hosts.
+
+## Sprint and close control
+
+Holding sprint builds speed for 2.5 seconds. Outfield runners accelerate in pursuit. Skill alternates a step-over with a sole roll and checks for space before the exit touch. Two attackers react to a miss during the goal kick. The 90-second film includes the kneeling reaction and acceleration into the pass.
