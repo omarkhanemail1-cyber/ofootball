@@ -254,3 +254,6 @@ Header switch defaults to autoplay with gesture retry and remembered Off. Chromi
 
 ## Full matchday playlist
 Ten new instrumentals bring the running time to 21:26 across 16 tracks. Chromium verified the playback order by seeking near each ending, including Final Whistle back to First Touch, and checked pause and reload. FFmpeg decoded all tracks and measured loudness for playback gain adjustment.
+
+## Instagram on both game hosts
+Deployed of-instagram v2. Both published origins returned 200 with enabled false. An unrelated origin returned 403. All 40 Node tests passed. The live guest launch test passed on desktop and both phone layouts. Real provider credentials remain outstanding.

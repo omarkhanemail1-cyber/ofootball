@@ -158,3 +158,5 @@ Serve the repository at localhost port 8042 and run `python tools/matchday_check
 The header music switch supersedes Quick access. Run python tools/cinema/matchday_music.py with NumPy and FFmpeg to regenerate song1–5. The playlist order and gesture fallback live in src/ui/broadcast.mjs.
 
 Run python tools/cinema/second_half.py from the repository root with NumPy and FFmpeg for song6 through song15. The playlist array in src/ui/broadcast.mjs controls running order. Recheck loudness if replacing audio.
+
+For Instagram, register both published callback URLs listed in src/online/README.md. Verify both origins after deploying supabase/functions/of-instagram/index.ts. Version 2 retains code-based authentication.
