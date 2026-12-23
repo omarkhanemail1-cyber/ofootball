@@ -7,6 +7,8 @@ with sync_playwright() as w:
  r=p.evaluate
  r("""arrival.remove();document.body.classList.remove('arriving');ofWelcome.hidden=true;
  [...document.querySelectorAll('button')].find(b=>b.textContent==='Switch 3D / classic').click();
+ const radio=new URL(document.querySelector('#sound26 a[href*=youtube]').href);
+ if(!radio.searchParams.get('list')||radio.hostname!=='www.youtube.com')throw Error('playlist link');
  const duration=document.querySelector('select[onchange*="setMatchDuration"]');
  for(const choice of duration.options){
   duration.value=choice.value;duration.onchange();
@@ -31,6 +33,22 @@ with sync_playwright() as w:
   flight={kind:'shot',side:'home',x:ballPos.x,y:50,targetY:50,elapsed:0,duration:.9,power:.7,arc:1.4,awardShooter:9};
   lastFrame=now-40;const x=ballPos.x;gameplayFrame(now);
   if(!(flight.height>0&&ballPos.x>x&&ballPos.x<95))throw Error('flight');
+  flight=null;possession='away';place(4,46,50);place(15,48,50);moveBall(46.2,50);
+  if(matchChallengeFoul(4,15))throw Error('ball first challenge');
+  const savedBefore=[stats.passes,stats.shots,score[0]];
+  disciplineFoul({defender:17,forceRed:true,x:52,y:50});
+  if(players.filter(p=>!p.dismissed).length!==21||[stats.passes,stats.shots,score[0]].some((n,i)=>n!==savedBefore[i]))throw Error('statistics changed');
+  startMatchFreeKick({side:'away',victim:18,x:62,y:48});
+  restartTime=performance.now()-1;restartFrame(performance.now(),.035);
+  if(restartMode||flight?.side!=='away')throw Error('away free kick');
+  resetMatch();kickoffSide=null;paused=false;possession='home';
+  moveBall(99.95,50);players[11].x=100.1;players[11].y=50;
+  flight={kind:'shot',side:'home',x:85,y:50,targetY:50,elapsed:.89,duration:.9,power:.8,arc:0,goalRoll:1,goalChance:0,awardShooter:9};
+  const before=chase;
+  try{
+   chase=()=>{};lastFrame=now-45;gameplayFrame(now);
+   if(awardRows[11].saves||!varReview&&!goalCelebration)throw Error('beyond line');
+  }finally{chase=before}
  }finally{window.requestAnimationFrame=old}
  show('home')""")
  print('Duration, difficulty, stamina and pass/shot trajectories passed')

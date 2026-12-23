@@ -26,7 +26,7 @@ with sync_playwright() as pw:
         const q=cones[0];player.x=q.x;player.y=q.y+45;
       },hit(){const q=cones[0];player.x=q.x;player.y=q.y;held.add('d')},
       aim:()=>[aimX,aimY],path:()=>shot,progress:()=>[checkpoint,elapsed,collisions],open,cones3,canvas,save,launch,phase:()=>phase,layout:()=>cones,
-        obstacle:()=>obstacleType,edit:()=>editing};
+        cam,striker,trainingGoal,obstacle:()=>obstacleType,edit:()=>editing};
       function render3(now){''')
     page.route('**/stadium3d.js*',lambda r:r.fulfill(body=stadium,content_type='text/javascript'))
     page.route('**/day3.js*',lambda r:r.fulfill(body=academy,content_type='text/javascript'))
@@ -105,17 +105,25 @@ with sync_playwright() as pw:
       const arcs=objects.filter(o=>o.geometry.parameters?.innerRadius===9.09&&o.geometry.parameters.outerRadius===9.21);
       if(bars.length!==2||arcs.length!==2)throw Error('goal geometry '+bars.length+' '+arcs.length);
       startMatch();kickoffSide=null;paused=false;const now=performance.now();
+      const observe=[];
+      for(const style of ['home','away']){
+       setKit('away',style);draw(now+3000);
+       observe.push(models[15].shirt.color.getHex());
+      }
+      if(observe[0]===observe[1])throw Error('kit did not change');
       restartMode='keeper';possession='home';draw(now+5000);
       if(camera.position.x>=models[0].x)throw Error('goal kick camera');
       restartMode=null;disciplineFoul({defender:14,forceRed:true,x:60,y:44});
       const at=players[14].dismissalExit.at;
       draw(at+3800);const body=models[14].group,z=body.position.z;
-      draw(at+4900);if(body.position.z>=z||!body.visible)throw Error('walk off');
+      const leg=models[14].legs[0].rotation.x;
+      draw(at+4900);if(body.position.z>=z||!body.visible||models[14].legs[0].rotation.x===leg)throw Error('walk off');
       draw(at+38000);if(body.visible)throw Error('tunnel');
       show('home');return true;
     }""")
     run("academyTest.open('dribble');academyTest.gate();academyTest.step()")
     wait("academyTest.progress()[0]===1 && academyTest.progress()[1]>0")
+    wait("academyTest.cam.position.x<academyTest.striker.position.x && academyTest.trainingGoal.visible && academyTest.trainingGoal.children.length>20")
     run("academyTest.hit();academyTest.step()")
     wait("academyTest.progress()[2]>0")
     run("academyTest.finish();academyTest.step()")
