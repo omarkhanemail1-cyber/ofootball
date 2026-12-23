@@ -159,4 +159,6 @@ The header music switch supersedes Quick access. Run python tools/cinema/matchda
 
 Run python tools/cinema/second_half.py from the repository root with NumPy and FFmpeg for song6 through song15. The playlist array in src/ui/broadcast.mjs controls running order. Recheck loudness if replacing audio.
 
+The active soundtrack is assets/cinema/team0.mp4 through team14.mp4, generated with Sound, faded and normalized with FFmpeg. These are the deployable audio masters. Keep the older song files separate from the current rotation. Header playback and the local file picker remain in broadcast.mjs.
+
 For Instagram, register both published callback URLs listed in src/online/README.md. Verify both origins after deploying supabase/functions/of-instagram/index.ts. Version 2 retains code-based authentication.

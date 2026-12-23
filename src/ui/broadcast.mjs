@@ -166,40 +166,35 @@ function notes(sequence,chant=false){
 const soundtrack=new Audio();
 // Keep file identifiers independent of the running order.
 const playlist=[
- ['song6','First Touch'],
- ['music','Under the Floodlights'],
- ['song7','City Lights'],
- ['song1','Turnstiles'],
- ['song8','Outside the Boot'],
- ['song4','Sun Terrace'],
- ['song9','Palm Lines'],
- ['song2','Blue Hour'],
- ['song10','After Rain'],
- ['song11','Away Days'],
- ['song12','One Two'],
- ['song13','North Stand'],
- ['song14','Breakaway'],
- ['song3','Counterattack'],
- ['song15','Victory Lap'],
- ['song5','Final Whistle']
+ ['team0','Golden Kickoff'],
+ ['team1','On the Move'],
+ ['team2','Coast Road'],
+ ['team3','Laces Tight'],
+ ['team4','South End'],
+ ['team5','Easy Finish'],
+ ['team6','Electric Grass'],
+ ['team7','Open Space'],
+ ['team8','Touchline'],
+ ['team9','In Flight'],
+ ['team10','Cool Head'],
+ ['team11','Comeback'],
+ ['team12','Home Crowd'],
+ ['team13','Extra Time'],
+ ['team14','Lap of Honour']
 ];
 const base=location.hostname==='ofootball-matchday.pages.dev'
  ? 'https://omarkhanemail1-cyber.github.io/ofootball/assets/cinema/' : 'assets/cinema/';
 let index=0,enabled=true,waiting=false,failures=0;
 try{enabled=localStorage.getItem('ofMusic')!=='off'}catch{}
 soundtrack.preload='none';
-let userVolume=.45,localTrack;
-function applyMusicVolume(){
- const id=playlist[index][0];
- const mix=localTrack?.length?1:id==='music' ? .245/.45 : Number(id.slice(4))>=6 ? .9 : 1;
- soundtrack.volume=userVolume*mix;
-}
+let userVolume=.37,localTrack;
+function applyMusicVolume(){soundtrack.volume=userVolume}
 function loadSong(){
- // Match measured loudness to the original five songs (about -16 LUFS).
- const id=playlist[index][0];
+ // The matchday masters are level matched at -17 LUFS.
  applyMusicVolume();
- soundtrack.src=base+id+'.mp4';
+ soundtrack.src=base+playlist[index][0]+'.mp4';
 }
+
 loadSong();
 const toggle=button(document.querySelector('header'),'',()=>{
  setMusic(!enabled||waiting);
@@ -266,7 +261,7 @@ pick.onchange=()=>{
  setMusic(true);
 };
 const volume=add(add(audioPanel,'label','Home music volume '),'input');
-volume.type='range';volume.max=100;volume.value=45;
+volume.type='range';volume.max=100;volume.value=37;
 volume.oninput=()=>{userVolume=+volume.value/100;applyMusicVolume()};
 const mute=button(audioPanel,'Mute music',()=>{
  soundtrack.muted=!soundtrack.muted;
