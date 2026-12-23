@@ -1,16 +1,21 @@
 // This endpoint authenticates via Instagram's single-use authorization code.
 // It has no database access and returns no Meta token or profile fields.
-const origin='https://omarkhanemail1-cyber.github.io'
-const redirect=origin+'/ofootball/'
+const callbacks=new Map([
+ ['https://omarkhanemail1-cyber.github.io','https://omarkhanemail1-cyber.github.io/ofootball/'],
+ ['https://ofootball.pages.dev','https://ofootball.pages.dev/']
+])
 const encode=new TextEncoder()
 const hex=(bytes:ArrayBuffer)=>Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('')
 
 export async function handler(req:Request, env=Deno.env, request=fetch){
- const headers={'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Headers':'content-type,apikey',
+ const origin=req.headers.get('origin')||''
+ const redirect=callbacks.get(origin)
+ if(!redirect)return Response.json({},{status:403,headers:{'Cache-Control':'no-store'}})
+ const headers={'Vary':'Origin','Access-Control-Allow-Origin':origin,'Access-Control-Allow-Headers':'content-type,apikey',
   'Access-Control-Allow-Methods':'POST,OPTIONS','Cache-Control':'no-store'}
  const reply=(body:object,status=200)=>Response.json(body,{headers,status})
  if(req.method==='OPTIONS')return new Response(null,{headers})
- if(req.method!=='POST'||req.headers.get('origin')!==origin)return reply({},403)
+ if(req.method!=='POST')return reply({},403)
  const id=env.get('INSTAGRAM_APP_ID'),secret=env.get('INSTAGRAM_APP_SECRET')
  if(!id||!secret)return reply({enabled:false})
  try{
