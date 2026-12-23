@@ -19,6 +19,11 @@ with sync_playwright() as p:
   elif 79<=t<84:kind,at='cup',t-79
   elif 74<=t<79:kind,at='replay',25.75+(t-74)*.45
   else:kind,at='ad',t if t<10 else t-40 if t<74 else t-50
+  # Compress the end of each dash while keeping the tackle and pass on cue.
+  for a,b in [(50,54.7),(54.7,58)]:
+   if a<=t<b:
+    q=(t-a)/(b-a)
+    at-=.45*(b-a)*q*(1-q)
   data=page.evaluate('([kind,t])=>window.take(kind,t)',[kind,at])
   target.write_bytes(base64.b64decode(data))
   if i%48==0:print(i,round(time.monotonic()-start,1),flush=True)

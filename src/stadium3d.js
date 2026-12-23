@@ -322,6 +322,23 @@ if(m.kickAt!=null&&now-m.kickAt<480&&!throwing){
  m.arms[0].rotation.x=-.45*swing;m.arms[1].rotation.x=.45*swing;
  m.arms[0].rotation.z=.35;m.arms[1].rotation.z=-.35;
 }
+if(restartMode==="keeper"&&p.missAt!=null){
+ const age=now-p.missAt;
+ if(age>=0&&age<1500){
+  const q=Math.min(1,age/410,(1500-age)/320);
+  const drop=q*q*(3-2*q);
+  m.group.position.y-=.45*m.group.scale.y*drop;
+  m.group.rotation.x+=drop*(.23+.045*Math.sin(age*.022));
+  for(let j=0;j<2;j++){
+   const arm=m.arms[j],leg=m.legs[j];
+   arm.rotation.x+=(-1.24-arm.rotation.x)*drop;
+   arm.rotation.z+=((j?1:-1)*.36-arm.rotation.z)*drop;
+   arm.userData.elbow.rotation.x+=(-1.94-arm.userData.elbow.rotation.x)*drop;
+   leg.rotation.x*=1-drop;
+   leg.userData.knee.rotation.x+=(1.59-leg.userData.knee.rotation.x)*drop;
+  }
+ }
+}
 const diving=(i===0||i===11)&&flight?.kind==="shot"&&flight.keeperDive&&flight.side===(i===0?"away":"home");
 const dive=diving?Math.sin(Math.min(1,(flight.elapsed-(flight.diveStart||0))/.23)*Math.PI/2):0;
 m.group.rotation.z=0;
@@ -331,14 +348,26 @@ if(diving){
  m.group.position.y+=dive*.38;
  m.arms[0].rotation.x=m.arms[1].rotation.x=-2.45*dive;
 }
-if(p.feintAt&&now-p.feintAt<470){
- const beat=(now-p.feintAt)/470;
- m.group.rotation.y+=p.feintDirection*Math.sin(2*Math.PI*beat)*.95;
- m.group.rotation.z=.34*Math.sin(2*Math.PI*beat);
- m.group.position.y+=.12*Math.sin(Math.PI*beat);
+for(const leg of m.legs)leg.rotation.z=0;
+if(p.skill&&!flight&&i===activePlayer){
+ const {start,duration,side,roll,yaw}=p.skill;
+ const t=Math.min(1,Math.max(0,(now-start)/duration));
+ const sweep=Math.min(1,t/.64),lift=Math.sin(Math.PI*sweep);
+ const cut=Math.sin(Math.PI*Math.max(0,(t-.45)/.55));
+ const foot=side>0?0:1,step=m.legs[foot],plant=m.legs[1-foot];
+ m.group.rotation.y=yaw+side*(.48*lift-.32*cut);
+ m.group.rotation.z=side*(.2*lift-.18*cut);
+ m.group.position.y-=.085*lift;
+ plant.rotation.x=-.13*lift+.45*cut;
+ plant.userData.knee.rotation.x=.14+.38*lift;
+ step.rotation.x=-(roll?.76:1.06)*lift+.54*cut;
+ step.rotation.z=side*(roll?.47*lift:-.54*Math.sin(2*Math.PI*sweep));
+ step.userData.knee.rotation.x=.13+(roll?.25:.59)*lift;
+ m.arms[foot].rotation.z+=side*.62*lift;
+ m.arms[1-foot].rotation.x=-.73*cut;
 }
 if(p.challengeAt&&now-p.challengeAt<330)m.group.rotation.z=.42*Math.sin(Math.PI*(now-p.challengeAt)/330);
-if(b4Reaction&&now-b4Reaction.at<1100){const t=(now-b4Reaction.at)/1100,e=Math.sin(Math.PI*t);if(i===b4Reaction.i){m.arms[0].rotation.x=m.arms[1].rotation.x=b4Reaction.outcome==='GOAL'?-2.6*e:-1.9*e;m.group.position.y+=b4Reaction.outcome==='GOAL'?.3*Math.abs(Math.sin(t*3*Math.PI)):0;}if(i===(b4Reaction.side==='home'?11:0)&&b4Reaction.outcome==='SAVE'){m.group.rotation.z=Math.sign(b4Reaction.target-50||1)*1.1*(1-t);m.group.position.y+=.3*e;m.arms[0].rotation.x=m.arms[1].rotation.x=-1.5*(1-t);}}const cel=typeof goalCelebration!=='undefined'?goalCelebration:null;
+if(b4Reaction&&now-b4Reaction.at<1100){const t=(now-b4Reaction.at)/1100,e=Math.sin(Math.PI*t);if(i===b4Reaction.i&&!(restartMode==="keeper"&&now-p.missAt<1500)){m.arms[0].rotation.x=m.arms[1].rotation.x=b4Reaction.outcome==='GOAL'?-2.6*e:-1.9*e;m.group.position.y+=b4Reaction.outcome==='GOAL'?.3*Math.abs(Math.sin(t*3*Math.PI)):0;}if(i===(b4Reaction.side==='home'?11:0)&&b4Reaction.outcome==='SAVE'){m.group.rotation.z=Math.sign(b4Reaction.target-50||1)*1.1*(1-t);m.group.position.y+=.3*e;m.arms[0].rotation.x=m.arms[1].rotation.x=-1.5*(1-t);}}const cel=typeof goalCelebration!=='undefined'?goalCelebration:null;
 if(cel&&now-cel.at<3800&&cel.i>=0&&cel.i<22){
  const elapsed=(now-cel.at)/1000;
  const envelope=Math.min(1,elapsed/.35,(3.8-elapsed)/.45);
