@@ -9,6 +9,7 @@ with sync_playwright() as pw:
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.goto(argv[1] if len(argv)>1 else 'http://localhost:8081')
+    page.evaluate("document.getElementById('arrival')?.remove();document.body.classList.remove('arriving')")
     run=page.evaluate
     page.wait_for_function('window.playDirectory && window.street')
     run("ofWelcome.style.display='none';show('home')")

@@ -102,3 +102,8 @@ body.of-dark-home #home .of-category-grid button{background:#12263a!important;co
 @keyframes revealPrize{0%,100%{opacity:0;transform:scale(.4)}45%,65%{opacity:1;transform:rotate(12deg)}}
 @keyframes openChest{from{opacity:0;transform:translateY(20px) scale(.5)}to{opacity:1;filter:drop-shadow(0 0 25px gold)}}
 @media(prefers-reduced-motion:reduce){.eventGrid article,.tokenStage>*{animation:none!important}.tokenStage>*:not(:last-child){display:none}}
+
+.fiveCollection{display:flex;gap:8px;flex-wrap:wrap}
+.fiveCollection span{padding:8px 12px;border-radius:20px;background:#132939;color:#ced6e5}
+.fiveCollection .collected{background:#ffda70;color:#211b0a}
+.marketKit{background:linear-gradient(90deg,transparent 45%,#ffffff66 45% 55%,transparent 55%),var(--shirt);margin:auto;clip-path:polygon(30% 0,43% 10%,57% 10%,70% 0,100% 22%,85% 44%,75% 38%,75% 100%,25% 100%,25% 38%,15% 44%,0 22%);width:68px;height:60px;font-size:16px;line-height:66px;color:#061d32}

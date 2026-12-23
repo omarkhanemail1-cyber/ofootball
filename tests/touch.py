@@ -10,6 +10,7 @@ with sync_playwright() as pw:
         errors=[]
         page.on('pageerror',lambda e:errors.append(str(e)))
         page.goto('http://localhost:8081')
+        page.evaluate("document.getElementById('arrival')?.remove();document.body.classList.remove('arriving')")
         page.evaluate("ofWelcome.style.display='none';show('home')")
         page.get_by_text('Switch 3D / classic',exact=True).evaluate('b=>b.click()')
         if width<height:

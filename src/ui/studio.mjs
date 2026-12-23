@@ -228,6 +228,9 @@ export function classicHub({section,button,add,read,save,names}){
       });
       pick.setAttribute('aria-pressed',player.value===p.id);
       add(pick,'strong',p.rating+'  ·  '+p.position);
+      const shirt=add(pick,'span',p.name.split(' ').map(s=>s[0]).join(''));
+      shirt.className='marketKit';shirt.setAttribute('aria-hidden','true');
+      shirt.style.setProperty('--shirt',({GK:'#88e7a2',DF:'#92d8ff',MF:'#ffcf65',FW:'#ffad9b'})[p.position]);
       add(pick,'b',p.name);
       add(pick,'small',owned(p.id)?'In squad':cost(p).toLocaleString()+' O-Coins');
       const select=button(tile,basket.has(p.id)?'✓ Selected':'+ Order',()=>{

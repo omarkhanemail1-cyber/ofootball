@@ -71,7 +71,8 @@ notice.onchange=()=>{data.notices=notice.checked;persist()};
 const contract=add(career,'p');
 add(career,'h3','Mystery Match · The Big Five');
 add(career,'p','Win a mystery fixture to collect its opponent. Collect all five for the one-time jackpot.');
-const badges=add(career,'p');
+const badges=add(career,'div');badges.className='fiveCollection';
+const drawOdds=add(career,'p');
 let mystery=null;
 const session=new Set();
 const reward=button(career,'Play mystery fixture',()=>{
@@ -89,7 +90,14 @@ function render(){
  achievements.textContent='Career · '+(earned.join(' / ')||'Play your first match')+'   |   Session · '+([...session].join(' / ')||'No awards yet');
  const goal=[null,['goals',10],['wins',5],['cleanSheets',3]][offers.selectedIndex];
  contract.textContent=goal?data.sponsor+' · '+goal[0]+' '+r[goal[0]]+'/'+goal[1]+(r[goal[0]]>=goal[1]?' · Sponsor trophy earned':''):'Select a sponsor for a career target.';
- badges.textContent=five.map(c=>data.badges.includes(c)?'✓ '+c:'?').join('  ·  ');
+ badges.replaceChildren();
+ for(const team of five){
+  const owned=data.badges.includes(team);
+  const token=add(badges,'span',(owned?'✓ ':'○ ')+team);
+  token.className=owned?'collected':'';
+ }
+ const left=five.length-data.badges.length;
+ drawOdds.textContent=left?'Each remaining opponent has a 1 in '+left+' chance. Win to earn that team’s token. No payment or duplicate tokens.':'All five collected. Your jackpot has been awarded.';
  reward.disabled=canClaimJackpot(data.badges);
 }
 window.addEventListener('of-wallet',render);
@@ -239,13 +247,14 @@ function jackpotFilm(){
  const stage=add(dialog,'div');stage.className='tokenStage';
  five.forEach((team,i)=>{
   const badge=add(stage,'span',team.split(' ').map(word=>word[0]).join(''));
-  badge.title=team;
+  badge.title=team;badge.textContent=['BAR','RMA','BAY','MCI','ARS'][i];
   const angle=i*2*Math.PI/5-Math.PI/2;
   badge.style.setProperty('--x',Math.cos(angle)*98+'px');
   badge.style.setProperty('--y',Math.sin(angle)*98+'px');
  });
  for(const symbol of ['💎','🔑','🎁']){
   const icon=add(stage,'b',symbol);icon.setAttribute('aria-hidden','true');
+  if(symbol==='🎁')icon.innerHTML='<svg width="120" height="96" viewBox="0 0 120 96"><path fill="#9a4727" stroke="#ffc954" stroke-width="6" d="M8 42V29Q8 8 29 8H91Q112 8 112 29V42ZM8 48H112V87H8Z"/><path stroke="#edaa2b" stroke-width="9" d="M26 9V86M94 9V86"/><rect x="49" y="35" width="22" height="25" rx="5" fill="#ffe288"/><path stroke="#64251c" stroke-width="5" d="M60 41V54"/></svg>';
  }
  add(dialog,'h2','Big Five complete');
  add(dialog,'p',JACKPOT.coins.toLocaleString()+' O-Coins · '+JACKPOT.tokens.toLocaleString()+' O-Tokens · '+JACKPOT.gems.toLocaleString()+' gems');

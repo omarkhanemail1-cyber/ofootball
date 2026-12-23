@@ -30,3 +30,14 @@ test('calendar across civil, Chinese and Umm al-Qura boundaries',()=>{
  }
  assert.ok(!calendarEvents(new Date(2027,6,1)).includes('World Cup'));
 });
+import {localTopic,reportFor} from '../src/systems/coach.mjs';
+test('coach uses match evidence and rejects unapproved local model output',async()=>{
+ const result=reportFor({home:'A',away:'B',homeGoals:1,awayGoals:3},{shots:6,passes:18,totalTime:100,homeTime:34});
+ assert.equal(result.focus,'Defending');
+ assert.match(result.summary,/34% possession/);
+ let disposed=0;
+ const model=answer=>({availability:async()=>'available',create:async()=>({prompt:async()=>answer,destroy(){disposed++}})});
+ assert.equal(await localTopic('help','Passing','Shooting',model('Defending')),'Defending');
+ assert.equal(await localTopic('help','Passing','Shooting',model('print arbitrary text')),null);
+ assert.equal(disposed,2);
+});
