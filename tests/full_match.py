@@ -10,7 +10,7 @@ with sync_playwright() as pw:
     page.on('pageerror',lambda e: errors.append(e.stack))
     page.goto('http://localhost:8081')
     page.get_by_text('Switch 3D / classic',exact=True).evaluate('b=>b.click()')
-    page.evaluate("ofWelcome.style.display='none';matchDuration=180;startMatch()")
+    page.evaluate("arrival.remove();document.body.classList.remove('arriving');ofWelcome.style.display='none';matchDuration=180;startMatch()")
     deadline=time.monotonic()+360
     half=False
     while time.monotonic()<deadline:

@@ -809,8 +809,8 @@ const finalScoreOverlay=document.createElement("div");finalScoreOverlay.hidden=t
 finalScoreCard.style.maxHeight="90dvh";
 finalScoreCard.style.overflowY="auto";
 document.getElementById("match").append(finalScoreOverlay);
-const finalScoreTick=tick;tick=function(){finalScoreTick();if(seconds<matchDuration||!finalScoreOverlay.hidden||training)return;finalScoreCard.replaceChildren();for(const [tag,value,size] of [["div","OSN · O-FOOTBALL SPORTS NETWORK","18px"],["h2","GAME OVER · FULL TIME","28px"],["p",homeClub+"  vs  "+awayClub,"20px"],["div",score[0]+" – "+score[1],"64px"],["p",score[0]>score[1]?"YOU WIN":score[0]<score[1]?"DEFEAT":"DRAW","24px"]]){const e=document.createElement(tag);e.textContent=value;e.style.cssText="font-weight:800;font-size:"+size+";margin:12px 0";finalScoreCard.append(e);}ofRenderMatchReport(finalScoreCard);ofAddHighlights(finalScoreCard);const close=document.createElement("button");close.textContent="Continue to match summary";close.onclick=()=>{finalScoreOverlay.hidden=true;finalScoreOverlay.style.display="none";};finalScoreCard.append(close);finalScoreOverlay.hidden=false;finalScoreOverlay.style.display="flex";};
-const finalScoreReset=resetMatch;resetMatch=function(){finalScoreOverlay.hidden=true;finalScoreOverlay.style.display="none";return finalScoreReset();};
+let finalDismissed=false;const finalScoreTick=tick;tick=function(){finalScoreTick();if(finalDismissed||seconds<matchDuration||!finalScoreOverlay.hidden||training)return;finalScoreCard.replaceChildren();for(const [tag,value,size] of [["div","OSN · O-FOOTBALL SPORTS NETWORK","18px"],["h2","GAME OVER · FULL TIME","28px"],["p",homeClub+"  vs  "+awayClub,"20px"],["div",score[0]+" – "+score[1],"64px"],["p",score[0]>score[1]?"YOU WIN":score[0]<score[1]?"DEFEAT":"DRAW","24px"]]){const e=document.createElement(tag);e.textContent=value;e.style.cssText="font-weight:800;font-size:"+size+";margin:12px 0";finalScoreCard.append(e);}ofRenderMatchReport(finalScoreCard);ofAddHighlights(finalScoreCard);const close=document.createElement("button");close.textContent="Continue to match summary";close.onclick=()=>{finalDismissed=true;finalScoreOverlay.hidden=true;finalScoreOverlay.style.display="none";};finalScoreCard.append(close);finalScoreOverlay.hidden=false;finalScoreOverlay.style.display="flex";};
+const finalScoreReset=resetMatch;resetMatch=function(){finalDismissed=false;finalScoreOverlay.hidden=true;finalScoreOverlay.style.display="none";return finalScoreReset();};
 
 /* Batch Two: set-piece spacing and goalkeeper distribution controls. */
 const batchTwoRestart=restartFrame;
@@ -883,6 +883,10 @@ function finishLineGoal(side,i,reviewed=false){
  score[side==='home'?0:1]++;
  if(!own&&awardRows[i]){
   awardRows[i].goals++;
+  const assister=awardLastPass?.to===i&&awardLastPass.side===side&&awardLastPass.from!==i?awardLastPass.from:null;
+  window.dispatchEvent(new CustomEvent('confirmed-goal',{detail:{
+   side,scorer:bigIdentity(i).name,assist:assister===null?null:bigIdentity(assister).name
+  }}));
   if(awardLastPass?.to===i && awardLastPass.side===side && awardLastPass.from!==i)
    awardRows[awardLastPass.from].assists++;
  }

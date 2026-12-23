@@ -61,6 +61,9 @@ export function practice({container,dialog,button,add,complete,save,read}){
   ctx.fillStyle='#116342';ctx.fillRect(0,0,960,390);
   for(let i=0;i<960;i+=160){ctx.fillStyle='#ffffff0c';ctx.fillRect(i,0,80,390)}
   ctx.strokeStyle='#d4ffe099';ctx.lineWidth=3;ctx.strokeRect(15,15,930,360);
+  ctx.strokeStyle="#ecfff6bb";ctx.lineWidth=1;ctx.strokeRect(900,122,44,146);
+  for(let i=0;i<5;i++)ctx.strokeRect(900+i*9,122,1,146);
+  for(let i=0;i<14;i++)ctx.strokeRect(900,122+i*11,44,1);
   const [x,y]=player;
   if(!finished){
    const [tx,ty]=gates[index];

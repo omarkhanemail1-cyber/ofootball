@@ -223,7 +223,7 @@ new MutationObserver(()=>{buttons.forEach(x=>{x.b.hidden=possession!=='home'&&x.
 <script>
 function savePreparedClub(){
  window.ofPreparedClub=true;
- try{localStorage.setItem('ofSelectedSide',JSON.stringify([league,homeClub,awayClub]))}catch{}
+ if(!window.ofGuest)try{localStorage.setItem('ofSelectedSide',JSON.stringify([league,homeClub,awayClub]))}catch{}
  window.dispatchEvent(new Event('of-club-picked'));
 }
 function openPreparedKickoff(){if(!window.ofPreparedClub){show('leagues');return;}const opponents=(LEAGUES[league]||[]).filter(n=>n!==homeClub);if(opponents.length&&!opponents.includes(awayClub))awayClub=opponents[Math.floor(Math.random()*opponents.length)];document.getElementById('preparedFixture').textContent=homeClub+' vs '+awayClub;document.getElementById('preparedLeague').textContent=league;for(const side of ['Home','Away']){const club=side==='Home'?homeClub:awayClub;const kit=kits[side.toLowerCase()];document.getElementById('prepared'+side+'Name').textContent=club;document.getElementById('prepared'+side+'Kit').style.background=kitPattern(club,kit,palette(club,kit));}show('preparedKickoff');}

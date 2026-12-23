@@ -19,7 +19,7 @@ with sync_playwright() as pw:
     }""")
     p.goto(sys.argv[1] if len(sys.argv)>1 else 'http://localhost:8081/')
     r=p.evaluate
-    p.click('#localPlay')
+    p.locator('.arrivalBrand').click()
     p.get_by_text('Switch 3D / classic',exact=True).first.evaluate('b=>b.click()')
     r("arrival.remove();document.body.classList.remove('arriving');ofSkip.click();show('preparedKickoff');gameSettings.click()")
     p.locator('.gamePref select').first.select_option('snow')

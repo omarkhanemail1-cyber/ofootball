@@ -98,6 +98,22 @@ with sync_playwright() as pw:
       const ran=fans[0].g.visible&&fans[0].g.position.z!==z;
       show('home');return visible&&ran;
     }""")
+    assert run("""()=>{
+      const {scene,models,camera,draw}=inspectGame;
+      const objects=[];scene.traverse(o=>{if(o.geometry)objects.push(o)});
+      const bars=objects.filter(o=>o.geometry.parameters?.depth===7.32&&o.position.y===2.44&&Math.abs(o.position.x)===52.5);
+      const arcs=objects.filter(o=>o.geometry.parameters?.innerRadius===9.09&&o.geometry.parameters.outerRadius===9.21);
+      if(bars.length!==2||arcs.length!==2)throw Error('goal geometry '+bars.length+' '+arcs.length);
+      startMatch();kickoffSide=null;paused=false;const now=performance.now();
+      restartMode='keeper';possession='home';draw(now+5000);
+      if(camera.position.x>=models[0].x)throw Error('goal kick camera');
+      restartMode=null;disciplineFoul({defender:14,forceRed:true,x:60,y:44});
+      const at=players[14].dismissalExit.at;
+      draw(at+3800);const body=models[14].group,z=body.position.z;
+      draw(at+4900);if(body.position.z>=z||!body.visible)throw Error('walk off');
+      draw(at+38000);if(body.visible)throw Error('tunnel');
+      show('home');return true;
+    }""")
     run("academyTest.open('dribble');academyTest.gate();academyTest.step()")
     wait("academyTest.progress()[0]===1 && academyTest.progress()[1]>0")
     run("academyTest.hit();academyTest.step()")

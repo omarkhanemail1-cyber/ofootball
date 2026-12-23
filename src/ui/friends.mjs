@@ -1,4 +1,4 @@
-import {clubPanel} from './club-live.mjs';
+import {clubPanel} from './club-live.mjs?v=43';
 const slots=['ofPersonalRecordsV1','ofCareer21','ofMyClub','ofSeason22'];
 export function snapshot(store){
  const data={version:1};

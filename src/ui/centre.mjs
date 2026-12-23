@@ -1,3 +1,5 @@
+import {drills} from './drills.mjs';
+import {reportFor,exercises,localTopic} from '../systems/coach.mjs';
 import {freeKick} from './set-piece.mjs';
 import {practice} from './practice.mjs';
 import {workshop} from './workshop.mjs';
@@ -11,8 +13,9 @@ function add(parent,tag,text=''){
 function button(parent,text,fn){
  const b=add(parent,'button',text);b.type='button';b.onclick=fn;return b;
 }
-function read(key){try{return localStorage.getItem(key)}catch{return null}}
-function save(key,value){try{localStorage.setItem(key,value)}catch{}}
+const guestMemory=new Map();
+function read(key){if(window.ofGuest&&!key.startsWith('volume.'))return guestMemory.get(key)??null;try{return localStorage.getItem(key)}catch{return null}}
+function save(key,value){if(window.ofGuest&&!key.startsWith('volume.')){guestMemory.set(key,value);return}try{localStorage.setItem(key,value)}catch{}}
 const dialog=add(document.body,'dialog');dialog.id='centrePanel';
 dialog.setAttribute('aria-labelledby','centreTitle');
 function panel(name){
@@ -56,6 +59,7 @@ function launch(){
 }
 function train(continueTo=launch){
  const container=panel('First touch');
+ button(container,'Practice drills',()=>drills({box:panel('Practice drills'),button,add,dialog}));
  button(container,'Free kicks',()=>freeKick({box:panel('Free kick training'),button,add}));
  practice({container,dialog,button,add,complete:()=>{
    save('ofDribbleComplete','1');dialog.close();continueTo();
@@ -88,8 +92,7 @@ button($('ofCategoryArea').children[4],'Football studio',()=>workshop({panel,but
 const coachHistory=[],results=[];
 window.addEventListener('guest-start',()=>{coachHistory.length=results.length=0});
 window.addEventListener('of-result',({detail:r})=>{
- results.push(r.home+' '+r.homeGoals+'–'+r.awayGoals+' '+r.away);
- if(results.length>30)results.shift();
+ results.push(reportFor(r,stats));
 });
 function coach(){
  const body=panel('O-Coach');
@@ -99,6 +102,14 @@ function coach(){
  const manager=add(body,'select');
  manager.setAttribute('aria-label','Fictional coach');
  for(const name of ['Mark Ferguson','Mia Cruz'])manager.add(new Option(name));
+ let previous=results.at(-1)?.focus||'Passing';
+ const modelNote=add(body,'small','Local coaching · Type “why” or “next drill” to follow up.');
+ const games=add(body,'details');add(games,'summary','Match reviews · '+results.length);
+ for(const game of results.slice().reverse()){
+  add(games,'h4',game.title);add(games,'p',game.summary);
+  add(games,'p',game.focus+' · '+exercises[game.focus]);
+  button(games,'Practice '+game.focus,()=>respond(game.focus));
+ }
  const form=add(body,'form'),input=add(form,'input');
  input.placeholder='Ask about tactics, a game or a transfer';
  input.maxLength=150;input.required=true;
@@ -106,11 +117,22 @@ function coach(){
  add(form,'button','Ask');
  form.onsubmit=event=>{
   event.preventDefault();
-  if(input.value.trim())respond(input.value.trim());
+  const text=input.value.trim();
+  if(!text)return;
+  if(/^(why|how|next drill|what next|tell me more)\b/i.test(text)){
+   respond(text,previous);
+  }else if(window.LanguageModel){
+   input.disabled=true;
+   localTopic(text,previous,results.at(-1)?.focus||'Passing').catch(()=>null).then(topic=>{
+    if(!body.isConnected||!dialog.open)return;
+    if(topic)modelNote.textContent='On-device AI selected a football drill. Try “why” or “next drill”.';
+    respond(text,topic);
+   }).finally(()=>{input.disabled=false});
+  }else respond(text);
   input.value='';
  };
  for(const line of coachHistory)add(log,'p',line);
- const respond=q=>{
+ const respond=(q,suggestion)=>{
    const share=stats.totalTime?Math.round(100*stats.homeTime/stats.totalTime):0;
    const record=day16Records;
    const best=read('ofConeBest');
@@ -126,15 +148,19 @@ function coach(){
     [/formation|shape/i,'Formation'],[/squad|lineup|team/i,'Squad'],
     [/game|history|result/i,'Games'],[/buy|sell|transfer|coin|market/i,'Transfers'],
     [/defen|tackl/i,'Defending'],[/shot|shoot|goal/i,'Shooting'],
-    [/dribbl|train|practice/i,'Dribbling'],[/review|pass/i,'Review my play']
-   ].find(([pattern])=>pattern.test(q))?.[1];
+    [/dribbl|train|practice/i,'Dribbling'],[/pass/i,'Passing'],[/review|improve/i,'Review my play']
+   ].find(([pattern])=>pattern.test(q))?.[1]||suggestion;
+   advice.Passing=exercises.Passing;
+   if(Object.hasOwn(exercises,topic))previous=topic;
    advice.Formation=manager.selectedIndex?'Try 4-3-3. Keep both wingers wide to stretch their back line.':'Try 4-4-2. Keep two compact lines and press together.';
    advice.Squad=record.signings.length+' legends signed. Build a spine with a keeper, a central defender, a midfielder and a forward.';
-   advice.Games=results.slice().reverse().join(' • ')||'Finish a match this session and we’ll review it together.';
+   advice.Games=results.slice(-5).reverse().map(g=>g.title+' · '+g.summary+' · '+g.focus).join(' • ')||'Finish a match this session and we’ll review it together.';
    if(topic==='Transfers'){
     const option=$('legendMarket')?.querySelector('select[aria-label="Legend to sign"]')?.selectedOptions[0];
     if(option)advice.Transfers+=' Selected player: '+option.textContent+'. Check the price against your balance, then confirm only if the player fits your squad.';
    }
+   if(suggestion&&Object.hasOwn(exercises,suggestion)&&suggestion===topic)
+    advice[topic]=(results.at(-1)?.summary||'For your next game')+'. '+exercises[topic];
    const answer=manager.value+' · '+(manager.selectedIndex?'Let’s experiment! ':'Stay focused! ')+(advice[topic]||'Ask me about shooting, defending, formation, training, games or transfers.');
    coachHistory.push(q,answer);
    if(coachHistory.length>40)coachHistory.splice(0,2);

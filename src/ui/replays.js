@@ -14,12 +14,15 @@ function ofAddHighlights(parent,events=ofMatchEvents){
    <button>Pause</button> <button>Next highlight</button> <button>Back to match report</button>`;
   (document.fullscreenElement||document.body).append(panel);
   panel.showModal();
+  const priorPause=paused,startedAt=seconds;
+  const live=document.getElementById('match').classList.contains('active')&&seconds<matchDuration;
+  if(live)paused=true;
   const label=panel.querySelector('h3'),canvas=panel.querySelector('canvas'),ctx=canvas.getContext('2d');
   const [start,end]=panel.querySelectorAll('input'),duration=panel.querySelector('output');
   const select=panel.querySelector('select'),[toggle,next,close]=panel.querySelectorAll('button');
   let timer,index=0,frame=0;
   const stop=()=>{clearInterval(timer);timer=null;toggle.textContent='Play';};
-  panel.onclose=()=>{stop();panel.remove();};
+  panel.onclose=()=>{stop();panel.remove();if(live&&seconds===startedAt&&document.getElementById('match').classList.contains('active'))paused=priorPause};
   close.onclick=()=>panel.close();
   if(!clips.length){
    label.textContent='No recorded highlights this match';

@@ -78,7 +78,7 @@ export async function accountPanel({section,add,button}){
     }
   }catch{
     try{
-      const {cloudAccount}=await import('./cloud-account.mjs?v=40');
+      const {cloudAccount}=await import('./cloud-account.mjs?v=43');
       await cloudAccount({panel,status,add,button});
     }catch{
       const note=panel.querySelector('#ofCloudLogin p')||info;

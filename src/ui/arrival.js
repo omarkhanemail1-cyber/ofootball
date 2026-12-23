@@ -31,7 +31,10 @@
  }
  $('nameBack').onclick=()=>window.ofGuest?location.reload():step('accountStep');
  $('localPlay').onclick=()=>{
+  watch.disconnect();
   window.ofGuest=true;
+  const cloud=$('ofCloudLogin');
+  if(cloud)cloud.hidden=true;
   window.dispatchEvent(new Event('guest-start'));
   saved='';username.value='';profile();
  };

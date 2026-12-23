@@ -1,4 +1,4 @@
-import {privatePlay} from './friends.mjs?v=27';
+import {privatePlay} from './friends.mjs?v=43';
 import {GoTrueClient} from '../../assets/vendor/auth.mjs';
 
 const base='https://aargjpbariyrboeqalrm.supabase.co';
@@ -48,6 +48,7 @@ export async function cloudAccount({panel,status,add,button}){
  }
 
  function signed(name,ig=false,session){
+  if(window.ofGuest)return;
   if(session?.user?.id){
    box.introAccount={
     id:session.user.id,

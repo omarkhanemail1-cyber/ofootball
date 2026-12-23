@@ -21,7 +21,7 @@ with sync_playwright() as pw:
     f.selectedIndex=1;f.onchange();return before!==board.innerHTML&&localStorage.ofManager===m.value&&!!find('Club of the day').querySelector('p').textContent}""")
     for w,h in [(390,844),(1024,768)]:
         p.set_viewport_size({'width':w,'height':h})
-        r("hit('AI Coach');hit('Shooting',centrePanel)")
+        r("hit('AI Coach');hit('⚽ Shooting',centrePanel)")
         assert r("centrePanel.open&&centrePanel.scrollWidth<=centrePanel.clientWidth+1&&centrePanel.getBoundingClientRect().bottom<=innerHeight")
         r('centrePanel.close()')
     def mode(name):
