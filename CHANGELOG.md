@@ -193,3 +193,7 @@ Fixed guest standings and byes. Added academy cards, coaching comparisons and fu
 ## Session coach and free draw follow-up
 
 Added numbered match highlights, scorer and card questions, guest career resets and per-opponent Big Five odds. All 54 Node checks and browser checks for guest coaching and all five draws passed. See the release review for scope. The checklist remains at 562 of 596.
+
+## Friends and coach calls
+
+Added Friends · UCL, consent-based in-match chat, a local voice call and coach sale quotes. Guests get a warning before returning to sign-in.

@@ -8,3 +8,7 @@ Day 22 — In My Profile use Sign in and privacy with a Supabase account. Check 
 ## Dec 23, 2026 · Day 30 review
 
 See docs/RELEASE_REVIEW.md for private duel recovery. A checkout excludes live records. Test migrations using node tests/db22/check.mjs after running npm ci --ignore-scripts in tests/db22.
+
+## Friends and coach calls
+
+Restore 20261223000000_friend_phrases.sql after the friendship migrations on a fresh project. The connected project already includes it. See docs/RELEASE_REVIEW.md for disabling the chat endpoint.

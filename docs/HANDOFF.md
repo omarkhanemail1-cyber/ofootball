@@ -174,3 +174,7 @@ Use REMAINING.md for current counts. Retest tournaments with tests/leagues31.py 
 ## Session coach and free draw follow-up
 
 Added numbered match highlights, scorer and card questions, guest career resets and per-opponent Big Five odds. All 54 Node checks and browser checks for guest coaching and all five draws passed. See the release review for scope. The checklist remains at 562 of 596.
+
+## Friends and coach calls
+
+See RELEASE_REVIEW.md for Friends · UCL and O-Coach. The phrase migration is already applied. Verify physical audio and two live signed-in devices before release.

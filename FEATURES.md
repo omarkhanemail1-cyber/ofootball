@@ -48,3 +48,7 @@ Friend duels use private invitations and AI support. Coach questions are process
 ## Competition and coaching follow-up
 
 The 11 signings fill a 4-3-3. Three fictional academy players use the existing lower tiers. Compare games uses two session results and explains a drill.
+
+## Friends and coach calls
+
+Friends · UCL links private invitations, club choice and opt-in football phrases. AI Coach supports local voice turns, typed questions and confirmed player sales.

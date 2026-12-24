@@ -35,3 +35,7 @@ Live Google login remains unavailable with the provider disabled. Callback fixtu
 ## Competition and coaching follow-up
 
 Fixed invisible guest standings and incorrect first matches for odd league sizes. Regression coverage includes a three-team league.
+
+## In-match chat input
+
+Closing the chat left keyboard focus on the chat summary and blocked visitor movement. The pitch now takes focus again. tests/duel.py opens chat through visible controls, sends a phrase, closes chat and verifies away movement and shooting.

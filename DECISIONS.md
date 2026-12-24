@@ -8,3 +8,7 @@ Record future decisions with date, rationale, alternatives and owner approval wh
 ## Dec 23, 2026 · Day 30 review
 
 Keep player messages restricted to reviewed phrases and friends private. Preserve approved rewards. See docs/RELEASE_REVIEW.md for proposals.
+
+## Friends and coach calls
+
+Use reviewed numeric phrases for friend chat. Keep coach questions and speech on device. Require final confirmation for sales, including voice requests.

@@ -272,3 +272,7 @@ Deployed of-instagram v2. Both published origins returned 200 with enabled false
 ## Session coach and free draw follow-up
 
 Added numbered match highlights, scorer and card questions, guest career resets and per-opponent Big Five odds. All 54 Node checks and browser checks for guest coaching and all five draws passed. See the release review for scope. The checklist remains at 562 of 596.
+
+## Friends and coach calls
+
+The invitation-to-match flow passed locally with two browser sessions. Voice and typed sales passed with simulated speech. 54 Node tests passed. Live account testing and physical audio acceptance remain open. The roadmap count stays at 562 of 596.

@@ -46,3 +46,22 @@ For a clean checkout follow BACKUP.md. Reapply the migrations only in a new proj
 The coach reads confirmed goals, shots, attacking moves and cards from each completed match in this session. It retains short event descriptions in memory without the video frames. Ask “Who scored in match 1?” or “Show cards in game 2”. Tests cover match selection, empty results, own goals, cards and guest requests. The answers use local templates.
 
 The existing Big Five challenge is the only draw covered by these odds. All five stages now list each opponent's chance before play, including zero for collected opponents. A win guarantees its token. There is no pack store or paid chance. E412 stays open for any future pack-specific disclosure and verification.
+
+## Friends, football chat and coach calls
+
+### Playing with a friend
+
+1. Both players sign in with separate accounts. Guest play supports a local two-leg tie. Leaving a guest session discards guest progress.
+2. Open **Friends · UCL**. One player creates a 15-minute invite and copies it privately. The other accepts it. Refresh friends. Search uses private nicknames for existing friends only.
+3. Both players open **Football chat** and enable it. Tap or type an exact listed phrase. Other drafts are rejected on-device. The server accepts only ten numeric phrase codes. Chat lasts up to 20 minutes. It shows up to eight messages and limits each sender to one message per two seconds. Expiration prevents reading the old messages. The stored codes are cleared when chat restarts, either friend turns it off, either mutes or blocks, or the friendship is removed.
+4. Choose **Champions League · Head to head**. Select a club and invite. The visitor refreshes and accepts with another club. The host refreshes and hosts. The visitor joins, steers the away attack on a tactical map, passes and shoots. AI fills the other roles. This is an unranked exhibition. Chat remains available inside the match.
+
+### Talking to the coach
+
+Open **AI Coach** and type a question, or select **Call coach** and tap **Talk** for each turn. The call uses an installed local English voice and local US English speech recognition where available. No microphone audio is uploaded by the game. On unsupported devices use typing. The browser can optionally classify questions on device. Replies use game data and reviewed text. No external OpenAI call service is connected.
+
+Try “Sell Xavi” with a receipted signing. Check the price and original currency. Choose **Review sale** and confirm, or keep the player. A voice command alone cannot sell. Ask “Who scored in match 1?” or “Compare games” to review completed session matches.
+
+### Verification and rollback
+
+The connected project has the private_friend_football_phrases migration. Live grants confirmed authenticated execution, anonymous denial, no authenticated direct reads and row security enabled. The isolated PostgreSQL tests cover consent, refusal of arbitrary content, rate limiting and muting. The two-browser test uses simulated identities and the actual SQL. Live two-account play, connection recovery, microphone quality and physical mobile controls need verification before release. The voice test uses simulated browser speech APIs. To disable chat, revoke authenticated execution of public.of_phrases30(text,jsonb) through a reviewed migration. Rolling back the client does not roll back the database.
