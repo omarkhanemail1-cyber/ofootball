@@ -14,7 +14,7 @@ with subprocess.Popen(['node','tests/db22/live.mjs','--unpaired'],stdin=subproce
     for i,p in enumerate([host,peer]):
         p.set_default_timeout(12000)
         p.on('pageerror',lambda e:errors.append(e.stack))
-        p.goto('http://localhost:8081')
+        p.goto('http://localhost:8081',wait_until='domcontentloaded')
         p.get_by_text('Switch 3D / classic',exact=True).evaluate('b=>b.click()')
         p.expose_function('clubRpc',lambda *args,n=i:query(n,*args))
         p.evaluate("""async id=>{
@@ -40,7 +40,8 @@ with subprocess.Popen(['node','tests/db22/live.mjs','--unpaired'],stdin=subproce
     click(host,'Refresh friends')
     host.wait_for_selector('.friendChat',state='attached')
     for player in (host,peer):
-        click(player,'Enable football chat')
+        player.locator('.friendChat summary').click()
+        player.get_by_role('button',name='Enable football chat').click()
         player.wait_for_function("document.querySelector('.friendChat').textContent.includes('Turn off chat')")
     host.wait_for_function("!document.querySelector('.friendChat form').hidden")
     host.evaluate("""()=>{const f=document.querySelector('.friendChat form');f.querySelector('input').value='not allowed';f.requestSubmit();
@@ -62,7 +63,11 @@ with subprocess.Popen(['node','tests/db22/live.mjs','--unpaired'],stdin=subproce
     click(peer,'Join head to head')
     host.wait_for_function('exhibition26')
     assert host.evaluate("homeClub==='Barcelona'&&awayClub==='Real Madrid'")
-    peer.evaluate("""()=>{const f=document.querySelector('dialog[open] .friendChat form');f.querySelector('input').value='Yes';f.requestSubmit()}""")
+    chat=peer.locator('dialog[open] .friendChat')
+    chat.locator('summary').click()
+    chat.locator('input').fill('Yes')
+    chat.get_by_role('button',name='Send',exact=True).click()
+    chat.locator('summary').click()
     host.wait_for_function("document.querySelector('#match .friendChat [role=log]').textContent.includes('Friend · Yes')")
     peer.keyboard.down('ArrowLeft')
     host.wait_for_function('visitorMask===1')

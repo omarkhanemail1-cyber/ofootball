@@ -33,22 +33,30 @@ export function footballChat({card,id,add,rpc}){
  }
  async function update(op,phrase){
   if(busy)return;
-  busy=true;clearTimeout(timer);
+  busy=true;toggle.disabled=true;send.disabled=true;clearTimeout(timer);
   try{
    const data=await rpc(op,{id,...(op==='say'?{phrase}:{})},'of_phrases30');
    if(!data)throw Error();
+   if(!card.isConnected||window.ofGuest)return;
    draw(data);
    if(op==='say'){note.textContent='Sent';input.value=''}
   }catch{
    if(op==='say')note.textContent='Message unavailable. Wait two seconds and try again.';
    else{draw({enabled:false,ready:false,messages:[]});status.textContent='Unavailable. Check connection and friend settings.'}
   }finally{
-   busy=false;
-   if(card.isConnected&&(enabled||box.open))timer=setTimeout(()=>update('read'),2500);
+   busy=false;toggle.disabled=false;send.disabled=false;
+   if(!window.ofGuest&&card.isConnected&&(enabled||box.open))timer=setTimeout(()=>update('read'),2500);
   }
  }
  toggle.onclick=()=>update(enabled?'off':'on');
- box.ontoggle=()=>{if(box.open)update('read')};
+ box.addEventListener('keydown',e=>{if(e.target===input)e.stopPropagation()});
+ box.ontoggle=()=>{
+  if(box.open&&!enabled)update('read');
+  if(!box.open&&box.contains(document.activeElement)){
+   document.activeElement.blur();
+   box.closest('dialog')?.querySelector('canvas')?.focus({preventScroll:true});
+  }
+ };
  form.onsubmit=e=>{
   e.preventDefault();
   const i=phrases.findIndex(p=>normal(p)===normal(input.value));

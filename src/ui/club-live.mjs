@@ -89,7 +89,7 @@ export function clubPanel({card,id,add,action,rpc,note}){
   let draw;
   if(!host){
    chat.enter(dialog);
-   const pitch=add(dialog,'canvas');pitch.width=720;pitch.height=380;
+   const pitch=add(dialog,'canvas');pitch.tabIndex=-1;pitch.width=720;pitch.height=380;
    pitch.style.cssText='width:min(78vw,690px);height:auto;max-height:50vh;display:block';
    const g=pitch.getContext('2d');
    draw=f=>{
@@ -108,7 +108,7 @@ export function clubPanel({card,id,add,action,rpc,note}){
     if(on){keys|=1<<i;tap|=1<<i}else keys&=~(1<<i);
    };
    for(const event of ['keydown','keyup'])listen(window,event,e=>{
-    if(e.target.closest?.('.friendChat'))return;
+    if(e.target.closest?.('.friendChat[open]')&&event==='keydown')return;
     const i=[...arrows,'/',...(duel?['Enter']:[])].indexOf(e.key);if(i<0)return;
     e.preventDefault();if(!e.repeat)press(i,event==='keydown');
    });
