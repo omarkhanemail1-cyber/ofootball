@@ -1,7 +1,7 @@
 """Exercise the production club UI with two independent contexts and the actual migration RPC."""
 import subprocess,json,shutil
 from playwright.sync_api import sync_playwright
-with subprocess.Popen(['node','tests/db22/live.mjs'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True) as db,sync_playwright() as pw:
+with subprocess.Popen(['node','tests/db22/live.mjs','--unpaired'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True) as db,sync_playwright() as pw:
     club=db.stdout.readline().strip()
     assert club
     def query(i,op,data,*_):
@@ -19,12 +19,26 @@ with subprocess.Popen(['node','tests/db22/live.mjs'],stdin=subprocess.PIPE,stdou
         p.expose_function('clubRpc',lambda *args,n=i:query(n,*args))
         p.evaluate("""async id=>{
           arrival.remove();document.body.classList.remove('arriving');ofWelcome.style.display='none';show('home');
-          const {clubPanel}=await import('./src/ui/club-live.mjs');
+          const {privatePlay}=await import('./src/ui/friends.mjs');
           const add=(p,k,t='')=>{const n=document.createElement(k);n.textContent=t;p.append(n);return n};
           const action=(p,t,fn)=>{const n=add(p,'button',t);n.onclick=fn;return n};
-          clubPanel({card:add(home,'div'),id,add,action,rpc:clubRpc,note:add(home,'p')});
+          const orig=window.fetch;
+          window.fetch=async(url,opts)=>{
+            if(!String(url).startsWith('test/rest/v1/rpc/'))return orig(url,opts);
+            const {op,payload}=JSON.parse(opts.body);
+            return Response.json(await clubRpc(op,payload,url.split('/').at(-1)));
+          };
+          privatePlay({auth:{getSession:async()=>({data:{session:{access_token:'fixture'}}})},base:'test',apikey:'fixture',controls:home,add,button:action});
         }""",club)
     def click(p,name):p.get_by_text(name,exact=True).evaluate('b=>b.click()')
+    click(host,'Create 15-minute invite')
+    host.wait_for_function("document.querySelector('#private22 input[readonly]').value.length===36")
+    code=host.locator('[aria-label="Your invitation"]').input_value()
+    peer.get_by_placeholder('Friend invite').evaluate('(el,value)=>el.value=value',code)
+    click(peer,'Accept invite')
+    peer.wait_for_selector('.friendChat',state='attached')
+    click(host,'Refresh friends')
+    host.wait_for_selector('.friendChat',state='attached')
     for player in (host,peer):
         click(player,'Enable football chat')
         player.wait_for_function("document.querySelector('.friendChat').textContent.includes('Turn off chat')")

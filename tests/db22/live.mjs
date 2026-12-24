@@ -12,14 +12,14 @@ for(const file of ['20261215000000_day22','20261219000000_day26','20261219000100
  await db.exec(readFileSync('supabase/migrations/'+file+'.sql','utf8'));
 }
 const id=crypto.randomUUID();
-await db.query('insert into of22.pairs(id,a,b) values($1,least($2::uuid,$3::uuid),greatest($2::uuid,$3::uuid))',[id,...ids]);
+if(!process.argv.includes('--unpaired'))await db.query('insert into of22.pairs(id,a,b) values($1,least($2::uuid,$3::uuid),greatest($2::uuid,$3::uuid))',[id,...ids]);
 await db.exec('set role authenticated');
 console.log(id);
 for await(const line of createInterface({input:process.stdin})){
  const [n,op,body,endpoint]=JSON.parse(line);
  await db.exec("set app.uid='"+ids[n]+"'");
  try{
-  const r=await db.query(endpoint==='of_phrases30'?'select public.of_phrases30($1,$2) as x':endpoint==='of_duel29'?'select public.of_duel29($1,$2) as x':'select public.of_club26($1,$2) as x',[op,body]);
+  const r=await db.query(endpoint==='of_game22'?'select public.of_game22($1,$2) as x':endpoint==='of_phrases30'?'select public.of_phrases30($1,$2) as x':endpoint==='of_duel29'?'select public.of_duel29($1,$2) as x':'select public.of_club26($1,$2) as x',[op,body]);
   console.log(JSON.stringify(r.rows[0].x));
  }catch{console.log('null')}
 }

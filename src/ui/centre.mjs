@@ -80,14 +80,21 @@ button(bar,'Trades & values',()=>reveal('legendMarket','Legend transfers'));
 button(bar,'Safe chat',safe);
 button(bar,'Friends · UCL',()=>{
  const area=$('private22');
- if(area){reveal('private22');area.querySelector('#friendsHub')?.scrollIntoView({block:'center'});return}
+ if(area&&!window.ofGuest){reveal('private22');area.querySelector('#friendsHub')?.scrollIntoView({block:'center'});return}
  const help=panel('Friends · Champions League');
  add(help,'p','Sign in, then create a private invite or accept a friend’s code. Select Refresh friends, choose Champions League and pick different clubs. Both players can enable football chat.');
- button(help,'Sign in and privacy',()=>reveal(null,'Sign in and privacy'));
+ button(help,'Sign in and privacy',openAccount);
  button(help,'Play on one device',()=>reveal('friendsCup'));
 });
 button(bar,'Controls',guide);
-const account=button(bar,'Sign in · Google / Email',()=>reveal(null,'Sign in and privacy'));
+function openAccount(){
+ if(!window.ofGuest||authPanel?.textContent.includes('Guest only'))return reveal(null,'Sign in and privacy');
+ const body=panel('Leave guest play?');
+ add(body,'p','Returning to sign-in ends this guest session. Your guest coins, players and match history will be lost.');
+ button(body,'Return to sign-in',()=>location.reload());
+ button(body,'Stay in guest mode',()=>dialog.close());
+}
+const account=button(bar,'Sign in · Google / Email',openAccount);
 const authPanel=[...home.querySelectorAll('details')].find(d=>d.firstElementChild?.textContent==='Sign in and privacy');
 function syncAuth(){
  const signout=[...authPanel.querySelectorAll('button')].find(b=>b.textContent==='Sign out');
