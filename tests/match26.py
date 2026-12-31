@@ -99,3 +99,41 @@ with sync_playwright() as pw:
     assert r('!autoPlaying')
     assert not errors,errors
     print('Set pieces, first touches, defender selection, difficulty and auto-play passed')
+
+
+    # Offside is decided from the ball and second-last active opponent at the instant of the pass.
+    r("""()=>{
+      const check=(ok,label)=>{if(!ok)throw Error('offside: '+label)};
+      const oldTraining=training;
+      try{
+        training=false;resetMatch();kickoffSide=null;paused=false;
+        players.forEach((p,i)=>{p.dismissed=false;place(i,i<11?20:40,50)});
+        const passer=players[5],receiver=players[6];
+        for(let i=11;i<22;i++)place(i,40,50);
+        place(11,99,50);place(12,60,50);moveBall(40,50);
+        place(6,61,50);
+        check(offsideAt(passer,receiver,'home'),'home attacker beyond second-last defender');
+        place(6,60,50);
+        check(!offsideAt(passer,receiver,'home'),'home attacker level with second-last defender');
+
+        for(let i=11;i<22;i++)place(i,40,50);
+        place(11,99,50);place(12,45,50);moveBall(70,50);
+        place(6,70,50);
+        check(!offsideAt(passer,receiver,'home'),'attacker level with ball');
+        place(6,71,50);
+        check(offsideAt(passer,receiver,'home'),'ball is ahead of the defensive line');
+
+        for(let i=0;i<11;i++)place(i,60,50);
+        place(0,1,50);place(1,40,50);moveBall(60,50);
+        place(17,39,50);
+        check(offsideAt(players[16],players[17],'away'),'away attacker beyond second-last defender');
+        place(17,40,50);
+        check(!offsideAt(players[16],players[17],'away'),'away attacker level with second-last defender');
+
+        training=true;
+        place(17,20,50);
+        check(!offsideAt(players[16],players[17],'away'),'training mode disables offside');
+      }finally{
+        training=oldTraining;resetMatch();
+      }
+    }""")
